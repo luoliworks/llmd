@@ -1,6 +1,6 @@
 {
   "name": "沈浪",
-  "room_id": "home",
+  "room_id": "alley",
   "attrs": {
     "str": 22,
     "int": 18,
@@ -12,13 +12,13 @@
     "hp_max": 108,
     "neili": 30,
     "neili_max": 30,
-    "jingli": 84,
+    "jingli": 81,
     "jingli_max": 84,
-    "food": 80
+    "food": 73
   },
-  "exp": 0,
-  "potential": 50,
-  "silver": 30,
+  "exp": 20,
+  "potential": 75,
+  "silver": 32,
   "skills": {
     "basic_force": {
       "level": 5,
@@ -58,7 +58,10 @@
     }
   ],
   "explored_rooms": [
-    "home"
+    "home",
+    "alley",
+    "dojo",
+    "square"
   ],
-  "turn_count": 0
+  "turn_count": 12
 }

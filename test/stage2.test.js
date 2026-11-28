@@ -2,45 +2,41 @@ import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
-import { loadWorldData } from "../src/data.js";
-import { renderAsciiMap, renderSvgMap } from "../src/map.js";
-import { ACTIVE_PATH, BACKUPS_DIR, GAME_PLAY_DIR, MAP_SVG_PATH, SAVES_DIR } from "../src/paths.js";
-import { createInitialSave } from "../src/storage.js";
-import { advanceTime, formatVirtualTime, timeFromTotalKe } from "../src/time.js";
+const TEST_TMP = fs.mkdtempSync(path.join(os.tmpdir(), "llmd-s2-"));
+const TEST_LLMD_DIR = path.join(TEST_TMP, ".llmd");
+const TEST_IMAGE_DIR = path.join(TEST_TMP, "image");
+process.env.LLMD_LLMD_DIR = TEST_LLMD_DIR;
+process.env.LLMD_IMAGE_DIR = TEST_IMAGE_DIR;
+
+const { loadWorldData } = await import("../src/data.js");
+const { renderAsciiMap, renderSvgMap } = await import("../src/map.js");
+const { BACKUPS_DIR, GAME_PLAY_DIR, MAP_SVG_PATH } = await import("../src/paths.js");
+const { createInitialSave } = await import("../src/storage.js");
+const { advanceTime, formatVirtualTime, timeFromTotalKe } = await import("../src/time.js");
 
 const LLMD_CMD = path.join(GAME_PLAY_DIR, "llmd.cmd");
+const TEST_ENV = {
+  ...process.env,
+  LLMD_LLMD_DIR: TEST_LLMD_DIR,
+  LLMD_IMAGE_DIR: TEST_IMAGE_DIR,
+};
 
 function runCmd(args, { input = undefined } = {}) {
   const res = spawnSync("cmd.exe", ["/c", LLMD_CMD, ...args], {
     cwd: GAME_PLAY_DIR,
     input,
     encoding: "utf8",
+    env: TEST_ENV,
   });
   assert.equal(res.status, 0, `expected exit 0 for ${args.join(" ")}, stderr: ${res.stderr}`);
   return JSON.parse(res.stdout.trim());
 }
 
-const createdSlots = ["t2_zh", "t2_en", "t2_copy", "save_01"];
-
 after(() => {
-  for (const slot of createdSlots) {
-    fs.rmSync(path.join(SAVES_DIR, slot), { recursive: true, force: true });
-  }
-  if (fs.existsSync(BACKUPS_DIR)) {
-    for (const entry of fs.readdirSync(BACKUPS_DIR)) {
-      if (entry.startsWith("t2_") || entry.startsWith("save_01_")) {
-        fs.rmSync(path.join(BACKUPS_DIR, entry), { recursive: true, force: true });
-      }
-    }
-  }
-  if (fs.existsSync(ACTIVE_PATH)) {
-    fs.writeFileSync(ACTIVE_PATH, JSON.stringify({ active_slot: null }, null, 2) + "\n", "utf8");
-  }
-  if (fs.existsSync(MAP_SVG_PATH)) {
-    fs.unlinkSync(MAP_SVG_PATH);
-  }
+  fs.rmSync(TEST_TMP, { recursive: true, force: true });
 });
 
 test("Virtual clock: total_ke=33, bilingual calendar, Zi Q1 rollover, and natural recovery", () => {

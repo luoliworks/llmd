@@ -1,8 +1,11 @@
 import { loadConfig } from "./config.js";
 import { loadWorldData } from "./data.js";
 import { COMMANDS, parseArgs, readStdinUtf8 } from "./cli.js";
+import { handleBag, handleGo, handleLook, handleStatus } from "./commands/explore.js";
+import { handleTake, handleTrade, handleUse } from "./commands/items.js";
 import { handleLang } from "./commands/lang.js";
 import { handleSave } from "./commands/save.js";
+import { handleTalk } from "./commands/talk.js";
 import { buildErrorEnvelope, buildSuccessEnvelope, writeEnvelope } from "./envelope.js";
 import { ERROR_CODES, SoftError } from "./errors.js";
 import { buildContext, buildHud } from "./presenter.js";
@@ -142,11 +145,47 @@ export async function runCli(argv = process.argv.slice(2)) {
         "Run: save list or save new [slot_id] --name \"<name>\""
       );
     } else {
-      throw new SoftError(
-        ERROR_CODES.INVALID_ARGS,
-        `Subcommand '${command}' will be implemented in an upcoming stage.`,
-        COMMANDS[command].usage
-      );
+      const ctx = {
+        args,
+        flags,
+        save: activeMeta.save,
+        activeSlot: activeMeta.activeSlot,
+        worldData,
+        config,
+        rng,
+      };
+      switch (command) {
+        case "look":
+          env = handleLook(ctx);
+          break;
+        case "go":
+          env = handleGo(ctx);
+          break;
+        case "status":
+          env = handleStatus(ctx);
+          break;
+        case "bag":
+          env = handleBag(ctx);
+          break;
+        case "use":
+          env = handleUse(ctx);
+          break;
+        case "take":
+          env = handleTake(ctx);
+          break;
+        case "trade":
+          env = handleTrade(ctx);
+          break;
+        case "talk":
+          env = handleTalk(ctx);
+          break;
+        default:
+          throw new SoftError(
+            ERROR_CODES.INVALID_ARGS,
+            `Subcommand '${command}' will be implemented in an upcoming stage.`,
+            COMMANDS[command].usage
+          );
+      }
     }
 
     if (config.debug_mode) {

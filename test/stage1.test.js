@@ -1,7 +1,8 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { loadWorldData } from "../src/data.js";
@@ -13,12 +14,23 @@ import { GAME_PLAY_DIR, ROOT_DIR } from "../src/paths.js";
 
 const LLMD_CMD = path.join(GAME_PLAY_DIR, "llmd.cmd");
 const LLMD_SH = path.join(GAME_PLAY_DIR, "llmd");
+const TEST_TMP = fs.mkdtempSync(path.join(os.tmpdir(), "llmd-s1-"));
+const TEST_ENV = {
+  ...process.env,
+  LLMD_LLMD_DIR: path.join(TEST_TMP, ".llmd"),
+  LLMD_IMAGE_DIR: path.join(TEST_TMP, "image"),
+};
+
+after(() => {
+  fs.rmSync(TEST_TMP, { recursive: true, force: true });
+});
 
 function runCmd(args, { cwd = GAME_PLAY_DIR, input = undefined } = {}) {
   const res = spawnSync("cmd.exe", ["/c", LLMD_CMD, ...args], {
     cwd,
     input,
     encoding: "utf8",
+    env: TEST_ENV,
   });
   return res;
 }

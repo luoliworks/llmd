@@ -1,0 +1,404 @@
+import { buildSuccessEnvelope } from "../envelope.js";
+import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
+import { addInvItem, findInvItem, hasInvItem, removeInvItem } from "../inventory.js";
+import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { persistSave } from "../storage.js";
+import { advanceTime } from "../time.js";
+
+function findRoomMerchant(save, worldData) {
+  const roomId = save.player.room_id;
+  for (const [npcId, npcState] of Object.entries(save.world.npcs || {})) {
+    if (npcState.alive && npcState.room_id === roomId) {
+      const tpl = worldData.npcsById[npcId];
+      if (tpl && Array.isArray(tpl.merchant_items) && tpl.merchant_items.length > 0) {
+        return { npcId, npcState, tpl };
+      }
+    }
+  }
+  return null;
+}
+
+function getBuyPrice(tpl, merchantNpcId, merchantState) {
+  let price = tpl.price;
+  let discounted = false;
+  if (merchantNpcId === "shopkeeper" && (merchantState?.affinity ?? 0) >= 10) {
+    price = Math.max(1, Math.floor(price * 0.8));
+    discounted = true;
+  }
+  return { price, discounted };
+}
+
+export function handleUse({ args, flags, save, worldData, config, activeSlot }) {
+  const itemId = args[0];
+  if (!itemId) {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "Missing item_id for 'use'.",
+      "Use: use <item_id> [--refill]"
+    );
+  }
+
+  const inCombat = Boolean(save.world.active_combat);
+  if (inCombat && (itemId !== "jinchuang_yao" || flags.refill)) {
+    throw new SoftError(
+      ERROR_CODES.IN_COMBAT,
+      `Cannot use '${itemId}' during combat.`,
+      "Only 'use jinchuang_yao' is allowed during combat."
+    );
+  }
+
+  const lang = save.meta.lang === "en" ? "en" : "zh";
+  const player = save.player;
+  const room = worldData.roomsById[player.room_id];
+  const invItem = findInvItem(player, itemId);
+
+  if (flags.refill) {
+    if (itemId !== "water_flask") {
+      throw new SoftError(
+        ERROR_CODES.INVALID_ARGS,
+        "Only water_flask supports --refill.",
+        "Use: use water_flask --refill"
+      );
+    }
+    if (!invItem) {
+      throw new SoftError(ERROR_CODES.ENTITY_NOT_FOUND, "You do not have a water_flask.");
+    }
+    if (!room.can_refill) {
+      throw new SoftError(
+        ERROR_CODES.ACTION_FORBIDDEN_IN_ROOM,
+        "There is no clean water source to refill here.",
+        "Refill at Yuelai Inn (inn) or East Village Well (well)."
+      );
+    }
+    invItem.charges = 3;
+    const events = [];
+    const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
+    events.push(...timeRes.events);
+    player.turn_count = (player.turn_count ?? 0) + 1;
+    persistSave(activeSlot, save, ["meta", "player", "world"]);
+    return buildSuccessEnvelope({
+      activeSlot,
+      lang,
+      hud: buildHud(save, worldData),
+      context: buildContext(save, worldData),
+      events,
+      data: { used: itemId, action: "refill", charges: 3 },
+      gmHint: maybeGmHint(player, config, { lang }),
+    });
+  }
+
+  if (!invItem) {
+    throw new SoftError(
+      ERROR_CODES.ENTITY_NOT_FOUND,
+      `Item '${itemId}' is not in your bag.`,
+      "Run: bag"
+    );
+  }
+
+  const events = [];
+  let data = { used: itemId };
+
+  if (itemId === "iron_sword") {
+    player.equipped_weapon = "iron_sword";
+    data = { used: itemId, action: "equip", equipped_weapon: "iron_sword" };
+  } else if (itemId === "jinchuang_yao") {
+    removeInvItem(player, "jinchuang_yao", 1);
+    const beforeHp = player.stats.hp;
+    player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + 60);
+    data = { used: itemId, action: "heal", hp_gained: player.stats.hp - beforeHp };
+  } else if (itemId === "ration") {
+    removeInvItem(player, "ration", 1);
+    const beforeFood = player.stats.food;
+    const beforeJingli = player.stats.jingli;
+    player.stats.food = Math.min(100, player.stats.food + 40);
+    player.stats.jingli = Math.min(player.stats.jingli_max, player.stats.jingli + 20);
+    data = {
+      used: itemId,
+      action: "eat",
+      food_gained: player.stats.food - beforeFood,
+      jingli_gained: player.stats.jingli - beforeJingli,
+    };
+  } else if (itemId === "water_flask") {
+    if ((invItem.charges ?? 0) <= 0) {
+      throw new SoftError(
+        ERROR_CODES.INSUFFICIENT_RESOURCE,
+        "Your water flask is empty.",
+        "Refill at Yuelai Inn (inn) or East Village Well (well) using: use water_flask --refill"
+      );
+    }
+    invItem.charges -= 1;
+    const beforeJingli = player.stats.jingli;
+    const beforeFood = player.stats.food;
+    player.stats.jingli = Math.min(player.stats.jingli_max, player.stats.jingli + 5);
+    if (player.stats.food < 21) {
+      player.stats.food = Math.min(21, player.stats.food + 7);
+    }
+    data = {
+      used: itemId,
+      action: "drink",
+      charges_left: invItem.charges,
+      jingli_gained: player.stats.jingli - beforeJingli,
+      food_gained: player.stats.food - beforeFood,
+    };
+  } else {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      `Item '${itemId}' cannot be used directly with 'use'.`,
+      "Usable items: iron_sword, jinchuang_yao, ration, water_flask"
+    );
+  }
+
+  // Note: in-combat counterattack logic for jinchuang_yao is handled in Stage 5 combat module;
+  // outside combat, advance 1 ke.
+  if (!inCombat) {
+    const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
+    events.push(...timeRes.events);
+  }
+
+  player.turn_count = (player.turn_count ?? 0) + 1;
+  persistSave(activeSlot, save, ["meta", "player", "world"]);
+
+  return buildSuccessEnvelope({
+    activeSlot,
+    lang,
+    hud: buildHud(save, worldData),
+    context: buildContext(save, worldData),
+    events,
+    data,
+    gmHint: maybeGmHint(player, config, { lang }),
+  });
+}
+
+export function handleTake({ args, save, worldData, config, activeSlot }) {
+  if (save.world.active_combat) {
+    throw new SoftError(
+      ERROR_CODES.IN_COMBAT,
+      "Cannot pick up items while in combat.",
+      "Finish or flee combat first."
+    );
+  }
+
+  const itemId = args[0];
+  if (!itemId) {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "Missing item_id for 'take'.",
+      "Use: take <item_id>"
+    );
+  }
+
+  const lang = save.meta.lang === "en" ? "en" : "zh";
+  const player = save.player;
+  const events = [];
+
+  if (itemId === "water_bucket") {
+    if (player.room_id !== "well") {
+      throw new SoftError(
+        ERROR_CODES.ENTITY_NOT_FOUND,
+        "There is no well here to draw water.",
+        "Go to East Village Well (well) to run: take water_bucket"
+      );
+    }
+    const hasFetchQuest = (save.world.quests?.active || []).some((q) => q.id === "fetch_water");
+    if (!hasFetchQuest || hasInvItem(player, "water_bucket")) {
+      throw new SoftError(
+        ERROR_CODES.QUEST_NOT_ACTIVE,
+        "You do not have an active water-fetching task (or already carry a bucket).",
+        "Accept the quest from Xiao'er at Yuelai Inn: talk xiaoer quest"
+      );
+    }
+    if (player.stats.food < 15 || player.stats.jingli < 10) {
+      throw new SoftError(
+        ERROR_CODES.INSUFFICIENT_RESOURCE,
+        "Drawing well water requires at least 15 Food and 10 Jingli.",
+        "Eat rations, drink water, or rest before drawing water."
+      );
+    }
+    player.stats.food -= 15;
+    player.stats.jingli -= 10;
+    addInvItem(player, "water_bucket", 1, { undroppable: true });
+    const timeRes = advanceTime(save.world, player, 2, { inCombat: false, worldData });
+    events.push(...timeRes.events);
+  } else {
+    const roomGround = save.world.ground_items?.[player.room_id] || [];
+    const idx = roomGround.indexOf(itemId);
+    if (idx === -1) {
+      throw new SoftError(
+        ERROR_CODES.ENTITY_NOT_FOUND,
+        `Item '${itemId}' is not on the ground here.`,
+        "Run: look"
+      );
+    }
+    roomGround.splice(idx, 1);
+    const tpl = worldData.itemsById[itemId];
+    addInvItem(player, itemId, 1, tpl?.undroppable ? { undroppable: true } : {});
+    const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
+    events.push(...timeRes.events);
+  }
+
+  player.turn_count = (player.turn_count ?? 0) + 1;
+  persistSave(activeSlot, save, ["meta", "player", "world"]);
+
+  return buildSuccessEnvelope({
+    activeSlot,
+    lang,
+    hud: buildHud(save, worldData),
+    context: buildContext(save, worldData),
+    events,
+    data: { taken: itemId },
+    gmHint: maybeGmHint(player, config, { lang }),
+  });
+}
+
+export function handleTrade({ args, save, worldData, config, activeSlot }) {
+  if (save.world.active_combat) {
+    throw new SoftError(
+      ERROR_CODES.IN_COMBAT,
+      "Cannot trade while in combat.",
+      "Finish or flee combat first."
+    );
+  }
+
+  const merchant = findRoomMerchant(save, worldData);
+  if (!merchant) {
+    throw new SoftError(
+      ERROR_CODES.ENTITY_NOT_FOUND,
+      "There is no merchant in this room.",
+      "Visit Zhenyuan Martial Hall (dojo), Yuelai Inn (inn), or Huichun Apothecary (pharmacy)."
+    );
+  }
+
+  const lang = save.meta.lang === "en" ? "en" : "zh";
+  const sub = args[0] || "list";
+  const player = save.player;
+
+  if (sub === "list") {
+    const catalog = merchant.tpl.merchant_items.map((itemId) => {
+      const tpl = worldData.itemsById[itemId];
+      const { price, discounted } = getBuyPrice(tpl, merchant.npcId, merchant.npcState);
+      return {
+        id: itemId,
+        name: tpl.name[lang] ?? tpl.name.zh,
+        buy_price: price,
+        sell_price: tpl.sell_price,
+        discounted,
+        desc: tpl.desc[lang] ?? tpl.desc.zh,
+      };
+    });
+    return buildSuccessEnvelope({
+      activeSlot,
+      lang,
+      hud: buildHud(save, worldData),
+      context: buildContext(save, worldData),
+      data: {
+        merchant_id: merchant.npcId,
+        merchant_name: merchant.tpl.name[lang] ?? merchant.tpl.name.zh,
+        catalog,
+      },
+    });
+  }
+
+  if (sub !== "buy" && sub !== "sell") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      `Invalid trade action '${sub}'.`,
+      "Use: trade <list|buy|sell> [item_id] [qty]"
+    );
+  }
+
+  const itemId = args[1];
+  if (!itemId) {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      `Missing item_id for 'trade ${sub}'.`,
+      `Use: trade ${sub} <item_id> [qty]`
+    );
+  }
+
+  const qty = args[2] !== undefined ? Number(args[2]) : 1;
+  if (!Number.isInteger(qty) || qty <= 0) {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      `Invalid quantity '${args[2]}'.`,
+      "Quantity must be a positive integer."
+    );
+  }
+
+  const events = [];
+  let data;
+
+  if (sub === "buy") {
+    if (!merchant.tpl.merchant_items.includes(itemId)) {
+      throw new SoftError(
+        ERROR_CODES.ENTITY_NOT_FOUND,
+        `Merchant '${merchant.npcId}' does not sell '${itemId}'.`,
+        "Run: trade list"
+      );
+    }
+    const tpl = worldData.itemsById[itemId];
+    const { price, discounted } = getBuyPrice(tpl, merchant.npcId, merchant.npcState);
+    const totalCost = price * qty;
+    if (player.silver < totalCost) {
+      throw new SoftError(
+        ERROR_CODES.INSUFFICIENT_RESOURCE,
+        `Insufficient silver: need ${totalCost}, have ${player.silver}.`,
+        "Earn silver from quests or combat."
+      );
+    }
+    player.silver -= totalCost;
+    addInvItem(player, itemId, qty);
+    if (discounted) {
+      events.push({
+        type: EVENT_TYPES.AFFINITY_PERK,
+        detail: "Apothecary Keeper gave you the 20% regular-customer discount (4 taels each).",
+        npc_id: merchant.npcId,
+      });
+    }
+    data = { action: "buy", item_id: itemId, qty, unit_price: price, total_cost: totalCost };
+  } else {
+    const invItem = findInvItem(player, itemId);
+    if (!invItem) {
+      throw new SoftError(
+        ERROR_CODES.ENTITY_NOT_FOUND,
+        `You do not have '${itemId}' in your bag.`,
+        "Run: bag"
+      );
+    }
+    const tpl = worldData.itemsById[itemId];
+    if (tpl?.undroppable || invItem.undroppable || tpl?.is_quest_item || tpl?.sell_price === null) {
+      throw new SoftError(
+        ERROR_CODES.ITEM_UNDROPPABLE,
+        `Item '${itemId}' cannot be sold or dropped.`,
+        "Keep this item in your bag."
+      );
+    }
+    if (invItem.qty < qty) {
+      throw new SoftError(
+        ERROR_CODES.INSUFFICIENT_RESOURCE,
+        `You only have ${invItem.qty} of '${itemId}'.`
+      );
+    }
+    const totalGain = tpl.sell_price * qty;
+    removeInvItem(player, itemId, qty);
+    if (player.equipped_weapon === itemId && !hasInvItem(player, itemId)) {
+      player.equipped_weapon = null;
+    }
+    player.silver += totalGain;
+    data = { action: "sell", item_id: itemId, qty, unit_price: tpl.sell_price, total_gain: totalGain };
+  }
+
+  const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
+  events.push(...timeRes.events);
+  player.turn_count = (player.turn_count ?? 0) + 1;
+  persistSave(activeSlot, save, ["meta", "player", "world"]);
+
+  return buildSuccessEnvelope({
+    activeSlot,
+    lang,
+    hud: buildHud(save, worldData),
+    context: buildContext(save, worldData),
+    events,
+    data,
+    gmHint: maybeGmHint(player, config, { lang }),
+  });
+}

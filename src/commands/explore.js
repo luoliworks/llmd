@@ -1,0 +1,283 @@
+import { buildSuccessEnvelope } from "../envelope.js";
+import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
+import {
+  calcEffectiveLevel,
+  calcMaxNeiliCap,
+  calcMaxSkillLevel,
+  calcPracticeCost,
+} from "../formulas.js";
+import { findInvItem } from "../inventory.js";
+import { writeMapSvg } from "../map.js";
+import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { persistSave } from "../storage.js";
+import { advanceTime } from "../time.js";
+
+const VALID_DIRS = new Set(["north", "south", "east", "west"]);
+
+function serializeRoomData(room, save, worldData, lang) {
+  const npcs = [];
+  for (const [npcId, npcState] of Object.entries(save.world.npcs || {})) {
+    if (npcState.alive && npcState.room_id === room.id) {
+      const tpl = worldData.npcsById[npcId];
+      if (tpl) {
+        npcs.push({
+          id: npcId,
+          name: tpl.name[lang] ?? tpl.name.zh,
+          allowed_modes: tpl.allowed_modes,
+          merchant_items: tpl.merchant_items,
+        });
+      }
+    }
+  }
+  const items = (save.world.ground_items?.[room.id] || []).map((itemId) => {
+    const tpl = worldData.itemsById[itemId];
+    return {
+      id: itemId,
+      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
+    };
+  });
+
+  return {
+    type: "room",
+    id: room.id,
+    name: room.name[lang] ?? room.name.zh,
+    desc: room.desc[lang] ?? room.desc.zh,
+    exits: Object.entries(room.exits).map(([dir, destId]) => {
+      const dest = worldData.roomsById[destId];
+      return {
+        dir,
+        room_id: destId,
+        room_name: dest ? (dest.name[lang] ?? dest.name.zh) : destId,
+      };
+    }),
+    env_hints: room.env_hints?.[lang] ?? room.env_hints?.zh ?? [],
+    capabilities: {
+      can_rest: room.can_rest,
+      rest_cost: room.rest_cost,
+      can_train: room.can_train,
+      can_refill: room.can_refill,
+    },
+    npcs,
+    items,
+  };
+}
+
+export function handleLook({ args, save, worldData, activeSlot }) {
+  const lang = save.meta.lang === "en" ? "en" : "zh";
+  const room = worldData.roomsById[save.player.room_id];
+  const targetId = args[0];
+
+  let data;
+  if (!targetId || targetId === room.id) {
+    data = serializeRoomData(room, save, worldData, lang);
+  } else {
+    const npcState = save.world.npcs?.[targetId];
+    if (npcState && npcState.alive && npcState.room_id === room.id) {
+      const tpl = worldData.npcsById[targetId];
+      data = {
+        type: "npc",
+        id: targetId,
+        name: tpl.name[lang] ?? tpl.name.zh,
+        voice: tpl.voice[lang] ?? tpl.voice.zh,
+        allowed_modes: tpl.allowed_modes,
+        hp: npcState.hp,
+        hp_max: npcState.hp_max,
+        neili: npcState.neili,
+        neili_max: npcState.neili_max,
+        affinity: npcState.affinity,
+        merchant_items: tpl.merchant_items,
+      };
+    } else {
+      const onGround = (save.world.ground_items?.[room.id] || []).includes(targetId);
+      const invItem = findInvItem(save.player, targetId);
+      if (onGround || invItem) {
+        const tpl = worldData.itemsById[targetId];
+        data = {
+          type: "item",
+          id: targetId,
+          name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : targetId,
+          desc: tpl ? (tpl.desc[lang] ?? tpl.desc.zh) : "",
+          item_type: tpl?.type ?? "misc",
+          qty: invItem ? invItem.qty : 1,
+          charges: invItem?.charges ?? null,
+          undroppable: Boolean(tpl?.undroppable || invItem?.undroppable),
+        };
+      } else {
+        throw new SoftError(
+          ERROR_CODES.ENTITY_NOT_FOUND,
+          `Target '${targetId}' is not in the current room or your bag.`,
+          "Run: look"
+        );
+      }
+    }
+  }
+
+  return buildSuccessEnvelope({
+    activeSlot,
+    lang,
+    hud: buildHud(save, worldData),
+    context: buildContext(save, worldData),
+    data,
+  });
+}
+
+export function handleGo({ args, save, worldData, config, activeSlot }) {
+  if (save.world.active_combat) {
+    throw new SoftError(
+      ERROR_CODES.IN_COMBAT,
+      "Cannot leave the room while in combat.",
+      "Finish combat or use: fight <npc_id> --action flee"
+    );
+  }
+
+  const dir = args[0];
+  if (!dir || !VALID_DIRS.has(dir)) {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      `Invalid direction: ${dir ?? "(none)"}`,
+      "Use: go <north|south|east|west>"
+    );
+  }
+
+  const oldRoomId = save.player.room_id;
+  const oldRoom = worldData.roomsById[oldRoomId];
+  const nextRoomId = oldRoom.exits[dir];
+  if (!nextRoomId) {
+    throw new SoftError(
+      ERROR_CODES.NO_EXIT,
+      `There is no exit leading ${dir} from here.`,
+      `Available exits: ${Object.keys(oldRoom.exits).join(", ") || "none"}`
+    );
+  }
+
+  const events = [];
+  for (const [npcId, npcState] of Object.entries(save.world.npcs || {})) {
+    if (npcState.tactical_debuff && npcState.tactical_debuff.room_id === oldRoomId) {
+      npcState.tactical_debuff = null;
+      events.push({
+        type: EVENT_TYPES.DEBUFF_EXPIRED,
+        detail: `You left the area; pre-combat advantage against ${npcId} has expired.`,
+        npc_id: npcId,
+      });
+    }
+  }
+
+  save.player.room_id = nextRoomId;
+  if (!save.player.explored_rooms.includes(nextRoomId)) {
+    save.player.explored_rooms.push(nextRoomId);
+  }
+  save.player.stats.food = Math.max(0, save.player.stats.food - 1);
+  save.player.stats.jingli = Math.max(0, save.player.stats.jingli - 1);
+
+  const timeRes = advanceTime(save.world, save.player, 1, { inCombat: false, worldData });
+  events.push(...timeRes.events);
+
+  save.player.turn_count = (save.player.turn_count ?? 0) + 1;
+  persistSave(activeSlot, save, ["meta", "player", "world"]);
+
+  const lang = save.meta.lang === "en" ? "en" : "zh";
+  writeMapSvg(worldData, save.player.explored_rooms, save.player.room_id, lang);
+
+  return buildSuccessEnvelope({
+    activeSlot,
+    lang,
+    hud: buildHud(save, worldData),
+    context: buildContext(save, worldData),
+    events,
+    gmHint: maybeGmHint(save.player, config, { lang }),
+  });
+}
+
+export function handleStatus({ save, worldData, activeSlot }) {
+  const lang = save.meta.lang === "en" ? "en" : "zh";
+  const player = save.player;
+  const maxSkillLevel = calcMaxSkillLevel(player.exp);
+  const maxNeiliCap = calcMaxNeiliCap(player);
+
+  const skills = {};
+  for (const [skillId, state] of Object.entries(player.skills || {})) {
+    const tpl = worldData.skillsById[skillId];
+    const nextLvl = state.level + 1;
+    skills[skillId] = {
+      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : skillId,
+      category: tpl?.category ?? "basic",
+      slot: tpl?.slot ?? null,
+      level: state.level,
+      progress: state.progress ?? 0,
+      next_level_cost: state.level >= 30 ? null : calcPracticeCost(nextLvl, player.attrs.int),
+    };
+  }
+
+  const activeQuests = (save.world.quests?.active || []).map((q) => {
+    const tpl = worldData.questsById[q.id];
+    return {
+      id: q.id,
+      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : q.id,
+      recipient: q.recipient ?? null,
+      spawn_room: q.spawn_room ?? null,
+    };
+  });
+
+  return buildSuccessEnvelope({
+    activeSlot,
+    lang,
+    hud: buildHud(save, worldData),
+    context: buildContext(save, worldData),
+    data: {
+      name: player.name,
+      attrs: { ...player.attrs },
+      stats: { ...player.stats },
+      exp: player.exp,
+      potential: player.potential,
+      silver: player.silver,
+      max_skill_level: maxSkillLevel,
+      max_neili_cap: maxNeiliCap,
+      equipped_weapon: player.equipped_weapon,
+      jiali: player.jiali,
+      enabled: { ...player.enabled },
+      effective_levels: {
+        force: calcEffectiveLevel(player, "force"),
+        sword: calcEffectiveLevel(player, "sword"),
+        dodge: calcEffectiveLevel(player, "dodge"),
+      },
+      skills,
+      active_quests: activeQuests,
+    },
+  });
+}
+
+export function handleBag({ save, worldData, activeSlot }) {
+  const lang = save.meta.lang === "en" ? "en" : "zh";
+  const items = [];
+  const questItems = [];
+
+  for (const entry of save.player.inventory || []) {
+    const tpl = worldData.itemsById[entry.id];
+    const formatted = {
+      id: entry.id,
+      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : entry.id,
+      type: tpl?.type ?? "misc",
+      qty: entry.qty,
+      charges: entry.charges ?? null,
+      undroppable: Boolean(tpl?.undroppable || entry.undroppable),
+    };
+    if (tpl?.is_quest_item) {
+      questItems.push(formatted);
+    } else {
+      items.push(formatted);
+    }
+  }
+
+  return buildSuccessEnvelope({
+    activeSlot,
+    lang,
+    hud: buildHud(save, worldData),
+    context: buildContext(save, worldData),
+    data: {
+      silver: save.player.silver,
+      equipped_weapon: save.player.equipped_weapon,
+      items,
+      quest_items: questItems,
+    },
+  });
+}
