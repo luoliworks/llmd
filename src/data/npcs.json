@@ -1,0 +1,140 @@
+[
+  {
+    "id": "granny_zhang",
+    "name": { "zh": "张阿婆", "en": "Granny Zhang" },
+    "room_id": "alley",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "affinity_perk": {
+      "threshold": 10,
+      "type": "daily_gift",
+      "item_id": "ration",
+      "qty": 1
+    },
+    "voice": {
+      "zh": "慈祥唠叨、操心邻里冷暖，总怕年轻人饿着肚子闯江湖",
+      "en": "Warm, talkative, and motherly; frets over neighbors and worries young wanderers go hungry"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "xiaoer",
+    "name": { "zh": "店小二", "en": "Inn Waiter (Xiao'er)" },
+    "room_id": "inn",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 60,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["ration"],
+    "affinity_perk": {
+      "threshold": 10,
+      "type": "temple_intel",
+      "flag": "temple_intel_known",
+      "dc_bonus": -2
+    },
+    "voice": {
+      "zh": "市井圆滑、眼观六路、消息灵通，逢人三分笑",
+      "en": "Street-smart, observant, and well-informed; greets every guest with a practiced smile"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "shopkeeper",
+    "name": { "zh": "药铺掌柜", "en": "Apothecary Keeper" },
+    "room_id": "pharmacy",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 70,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["jinchuang_yao"],
+    "affinity_perk": {
+      "threshold": 10,
+      "type": "discount",
+      "rate": 0.8
+    },
+    "voice": {
+      "zh": "精明稳重、言辞讲究医理药性，最看重信誉与熟客",
+      "en": "Shrewd, composed, and well-spoken on medicine; values trust and loyal regulars"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "master_lin",
+    "name": { "zh": "林教头", "en": "Instructor Lin" },
+    "room_id": "dojo",
+    "allowed_modes": ["spar"],
+    "effective_level": 25,
+    "hp_max": 260,
+    "neili_max": 150,
+    "weapon_atk": 4,
+    "default_jiali": 5,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["iron_sword"],
+    "teaches_skills": ["tuna_force", "qingyun_sword", "caoshangfei_dodge"],
+    "daily_spar_rewards": { "exp": 25, "potential": 35 },
+    "voice": {
+      "zh": "严厉沉稳、惜字如金，重武德而轻虚言",
+      "en": "Stern, steady, and sparing with words; prizes martial discipline over empty talk"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "thug",
+    "name": { "zh": "泼皮无赖", "en": "Street Ruffian" },
+    "room_id": "road",
+    "allowed_modes": ["spar", "kill"],
+    "effective_level": 8,
+    "hp_max": 90,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "beg_mercy_hp_ratio": 0.1,
+    "voice": {
+      "zh": "嚣张跋扈却色厉内荏，见势不妙便抱头求饶",
+      "en": "Blustering and arrogant to the weak, yet quick to grovel and beg for mercy when beaten"
+    },
+    "rewards": { "exp": 40, "potential": 50, "silver": 5 },
+    "respawn_shichen": 2
+  },
+  {
+    "id": "bandit_boss",
+    "name": { "zh": "独眼刀客", "en": "One-Eyed Saber Bandit" },
+    "room_id": "temple",
+    "allowed_modes": ["kill"],
+    "effective_level": 22,
+    "hp_max": 240,
+    "neili_max": 120,
+    "weapon_atk": 10,
+    "default_jiali": 10,
+    "jiali_reserve_neili": 25,
+    "merchant_items": [],
+    "boss_skills": {
+      "cleave": { "hp_ratio_below": 0.5, "neili_cost": 25, "dmg_multiplier": 1.5, "max_uses": 1 },
+      "recover": { "hp_ratio_below": 0.35, "chance": 0.5, "neili_cost": 20, "heal_hp": 35, "max_uses": 1 }
+    },
+    "voice": {
+      "zh": "粗鄙暴躁、江湖草莽气，吃暗亏必破口大骂，识破偷袭则冷笑嘲讽",
+      "en": "Coarse, hot-tempered outlaw; curses furiously when ambushed and sneers when spotting a failed sneak"
+    },
+    "rewards": { "exp": 100, "potential": 80, "silver": 50 },
+    "respawn_shichen": null
+  }
+]

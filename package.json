@@ -1,0 +1,13 @@
+{
+  "name": "llmd",
+  "version": "0.5.1",
+  "description": "Large Language Model Dungeon - BYO-Agent Wuxia Text RPG deterministic CLI kernel",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

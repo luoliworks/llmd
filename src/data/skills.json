@@ -1,0 +1,105 @@
+[
+  {
+    "id": "basic_force",
+    "name": { "zh": "基本内功", "en": "Basic Neigong" },
+    "category": "basic",
+    "slot": "force",
+    "base_skill": null,
+    "attr": "con",
+    "max_level": 30,
+    "requires_weapon_type": null,
+    "unlocks_exert": null,
+    "perform": null,
+    "desc": {
+      "zh": "调息运气的基础心法，决定内力上限增长速率与特殊内功等级上限。",
+      "en": "Foundational breath and Qi circulation art; governs Neili cap growth and caps special Neigong level."
+    }
+  },
+  {
+    "id": "basic_sword",
+    "name": { "zh": "基本剑法", "en": "Basic Swordplay" },
+    "category": "basic",
+    "slot": "sword",
+    "base_skill": null,
+    "attr": "str",
+    "max_level": 30,
+    "requires_weapon_type": null,
+    "unlocks_exert": null,
+    "perform": null,
+    "desc": {
+      "zh": "劈刺撩抹的基本剑理，提升剑类武器命中与伤害，制约特殊剑法上限。",
+      "en": "Fundamental sword forms that improve accuracy and damage with swords and cap special swordplay."
+    }
+  },
+  {
+    "id": "basic_dodge",
+    "name": { "zh": "基本轻功", "en": "Basic Qinggong" },
+    "category": "basic",
+    "slot": "dodge",
+    "base_skill": null,
+    "attr": "dex",
+    "max_level": 30,
+    "requires_weapon_type": null,
+    "unlocks_exert": null,
+    "perform": null,
+    "desc": {
+      "zh": "腾挪闪避的步法根基，提升基础闪避率，制约特殊轻功上限。",
+      "en": "Foundational footwork and evasion art; improves base dodge rate and caps special Qinggong."
+    }
+  },
+  {
+    "id": "tuna_force",
+    "name": { "zh": "基础吐纳诀", "en": "Basic Tuna Breathing Art" },
+    "category": "special",
+    "slot": "force",
+    "base_skill": "basic_force",
+    "attr": "con",
+    "max_level": 30,
+    "requires_weapon_type": null,
+    "unlocks_exert": "recover",
+    "perform": null,
+    "desc": {
+      "zh": "激发后打坐大幅增涨内力上限；解锁战内外运功 exert recover（耗 15 内力回 35 气血）。",
+      "en": "When enabled, greatly boosts Neili cap gain during Biguan meditation and unlocks exert recover (15 Neili for +35 HP)."
+    }
+  },
+  {
+    "id": "qingyun_sword",
+    "name": { "zh": "青云剑法", "en": "Azure Cloud Swordplay" },
+    "category": "special",
+    "slot": "sword",
+    "base_skill": "basic_sword",
+    "attr": "str",
+    "max_level": 30,
+    "requires_weapon_type": "sword",
+    "unlocks_exert": null,
+    "perform": {
+      "id": "qingyun",
+      "name": { "zh": "云开雾散", "en": "Parting Clouds" },
+      "unlock_level": 15,
+      "neili_cost": 25,
+      "dmg_multiplier": 1.8,
+      "busy_rounds": 1
+    },
+    "desc": {
+      "zh": "振远武馆入门剑法，需装备剑类武器；15 级解锁绝招「云开雾散」（耗 25 内力，1.8 倍伤害并附带 1 招 busy 破绽）。",
+      "en": "Zhenyuan Martial Hall's signature swordplay (requires a sword); unlocks Parting Clouds at level 15 (25 Neili, 1.8x damage, inflicts 1 busy)."
+    }
+  },
+  {
+    "id": "caoshangfei_dodge",
+    "name": { "zh": "草上飞", "en": "Skimming the Grass (Caoshangfei)" },
+    "category": "special",
+    "slot": "dodge",
+    "base_skill": "basic_dodge",
+    "attr": "dex",
+    "max_level": 30,
+    "requires_weapon_type": null,
+    "unlocks_exert": null,
+    "perform": null,
+    "desc": {
+      "zh": "轻盈灵动的身法步法，提升闪避与逃跑成功率，并为翻墙、偷袭、身法类检定提供加值。",
+      "en": "Agile footwork that boosts evasion, flee chance, and Dexterity/Qinggong checks."
+    }
+  }
+]

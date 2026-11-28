@@ -1,0 +1,16 @@
+{
+  "default_language": "zh",
+  "enable_improvise_check": true,
+  "enable_sandbox_effects": true,
+  "sandbox_daily_caps": {
+    "max_silver_gain": 20,
+    "max_silver_loss": 20,
+    "max_hp_change": 30,
+    "max_neili_change": 30,
+    "max_affinity_change": 15
+  },
+  "memory_limit_per_entity": 6,
+  "max_pinned_memories_per_entity": 2,
+  "gm_hint_interval": 8,
+  "debug_mode": false
+}

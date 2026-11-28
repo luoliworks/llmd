@@ -1,0 +1,164 @@
+[
+  {
+    "id": "home",
+    "name": { "zh": "寒舍", "en": "Humble Cottage" },
+    "coord": { "x": 2, "y": 1 },
+    "exits": { "west": "alley" },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "一间简陋的旧屋，木桌竹榻虽已陈旧却收拾得干净齐整，窗外几竿修竹随风轻摇，是个静心闭关的好去处。",
+      "en": "A modest, tidy cottage with a worn wooden table and bamboo cot. Slender bamboo sways outside the window, offering a quiet refuge for secluded cultivation."
+    },
+    "env_hints": {
+      "zh": ["简陋竹榻", "陈旧木桌"],
+      "en": ["worn bamboo cot", "old wooden table"]
+    }
+  },
+  {
+    "id": "alley",
+    "name": { "zh": "老柳巷", "en": "Old Willow Alley" },
+    "coord": { "x": 1, "y": 1 },
+    "exits": { "north": "pharmacy", "west": "dojo", "east": "home" },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "一条青砖铺就的窄巷，巷口几株老柳垂丝拂面，街坊邻里常在树荫下纳凉闲话。",
+      "en": "A narrow brick-paved lane shaded by drooping old willows where neighbors often gather to chat."
+    },
+    "env_hints": {
+      "zh": ["垂丝老柳", "青砖墙根"],
+      "en": ["drooping willow trees", "mossy brick wall"]
+    }
+  },
+  {
+    "id": "square",
+    "name": { "zh": "青石广场", "en": "Bluestone Square" },
+    "coord": { "x": 0, "y": 0 },
+    "exits": { "north": "inn", "east": "pharmacy", "south": "dojo", "west": "road" },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "小镇正中的开阔广场，青石板被行人磨得发亮，中央一株古槐枝繁叶茂，四方街市由此交汇。",
+      "en": "The town's central square paved with smooth bluestone slabs. A sprawling ancient locust tree stands at the heart where all four roads meet."
+    },
+    "env_hints": {
+      "zh": ["古槐树荫", "石板长阶"],
+      "en": ["ancient locust tree", "bluestone steps"]
+    }
+  },
+  {
+    "id": "inn",
+    "name": { "zh": "悦来客栈", "en": "Yuelai Inn" },
+    "coord": { "x": 0, "y": -1 },
+    "exits": { "south": "square" },
+    "can_rest": true,
+    "rest_cost": 3,
+    "can_train": true,
+    "can_refill": true,
+    "desc": {
+      "zh": "镇上最热闹的客栈，大堂内酒香饭菜气扑鼻，柜台旁备有净水大缸，楼上客房清净雅致。",
+      "en": "The liveliest inn in town, filled with the aroma of wine and hot meals. A large jar of fresh water sits by the counter, and quiet guest rooms lie upstairs."
+    },
+    "env_hints": {
+      "zh": ["柜台水缸", "楼上雅间"],
+      "en": ["water jar by the counter", "quiet upstairs rooms"]
+    }
+  },
+  {
+    "id": "pharmacy",
+    "name": { "zh": "回春药铺", "en": "Huichun Apothecary" },
+    "coord": { "x": 1, "y": 0 },
+    "exits": { "west": "square", "south": "alley", "east": "well" },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "百草药香扑面而来，靠墙一排乌木百子柜擦得锃亮，专门配售江湖救急的金创良药。",
+      "en": "Rich scents of medicinal herbs fill the air. Polished ebony apothecary drawers line the wall, stocked with Jinchuang healing powders."
+    },
+    "env_hints": {
+      "zh": ["乌木百子柜", "晒药竹匾"],
+      "en": ["ebony herb drawers", "bamboo drying trays"]
+    }
+  },
+  {
+    "id": "well",
+    "name": { "zh": "镇东古井", "en": "East Village Well" },
+    "coord": { "x": 2, "y": 0 },
+    "exits": { "west": "pharmacy" },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": true,
+    "desc": {
+      "zh": "镇东头的青石古井，井水清冽甘甜，辘轳旁立着一棵斜生的歪脖子树，树干上隐约可见昔年剑痕。",
+      "en": "An ancient bluestone well at the east end of town with cool, sweet water. Beside the windlass stands a crooked tree bearing faint old sword marks."
+    },
+    "env_hints": {
+      "zh": ["青石井栏", "歪脖子树"],
+      "en": ["bluestone well curb", "crooked tree"]
+    }
+  },
+  {
+    "id": "dojo",
+    "name": { "zh": "振远武馆", "en": "Zhenyuan Martial Hall" },
+    "coord": { "x": 0, "y": 1 },
+    "exits": { "north": "square", "east": "alley" },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "青砖灰瓦的武馆院落，场中立着几个木人桩与兵器架，偏院僻静，可供门人打坐练功与小憩。",
+      "en": "A courtyard of gray tile and brick lined with wooden training dummies and weapon racks. A quiet side yard offers space for meditation and rest."
+    },
+    "env_hints": {
+      "zh": ["木人桩", "兵器架", "偏院石凳"],
+      "en": ["wooden dummies", "weapon racks", "side courtyard bench"]
+    }
+  },
+  {
+    "id": "road",
+    "name": { "zh": "城西官道", "en": "West Post Road" },
+    "coord": { "x": -1, "y": 0 },
+    "exits": { "east": "square", "west": "temple" },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "出镇向西的黄土官道，两旁荒草丛生，偶有地痞泼皮在此游荡勒索行人。",
+      "en": "A dusty post road leading west out of town, overgrown with wild grass where street ruffians often loiter to extort travelers."
+    },
+    "env_hints": {
+      "zh": ["荒草路沟", "断碑石墩"],
+      "en": ["overgrown roadside ditch", "broken stone marker"]
+    }
+  },
+  {
+    "id": "temple",
+    "name": { "zh": "城郊破庙", "en": "Ruined Temple" },
+    "coord": { "x": -2, "y": 0 },
+    "exits": { "east": "road" },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "一座年久失修的山神破庙，蛛网密布，破窗透入几缕寒风，隐约可见深处有人盘踞。",
+      "en": "A dilapidated mountain-shrine temple draped in cobwebs. Cold drafts slip through broken windows, and a dangerous figure lurks within."
+    },
+    "env_hints": {
+      "zh": ["倾倒的香案", "腐朽的横梁", "昏暗的油灯"],
+      "en": ["overturned altar", "rotten roof beam", "dim oil lamp"]
+    }
+  }
+]

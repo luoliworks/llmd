@@ -1,0 +1,132 @@
+[
+  {
+    "id": "iron_sword",
+    "name": { "zh": "精铁长剑", "en": "Refined Iron Sword" },
+    "type": "weapon",
+    "weapon_type": "sword",
+    "atk": 12,
+    "price": 10,
+    "sell_price": 5,
+    "shop_npc": "master_lin",
+    "undroppable": false,
+    "is_quest_item": false,
+    "effects": { "atk": 12 },
+    "desc": {
+      "zh": "百炼精铁所铸长剑，锋刃利落，攻击力 +12，施展青云剑法的必备兵刃。",
+      "en": "A finely forged iron sword (+12 ATK), required to perform Azure Cloud Swordplay."
+    }
+  },
+  {
+    "id": "jinchuang_yao",
+    "name": { "zh": "金创药", "en": "Jinchuang Healing Powder" },
+    "type": "consumable",
+    "price": 5,
+    "sell_price": 2,
+    "shop_npc": "shopkeeper",
+    "undroppable": false,
+    "is_quest_item": false,
+    "usable_in_combat": true,
+    "effects": { "hp": 60 },
+    "desc": {
+      "zh": "江湖常备外伤灵药，立即恢复 60 点气血；战中服用须防对手趁隙抢攻。",
+      "en": "Trusted Jianghu trauma powder that restores 60 HP immediately; watch for counterattacks in combat."
+    }
+  },
+  {
+    "id": "ration",
+    "name": { "zh": "干粮", "en": "Travel Rations" },
+    "type": "consumable",
+    "price": 2,
+    "sell_price": 1,
+    "shop_npc": "xiaoer",
+    "undroppable": false,
+    "is_quest_item": false,
+    "usable_in_combat": false,
+    "effects": { "food": 40, "jingli": 20 },
+    "desc": {
+      "zh": "油纸包好的耐饥饼干，可恢复 40 点饱食度与 20 点精力。",
+      "en": "Oiled-paper wrapped trail biscuits restoring 40 Food and 20 Jingli."
+    }
+  },
+  {
+    "id": "hemp_rope",
+    "name": { "zh": "麻绳", "en": "Hemp Rope" },
+    "type": "tool",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": false,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "一盘结实耐用的粗麻绳，可用于攀爬横梁、设绊马索等江湖智取。",
+      "en": "A sturdy coil of hemp rope useful for scaling beams, setting tripwires, and tactical maneuvers."
+    }
+  },
+  {
+    "id": "water_flask",
+    "name": { "zh": "水壶", "en": "Water Flask" },
+    "type": "flask",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": false,
+    "usable_in_combat": false,
+    "max_charges": 3,
+    "effects": { "food": 7, "food_cap": 21, "jingli": 5 },
+    "desc": {
+      "zh": "随身携带的皮囊水壶（容量 3 口）。饮水可恢复 5 点精力，并在饱食度低于 21 时略微充饥；可在客栈或古井免费灌满。",
+      "en": "A leather water flask (3 charges). Restores 5 Jingli per sip and up to 7 Food when Food < 21; refill free at the Inn or Well."
+    }
+  },
+  {
+    "id": "sewing_kit",
+    "name": { "zh": "针线包", "en": "Sewing Kit" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "张阿婆遗落的碎花布针线包，里面整齐插着几根绣花针。",
+      "en": "Granny Zhang's floral-cloth sewing kit with neatly tucked embroidery needles."
+    }
+  },
+  {
+    "id": "herb_parcel",
+    "name": { "zh": "草药包", "en": "Herb Parcel" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "回春药铺包扎严实的油纸草药包，散发着淡淡药香。",
+      "en": "A tightly wrapped apothecary herb parcel from Huichun Apothecary."
+    }
+  },
+  {
+    "id": "water_bucket",
+    "name": { "zh": "井水桶", "en": "Bucket of Well Water" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "盛满清冽井水的沉重木桶，须小心提回悦来客栈。",
+      "en": "A heavy wooden bucket brimming with cool well water for Yuelai Inn."
+    }
+  }
+]

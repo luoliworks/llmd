@@ -1,0 +1,45 @@
+[
+  {
+    "id": "find_sewing_kit",
+    "name": { "zh": "寻回针线包", "en": "Lost Sewing Kit" },
+    "giver": "granny_zhang",
+    "type": "find_item",
+    "item_id": "sewing_kit",
+    "spawn_rooms": ["square", "well", "inn"],
+    "daily_limit": 1,
+    "rewards": { "exp": 20, "potential": 25, "silver": 2 },
+    "desc": {
+      "zh": "替张阿婆寻回遗落在青石广场、镇东古井或悦来客栈的针线包。",
+      "en": "Recover Granny Zhang's lost sewing kit from Bluestone Square, East Village Well, or Yuelai Inn."
+    }
+  },
+  {
+    "id": "deliver_herbs",
+    "name": { "zh": "药铺送药", "en": "Herb Delivery" },
+    "giver": "shopkeeper",
+    "type": "deliver_item",
+    "item_id": "herb_parcel",
+    "possible_recipients": ["granny_zhang", "master_lin"],
+    "daily_limit": 3,
+    "rewards": { "exp": 20, "potential": 25, "silver": 3 },
+    "desc": {
+      "zh": "替回春药铺掌柜将草药包送交指定街坊（张阿婆或林教头）。",
+      "en": "Deliver an herb parcel from Huichun Apothecary to the designated recipient (Granny Zhang or Instructor Lin)."
+    }
+  },
+  {
+    "id": "fetch_water",
+    "name": { "zh": "客栈打水", "en": "Fetch Well Water" },
+    "giver": "xiaoer",
+    "type": "fetch_action",
+    "item_id": "water_bucket",
+    "action_room": "well",
+    "action_cost": { "ke": 2, "food": 15, "jingli": 10 },
+    "daily_limit": 3,
+    "rewards": { "exp": 15, "potential": 20, "silver": 3 },
+    "desc": {
+      "zh": "替悦来客栈店小二赴镇东古井打水（take water_bucket，耗 15 饱食、10 精力、推 2 刻）并提回客栈。",
+      "en": "Draw well water at East Village Well (take water_bucket; costs 15 Food, 10 Jingli, 2 Ke) and bring it back to Xiao'er."
+    }
+  }
+]
