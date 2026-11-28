@@ -1,6 +1,7 @@
 import { loadConfig } from "./config.js";
 import { loadWorldData } from "./data.js";
 import { COMMANDS, parseArgs, readStdinUtf8 } from "./cli.js";
+import { handleCheck } from "./commands/check.js";
 import {
   handleEnable,
   handleExert,
@@ -8,10 +9,12 @@ import {
   handleRest,
   handleTrain,
 } from "./commands/cultivation.js";
+import { handleEventEffect } from "./commands/event_effect.js";
 import { handleBag, handleGo, handleLook, handleStatus } from "./commands/explore.js";
 import { handleFight } from "./commands/fight.js";
 import { handleTake, handleTrade, handleUse } from "./commands/items.js";
 import { handleLang } from "./commands/lang.js";
+import { handleMemory } from "./commands/memory.js";
 import { handleSave } from "./commands/save.js";
 import { handleTalk } from "./commands/talk.js";
 import { buildErrorEnvelope, buildSuccessEnvelope, writeEnvelope } from "./envelope.js";
@@ -205,6 +208,15 @@ export async function runCli(argv = process.argv.slice(2)) {
         case "fight":
           env = handleFight(ctx);
           break;
+        case "check":
+          env = handleCheck(ctx);
+          break;
+        case "event-effect":
+          env = handleEventEffect(ctx);
+          break;
+        case "memory":
+          env = handleMemory(ctx);
+          break;
         default:
           throw new SoftError(
             ERROR_CODES.INVALID_ARGS,
@@ -215,7 +227,12 @@ export async function runCli(argv = process.argv.slice(2)) {
     }
 
     if (config.debug_mode) {
-      env.debug = { rng_seeded: rng.seeded, seed: rng.seed, trace: rng.getTrace() };
+      env.debug = {
+        ...(env.debug || {}),
+        rng_seeded: rng.seeded,
+        seed: rng.seed,
+        trace: rng.getTrace(),
+      };
     }
     writeEnvelope(env);
   } catch (err) {

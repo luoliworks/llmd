@@ -1,4 +1,9 @@
-import { handlePlayerDefeatedRescued, resolveNpcStrike, restoreNpcFull } from "../combat.js";
+import {
+  grantMasterLinDailySpar,
+  handlePlayerDefeatedRescued,
+  resolveNpcStrike,
+  restoreNpcFull,
+} from "../combat.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { addInvItem, findInvItem, hasInvItem, removeInvItem } from "../inventory.js";
@@ -192,9 +197,11 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
       } else if (combat.mode === "spar" && player.stats.hp <= Math.floor(player.stats.hp_max * 0.1)) {
         save.world.active_combat = null;
         restoreNpcFull(npcState, npcTpl);
+        const sparRewards = grantMasterLinDailySpar(save, npcState, npcTpl);
         events.push({
           type: EVENT_TYPES.COMBAT_SPAR_END,
           winner: npcTpl.id,
+          rewards: sparRewards,
           detail: "You conceded the spar after taking a heavy blow.",
         });
       }

@@ -226,6 +226,17 @@ export function restoreNpcFull(npcState, npcTpl) {
   npcState.neili = npcTpl.neili_max;
 }
 
+export function grantMasterLinDailySpar(save, npcState, npcTpl) {
+  if (npcTpl.id === "master_lin" && !npcState.daily_spar_done && npcTpl.daily_spar_rewards) {
+    npcState.daily_spar_done = true;
+    const rewards = { ...npcTpl.daily_spar_rewards };
+    save.player.exp += rewards.exp;
+    save.player.potential += rewards.potential;
+    return rewards;
+  }
+  return null;
+}
+
 export function handlePlayerDefeatedRescued({ save, npcState, npcTpl, worldData, config }) {
   const lang = save.meta.lang === "en" ? "en" : "zh";
   save.world.active_combat = null;

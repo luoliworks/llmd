@@ -1,5 +1,6 @@
 import {
   calcFleeRate,
+  grantMasterLinDailySpar,
   handlePlayerDefeatedRescued,
   resolveNpcStrike,
   resolvePlayerStrike,
@@ -23,13 +24,7 @@ function handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang
 
   if (combat.mode === "spar") {
     restoreNpcFull(npcState, npcTpl);
-    let rewards = null;
-    if (npcTpl.id === "master_lin" && !npcState.daily_spar_done) {
-      npcState.daily_spar_done = true;
-      rewards = { ...npcTpl.daily_spar_rewards };
-      save.player.exp += rewards.exp;
-      save.player.potential += rewards.potential;
-    }
+    const rewards = grantMasterLinDailySpar(save, npcState, npcTpl);
     events.push({
       type: EVENT_TYPES.COMBAT_SPAR_END,
       winner: "player",
@@ -340,7 +335,9 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
         if (mode === "spar" && player.stats.hp <= Math.floor(player.stats.hp_max * 0.1)) {
           save.world.active_combat = null;
           restoreNpcFull(npcState, npcTpl);
-          events.push({ type: EVENT_TYPES.COMBAT_SPAR_END, winner: npcId });
+          const sparRewards = grantMasterLinDailySpar(save, npcState, npcTpl);
+          if (sparRewards) rewards = sparRewards;
+          events.push({ type: EVENT_TYPES.COMBAT_SPAR_END, winner: npcId, rewards: sparRewards });
           segmentOutcome = "spar_loss";
           return true;
         }
