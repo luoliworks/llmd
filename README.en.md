@@ -1,6 +1,6 @@
 # LLMD (Large Language Model Dungeon)
 
-> Canonical source: [README.md](./README.md) (Chinese)
+> Canonical source: [README.zh.md](./README.zh.md) (Chinese) · [Player Quick Start (README.md)](./README.md)
 
 **LLMD** is a single-player Wuxia text RPG built on a **BYO-Agent (Bring Your Own AI Agent) + Minimal Deterministic CLI Kernel** architecture. It brings the disciplined martial arts progression and restrained Jianghu atmosphere of classic Chinese MUDs (PKUXKX) into a lightweight local setup, powered by LLMs for natural-language freedom, long-term memory, and seamless bilingual play.
 

@@ -1,88 +1,84 @@
 # LLMD (Large Language Model Dungeon)
 
-> [English Version](./README.en.md)
+> 📖 **Full Manuals / 完整文档**: [English Manual (README.en.md)](./README.en.md) · [中文完整手册 (README.zh.md)](./README.zh.md)
 
-**LLMD** 是一款采用 **BYO-Agent（自带现成 AI Agent 作为运行时）+ 极简确定性 CLI 内核** 架构的单机武侠文字 RPG。它以极简工程复现经典文字 MUD《北大侠客行》的武学养成与克制江湖体感，并借助大语言模型提供高自由度沙盒交互、长线记忆与中英双语体验。
+**LLMD** is a single-player Wuxia text RPG powered by **your own AI Coding Agent** (OpenCode, Claude Code, Codex, Antigravity, Cursor, etc.) as the Game Master, backed by a deterministic local CLI kernel for authentic martial arts progression, dice checks, and multi-save persistence—zero LLM API keys required.
 
-- **确定性内核（`src/` + `game_play/.llmd/`）**：掌管 9 房间小镇拓扑、武学与战斗公式、日常微任务、时间流逝、分段战斗、骰子检定与多存档持久化，是世界的唯一物理真理。
-- **AI Agent（`game_play/`）**：复用你手头的 Coding Agent（Codex、Claude Code、Antigravity、WorkBuddy、Cursor、OpenCode 等）担任 Game Master。
-
----
-
-## 快速开始
-
-### 1. 环境要求
-- Node.js（推荐 LTS 版本，需 `>=20.0.0`）
-- 任意一款支持本地终端工具调用的 AI Coding Agent 客户端
-- 跨平台入口：Windows（PowerShell / cmd.exe）统一使用 `.\llmd.cmd`，macOS/Linux 使用 `./llmd`（首次运行请执行 `chmod +x game_play/llmd`）
-- **Windows 编码建议**：优先使用 PowerShell 7（`pwsh`）；若在旧版 Windows PowerShell 5.1 中出现中文 JSON 乱码或管道传参变 `?`，请预先执行 `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding = [System.Text.Encoding]::UTF8`。
-
-### 2. 启动游玩（重要：工作区隔离与自包含）
-**游玩时请只打开 `LLMD/game_play/` 子目录**，不要打开整个 `LLMD/` 项目根目录。所有存档与配置均收敛在 `game_play/.llmd/` 内，完全兼容主流 Agent 的工作区写入沙箱，不会触发越界写入拦截。
-
-1. 在你的 AI Coding Agent 客户端中打开工作区：`LLMD/game_play/`。
-2. **自动加载客户端**（支持 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` 规范）：直接发送 **"开始游戏"**（或 **`Start game`**），Agent 会自动加载规则并引导你建号踏入江湖。
-3. **手动兜底方式**：若所用客户端未自动进入 GM 状态，首句发送：
-   > 请先阅读 `game_master.md` 并开始游戏
-
-### 3. 免授权打断：将 `llmd` 加入自动批准白名单（推荐）
-多数 Coding Agent 每次执行终端命令默认弹窗审批。为获得流畅的跑团沉浸感，建议在客户端设置中将当前工作区的命令前缀加入自动批准白名单：
-- Windows：允许前缀 `.\llmd.cmd`
-- macOS / Linux：允许前缀 `./llmd`
-- 仅放行此单一入口，切勿放行通用 Shell 权限。
+**LLMD** 是一款 **自带 AI Agent（BYO-Agent）** 的单机武侠文字 RPG。无需配置 LLM API Key——直接用你手头的 **OpenCode、Claude Code、Codex、Antigravity、Cursor** 等 AI Coding Agent 作为 Game Master（说书人），搭配本地确定性游戏内核，体验经典文字 MUD《北大侠客行》式的武学成长与高自由度江湖沙盒。
 
 ---
 
-## 中英文切换
+## ⚡ Play in 60 Seconds / 三步快速开玩
 
-- 默认使用**中文**，语言设置按存档独立保存（中文档与英文档互不干扰）。
-- **开局指定语言**：新档时直接用英文对话，或要求创建英文存档。
-- **局内随时切换**：随时对 GM 说 **"Switch to English"** 或 **"切回中文"**，内核即刻更新存档并重绘 `map.svg` 与 `ascii_map`。
+### Step 1: Prerequisites / 准备环境
+- Install **Node.js** (LTS recommended, `>= 20.0.0`). / 安装 **Node.js**（推荐 LTS，需 `>= 20.0.0`）。
+- On macOS / Linux, make the CLI script executable on first setup: / macOS / Linux 用户首次运行请赋予脚本执行权限：
+  ```bash
+  chmod +x game_play/llmd
+  ```
 
----
+### Step 2: Open ONLY `game_play/` / 只打开 `game_play/` 目录
+Open **ONLY** the `LLMD/game_play/` subfolder as your workspace in your AI Coding Agent (⚠️ **never** open the root `LLMD/` folder—this keeps gameplay spoiler-free and 100% sandbox-safe).
 
-## 全局配置说明（`game_play/.llmd/config.json`）
+在你的 AI Coding Agent 中，**只将工作区打开到 `LLMD/game_play/` 子目录**（⚠️ **切勿**打开整个 `LLMD/` 根目录，这样既能彻底防剧透，又能确保所有存档读写都在工作区内，不触发沙箱越界拦截）。
 
-| 配置项 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `default_language` | `"zh"` / `"en"` | `"zh"` | 新建存档时的默认游玩语言。 |
-| `enable_improvise_check` | `boolean` | `true` | 是否开启通用检定与战术智取（`check`）；关闭时 Boss 智取路径同步关闭。 |
-| `enable_sandbox_effects` | `boolean` | `true` | 是否允许 AI 通过 `event-effect` 为即兴支线写回受限奖惩（关闭不影响智取 Boss）。 |
-| `sandbox_daily_caps.max_silver_gain` | `number` | `20` | 单日沙盒支线单向增加银两上限。 |
-| `sandbox_daily_caps.max_silver_loss` | `number` | `20` | 单日沙盒支线单向扣除银两上限。 |
-| `sandbox_daily_caps.max_hp_change` | `number` | `30` | 单日沙盒支线气血变动**累计绝对值**上限。 |
-| `sandbox_daily_caps.max_neili_change` | `number` | `30` | 单日沙盒支线内力变动**累计绝对值**上限。 |
-| `sandbox_daily_caps.max_affinity_change` | `number` | `15` | 单日对**单个 NPC** 好感度变动**累计绝对值**上限。 |
-| `memory_limit_per_entity` | `number` | `6` | 单实体保留的普通近期纪事条数（FIFO 淘汰）。 |
-| `max_pinned_memories_per_entity` | `number` | `2` | 单实体允许置顶（`--pin`）且免于淘汰的核心纪事条数。 |
-| `gm_hint_interval` | `number` | `8` | 长会话每隔 N 次调用注入一次 `gm_hint` 防止宪章漂移。 |
-| `debug_mode` | `boolean` | `false` | 开启后返回掷骰与公式明细，并支持 `--seed <n>` 复现调试。 |
+### Step 3: Start Playing / 发送开局口令
+- **Auto-load clients** (OpenCode, Claude Code, Codex, Gemini, etc.): Simply send **`Start game`** or **`开始游戏`**.  
+  **支持自动加载的客户端**：直接发送 **`Start game`** 或 **`开始游戏`**。
+- **Fallback prompt** (if your client does not auto-load `game_master.md`):  
+  **手动兜底口令**（若客户端未自动进入 GM 状态）：
+  > Please read `game_master.md` first and start the game.  
+  > 请先阅读 `game_master.md` 并开始游戏
 
-### 推荐配置组合
-- **自由沙盒模式（默认）**：`enable_improvise_check: true` + `enable_sandbox_effects: true`。
-- **硬核纯数值模式**：`enable_sandbox_effects: false`（保留 `enable_improvise_check: true` 仍可智取 Boss，双关则退回纯硬刚）。
+> 💡 **Smooth Play Tip / 免弹窗沉浸推荐**: Add only this single command prefix to your Agent's **auto-approve allowlist** (never grant unrestricted shell access): / 在 Agent 设置中仅将以下单条命令前缀加入**自动批准白名单**（不要放行通用 Shell）：  
+> - Windows: `.\llmd.cmd`  
+> - macOS / Linux: `./llmd`
 
 ---
 
-## 多存档管理与目录说明
+## 🥋 How to Play (Natural Language!) / 玩家自然语言上手指南
 
-```
-LLMD/
-├── README.md / README.en.md          # 中英双语说明手册（以 README.md 为基准）
-├── CHANGELOG.md                      # 版本演进记录
-├── docs/                             # 完整设计、技术协议与内容数据文档
-│   ├── GDD.md
-│   ├── TECH_SPEC.md
-│   └── CONTENT.md
-├── src/                              # 确定性内核源码与只读世界模板（src/data/）
-└── game_play/                        # 游玩工作区（唯一允许 Agent 打开的目录）
-    ├── AGENTS.md / CLAUDE.md / GEMINI.md
-    ├── game_master.md                # 核心 GM 宪章
-    ├── llmd.cmd / llmd               # 跨平台 CLI 入口
-    ├── image/                        # 动态 map.svg
-    └── .llmd/                        # 自包含配置、多存档与自动备份（saves/ & backups/）
+No need to memorize CLI commands—just talk to the GM naturally in English or Chinese!  
+不需要背任何指令——直接用自然语言跟 GM 对话即可：
+
+| What You Want to Do / 你想做什么 | Just Tell the GM (English / 中文) |
+| :--- | :--- |
+| **Create Character** (起名与配点) | *"Name me Shen Lang, default balanced attributes."*<br>「我叫沈浪，臂力22、悟性18、根骨24、身法16」（或直接「默认/随机」） |
+| **Explore & Map** (走动与舆图) | *"Go west." / "Look around." / "Show me the map."*<br>「往西走看看」「看看四周」「打开江湖舆图」 |
+| **Learn & Equip** (拜师与装备) | *"Ask Instructor Lin to teach me." / "Buy and equip an iron sword."*<br>「向林教头请教武功」「买把精铁长剑并装备」「激发基础吐纳诀，加力设为3」 |
+| **Cultivate & Rest** (闭关与歇息) | *"Meditate for 2 shichen." / "Practice Azure Cloud Swordplay." / "Rest at the inn."*<br>「在寒舍打坐两个时辰」「练习青云剑法」「去客栈花三两睡一觉」 |
+| **Errands & Affinity** (跑腿与交情) | *"Ask Granny Zhang if she needs help." / "Draw water at the well."*<br>「问问张阿婆/店小二/药铺掌柜有什么活儿」「去镇东古井打水」 |
+| **Combat & Outsmarting** (战斗与智取) | *"Spar with Instructor Lin." / "Use Parting Clouds." / "Look for a way to ambush the bandit."*<br>「和林教头切磋」「去官道收拾泼皮无赖」「用绝招云开雾散」「观察破庙里的油灯和横梁，想办法偷袭独眼刀客」 |
+| **Saves & Reset** (快照与重开) | *"Make a snapshot save before the fight." / "Reset my save at the crooked tree."*<br>「帮我备份一个叫战前存档的快照」「在古井歪脖子树下挂剑归隐重开」 |
+| **Switch Language** (中英切换) | **`Switch to English`** / **`切回中文`** *(stored independently per save slot / 按存档独立保存)* |
+
+---
+
+## 🗺️ Town Overview / 初入小镇
+
+Your journey begins in a compact 9-location Jianghu town / 故事从一座 9 处地点的小镇展开：
+- **Humble Cottage (`寒舍`)**: Your starting refuge and defeat-rescue spot; safe for *Biguan* meditation and free naps. / 出生点与重伤获救归处，可安全闭关打坐、免费小憩。
+- **Zhenyuan Martial Hall (`振远武馆`)**: Meet **Instructor Lin (`林教头`)** to learn 3 special martial arts for free, spar daily for guidance, and buy a **Refined Iron Sword**. / 找林教头免费拜师学 3 套特殊武功、每日切磋得指点、买精铁长剑。
+- **Yuelai Inn (`悦来客栈`)**: Pay 3 *taels* for a full restore, buy **Travel Rations**, refill your flask, or take the well-water errand. / 花 3 两银子全状态回满、买干粮、灌水、接打水微任务。
+- **Huichun Apothecary (`回春药铺`)**: Buy **Jinchuang Healing Powder** (20% off at affinity ≥10) or take herb-delivery errands. / 买金创药（好感 ≥10 享 8 折）、接送药微任务。
+- **Old Willow Alley (`老柳巷`) & East Village Well (`镇东古井`)**: Visit **Granny Zhang (`张阿婆`)**; refill your flask for free at the well, or reset your journey at the **crooked tree (`歪脖子树`)**. / 街坊张阿婆所在；古井可免费灌水，井旁歪脖子树可“挂剑归隐”重开。
+- **West Post Road (`城西官道`) & Ruined Temple (`城郊破庙`)**: Train against the **Street Ruffian (`泼皮无赖`)** on the road, then challenge—or outsmart—the **One-Eyed Saber Bandit (`独眼刀客`)** in the temple! / 官道有泼皮无赖练手刷银两；破庙盘踞着关底强敌独眼刀客，硬刚或智取皆可。
+
+---
+
+## 🛠️ Windows PowerShell 5.1 UTF-8 Tip / 中文乱码提示
+
+If you see garbled Chinese characters in legacy Windows PowerShell 5.1, use **PowerShell 7 (`pwsh`)** or run these two lines first:  
+若在 Windows 11 自带的旧版 PowerShell 5.1 中遇到中文输出或管道传参乱码，建议改用 **PowerShell 7 (`pwsh`)**，或在运行前先执行：
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 ```
 
-- **自动存档**：所有状态变更命令均实时写回当前存档。
-- **手动快照（SL 备份）**：挑战强敌前可让 GM 调用 `save copy` 备份槽位。
-- **挂剑归隐重开与静默备份**：在镇东古井歪脖子树下确认重开或执行 `save delete` 前，内核自动备份原档至 `game_play/.llmd/backups/`，防止误操作丢档。
+---
+
+## 📚 Further Reading / 进阶文档
+
+- Full Manuals (Config, CLI Allowlist, Multi-Save Details) / 详细配置与完整说明：[English Manual (README.en.md)](./README.en.md) · [中文完整手册 (README.zh.md)](./README.zh.md)
+- Release History / 版本记录：[CHANGELOG.md](./CHANGELOG.md)
+- Design & Protocol Specs / 设计与协议规范：[GDD.md](./docs/GDD.md) · [TECH_SPEC.md](./docs/TECH_SPEC.md) · [CONTENT.md](./docs/CONTENT.md)
