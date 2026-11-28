@@ -1,6 +1,6 @@
 {
   "name": "沈浪",
-  "room_id": "alley",
+  "room_id": "dojo",
   "attrs": {
     "str": 22,
     "int": 18,
@@ -12,13 +12,13 @@
     "hp_max": 108,
     "neili": 30,
     "neili_max": 30,
-    "jingli": 81,
+    "jingli": 75,
     "jingli_max": 84,
-    "food": 73
+    "food": 55
   },
   "exp": 20,
-  "potential": 75,
-  "silver": 32,
+  "potential": 3,
+  "silver": 16,
   "skills": {
     "basic_force": {
       "level": 5,
@@ -31,19 +31,31 @@
     "basic_dodge": {
       "level": 5,
       "progress": 0
+    },
+    "tuna_force": {
+      "level": 5,
+      "progress": 18
+    },
+    "qingyun_sword": {
+      "level": 5,
+      "progress": 18
+    },
+    "caoshangfei_dodge": {
+      "level": 5,
+      "progress": 18
     }
   },
   "enabled": {
-    "force": null,
-    "sword": null,
-    "dodge": null
+    "force": "tuna_force",
+    "sword": "qingyun_sword",
+    "dodge": "caoshangfei_dodge"
   },
   "jiali": 0,
-  "equipped_weapon": null,
+  "equipped_weapon": "iron_sword",
   "inventory": [
     {
       "id": "ration",
-      "qty": 2
+      "qty": 4
     },
     {
       "id": "hemp_rope",
@@ -55,13 +67,22 @@
       "qty": 1,
       "charges": 3,
       "undroppable": true
+    },
+    {
+      "id": "iron_sword",
+      "qty": 1
     }
   ],
   "explored_rooms": [
     "home",
     "alley",
     "dojo",
-    "square"
+    "square",
+    "inn",
+    "pharmacy",
+    "well",
+    "road",
+    "temple"
   ],
-  "turn_count": 12
+  "turn_count": 38
 }

@@ -1,6 +1,13 @@
 import { loadConfig } from "./config.js";
 import { loadWorldData } from "./data.js";
 import { COMMANDS, parseArgs, readStdinUtf8 } from "./cli.js";
+import {
+  handleEnable,
+  handleExert,
+  handleJiali,
+  handleRest,
+  handleTrain,
+} from "./commands/cultivation.js";
 import { handleBag, handleGo, handleLook, handleStatus } from "./commands/explore.js";
 import { handleTake, handleTrade, handleUse } from "./commands/items.js";
 import { handleLang } from "./commands/lang.js";
@@ -178,6 +185,21 @@ export async function runCli(argv = process.argv.slice(2)) {
           break;
         case "talk":
           env = handleTalk(ctx);
+          break;
+        case "enable":
+          env = handleEnable(ctx);
+          break;
+        case "jiali":
+          env = handleJiali(ctx);
+          break;
+        case "rest":
+          env = handleRest(ctx);
+          break;
+        case "exert":
+          env = handleExert(ctx);
+          break;
+        case "train":
+          env = handleTrain(ctx);
           break;
         default:
           throw new SoftError(

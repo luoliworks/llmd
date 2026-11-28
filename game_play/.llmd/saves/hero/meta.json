@@ -3,16 +3,16 @@
   "slot_id": "hero",
   "player_name": "沈浪",
   "lang": "zh",
-  "room_id": "alley",
+  "room_id": "dojo",
   "virtual_time": {
     "year": 1,
     "month": 3,
     "day": 1,
-    "shichen": 5,
-    "ke": 6,
-    "total_ke": 45
+    "shichen": 11,
+    "ke": 2,
+    "total_ke": 89
   },
   "exp": 20,
   "created_at": "2026-11-28T17:08:59.189Z",
-  "updated_at": "2026-11-28T17:31:28.952Z"
+  "updated_at": "2026-11-28T17:57:02.656Z"
 }
