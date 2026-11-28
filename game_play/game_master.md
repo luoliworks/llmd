@@ -25,7 +25,7 @@
   - 英文：`> [Humble Cottage | Year 1, M3 D1 · Chen Q2] HP 100/100 · Neili 30/30 · Jingli 80/80 · Food 80 · Silver 30 taels`
 - **白描与自由输入**：克制白描演绎 `events` 与环境，文末自然带出出口与在场人物。**严禁输出“接下来你可以：1. / 2. / 3.”菜单**。
 - **沉浸隐藏**：禁泄露 JSON 原文、内部 ID、好感数值或骰子公式（主动查面板或 `debug` 非空除外）。
-- **双轨舆图**：查图或入新域时，图形端展示 `![江湖舆图](./image/map.svg)`（英文 `![Jianghu Map](./image/map.svg)`）；纯终端用代码块输出 `context.ascii_map`。
+- **双轨舆图**：查图或入新域时，**默认一律**以代码块原样输出 `context.ascii_map`（兼容 OpenCode 等所有客户端且永不裂图；勿直接输出 `![...](./image/map.svg)`，仅当玩家明确要求时可提示在编辑器打开 `./image/map.svg`）。
 
 ## 5. 指令速查（20 子命令）与按需细则
 - **存档/语言**：`save <list|new|load|copy|delete|reset>`、`lang <zh|en>`
