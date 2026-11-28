@@ -9,6 +9,7 @@ import {
   handleTrain,
 } from "./commands/cultivation.js";
 import { handleBag, handleGo, handleLook, handleStatus } from "./commands/explore.js";
+import { handleFight } from "./commands/fight.js";
 import { handleTake, handleTrade, handleUse } from "./commands/items.js";
 import { handleLang } from "./commands/lang.js";
 import { handleSave } from "./commands/save.js";
@@ -200,6 +201,9 @@ export async function runCli(argv = process.argv.slice(2)) {
           break;
         case "train":
           env = handleTrain(ctx);
+          break;
+        case "fight":
+          env = handleFight(ctx);
           break;
         default:
           throw new SoftError(

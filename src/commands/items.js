@@ -1,3 +1,4 @@
+import { handlePlayerDefeatedRescued, resolveNpcStrike, restoreNpcFull } from "../combat.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { addInvItem, findInvItem, hasInvItem, removeInvItem } from "../inventory.js";
@@ -28,7 +29,7 @@ function getBuyPrice(tpl, merchantNpcId, merchantState) {
   return { price, discounted };
 }
 
-export function handleUse({ args, flags, save, worldData, config, activeSlot }) {
+export function handleUse({ args, flags, save, worldData, config, rng, activeSlot }) {
   const itemId = args[0];
   if (!itemId) {
     throw new SoftError(
@@ -148,15 +149,63 @@ export function handleUse({ args, flags, save, worldData, config, activeSlot }) 
     );
   }
 
-  // Note: in-combat counterattack logic for jinchuang_yao is handled in Stage 5 combat module;
-  // outside combat, advance 1 ke.
-  if (!inCombat) {
+  // In-combat jinchuang_yao counterattack / busy negation
+  if (inCombat && itemId === "jinchuang_yao") {
+    const combat = save.world.active_combat;
+    const npcState = save.world.npcs[combat.npc_id];
+    const npcTpl = worldData.npcsById[combat.npc_id];
+    if (combat.npc_busy > 0) {
+      combat.npc_busy -= 1;
+      events.push({
+        type: EVENT_TYPES.COMBAT_HEAL_COUNTER,
+        countered: false,
+        busy_consumed: true,
+        npc_busy_left: combat.npc_busy,
+        detail: "Enemy was off-balance; you healed safely while their opening closed.",
+      });
+    } else {
+      const counter = resolveNpcStrike({
+        player,
+        npcState,
+        npcTpl,
+        activeCombat: combat,
+        stance: "normal",
+        rng,
+      });
+      events.push({
+        type: EVENT_TYPES.COMBAT_HEAL_COUNTER,
+        countered: true,
+        strike: counter,
+        detail: counter.hit
+          ? `Enemy seized the opening and struck for ${counter.damage} damage.`
+          : "Enemy lunged at the opening, but missed.",
+      });
+      if (combat.mode === "kill" && player.stats.hp <= 0) {
+        const rescueEvents = handlePlayerDefeatedRescued({
+          save,
+          npcState,
+          npcTpl,
+          worldData,
+          config,
+        });
+        events.push(...rescueEvents);
+      } else if (combat.mode === "spar" && player.stats.hp <= Math.floor(player.stats.hp_max * 0.1)) {
+        save.world.active_combat = null;
+        restoreNpcFull(npcState, npcTpl);
+        events.push({
+          type: EVENT_TYPES.COMBAT_SPAR_END,
+          winner: npcTpl.id,
+          detail: "You conceded the spar after taking a heavy blow.",
+        });
+      }
+    }
+  } else if (!inCombat) {
     const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
     events.push(...timeRes.events);
   }
 
   player.turn_count = (player.turn_count ?? 0) + 1;
-  persistSave(activeSlot, save, ["meta", "player", "world"]);
+  persistSave(activeSlot, save, ["meta", "player", "world", "memories"]);
 
   return buildSuccessEnvelope({
     activeSlot,

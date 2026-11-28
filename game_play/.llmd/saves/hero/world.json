@@ -2,10 +2,10 @@
   "time": {
     "year": 1,
     "month": 3,
-    "day": 1,
-    "shichen": 11,
-    "ke": 2,
-    "total_ke": 89
+    "day": 2,
+    "shichen": 2,
+    "ke": 5,
+    "total_ke": 116
   },
   "npcs": {
     "granny_zhang": {
@@ -96,9 +96,7 @@
   "active_combat": null,
   "quests": {
     "active": [],
-    "quests_daily_usage": {
-      "find_sewing_kit": 1
-    }
+    "quests_daily_usage": {}
   },
   "ground_items": {
     "square": []
@@ -109,7 +107,7 @@
     "temple_intel_used": false
   },
   "sandbox_daily_usage": {
-    "day_index": 0,
+    "day_index": 1,
     "silver_gain": 0,
     "silver_loss": 0,
     "hp_change": 0,

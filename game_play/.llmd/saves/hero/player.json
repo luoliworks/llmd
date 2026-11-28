@@ -1,6 +1,6 @@
 {
   "name": "沈浪",
-  "room_id": "dojo",
+  "room_id": "home",
   "attrs": {
     "str": 22,
     "int": 18,
@@ -8,13 +8,13 @@
     "dex": 16
   },
   "stats": {
-    "hp": 108,
-    "hp_max": 108,
-    "neili": 30,
-    "neili_max": 30,
-    "jingli": 75,
+    "hp": 113,
+    "hp_max": 113,
+    "neili": 40,
+    "neili_max": 40,
+    "jingli": 84,
     "jingli_max": 84,
-    "food": 55
+    "food": 68
   },
   "exp": 20,
   "potential": 3,
@@ -55,7 +55,7 @@
   "inventory": [
     {
       "id": "ration",
-      "qty": 4
+      "qty": 3
     },
     {
       "id": "hemp_rope",
@@ -84,5 +84,5 @@
     "road",
     "temple"
   ],
-  "turn_count": 38
+  "turn_count": 43
 }
