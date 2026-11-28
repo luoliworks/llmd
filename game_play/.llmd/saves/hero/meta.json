@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.5.1",
+  "slot_id": "hero",
+  "player_name": "沈浪",
+  "lang": "zh",
+  "room_id": "home",
+  "virtual_time": {
+    "year": 1,
+    "month": 3,
+    "day": 1,
+    "shichen": 4,
+    "ke": 2,
+    "total_ke": 33
+  },
+  "exp": 0,
+  "created_at": "2026-11-28T17:08:59.189Z",
+  "updated_at": "2026-11-28T17:08:59.191Z"
+}

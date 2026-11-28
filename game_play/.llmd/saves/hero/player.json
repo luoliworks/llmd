@@ -1,0 +1,64 @@
+{
+  "name": "沈浪",
+  "room_id": "home",
+  "attrs": {
+    "str": 22,
+    "int": 18,
+    "con": 24,
+    "dex": 16
+  },
+  "stats": {
+    "hp": 108,
+    "hp_max": 108,
+    "neili": 30,
+    "neili_max": 30,
+    "jingli": 84,
+    "jingli_max": 84,
+    "food": 80
+  },
+  "exp": 0,
+  "potential": 50,
+  "silver": 30,
+  "skills": {
+    "basic_force": {
+      "level": 5,
+      "progress": 0
+    },
+    "basic_sword": {
+      "level": 5,
+      "progress": 0
+    },
+    "basic_dodge": {
+      "level": 5,
+      "progress": 0
+    }
+  },
+  "enabled": {
+    "force": null,
+    "sword": null,
+    "dodge": null
+  },
+  "jiali": 0,
+  "equipped_weapon": null,
+  "inventory": [
+    {
+      "id": "ration",
+      "qty": 2
+    },
+    {
+      "id": "hemp_rope",
+      "qty": 1,
+      "undroppable": true
+    },
+    {
+      "id": "water_flask",
+      "qty": 1,
+      "charges": 3,
+      "undroppable": true
+    }
+  ],
+  "explored_rooms": [
+    "home"
+  ],
+  "turn_count": 0
+}

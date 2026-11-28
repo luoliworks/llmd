@@ -1,0 +1,92 @@
+import { renderAsciiMap } from "./map.js";
+import { formatVirtualTime } from "./time.js";
+
+export function getGmHint(lang = "zh") {
+  if (lang === "en") {
+    return "Keep the single-line top HUD, never output 1/2/3 choice menus, and never leak internal IDs or dice formulas.";
+  }
+  return "保持顶部单行 HUD，严禁输出 1/2/3 选项菜单，严禁泄露内部 ID 与骰子明细。";
+}
+
+export function maybeGmHint(player, config, { force = false, lang = "zh" } = {}) {
+  if (force) return getGmHint(lang);
+  const interval = config?.gm_hint_interval ?? 8;
+  if (interval > 0 && player?.turn_count > 0 && player.turn_count % interval === 0) {
+    return getGmHint(lang);
+  }
+  return null;
+}
+
+export function buildHud(save, worldData) {
+  const { meta, player, world } = save;
+  const lang = meta.lang === "en" ? "en" : "zh";
+  const room = worldData.roomsById[player.room_id];
+  const roomName = room ? (room.name[lang] ?? room.name.zh) : player.room_id;
+
+  return {
+    player_name: player.name,
+    room_name: roomName,
+    time: formatVirtualTime(world.time, lang),
+    hp: `${player.stats.hp}/${player.stats.hp_max}`,
+    neili: `${player.stats.neili}/${player.stats.neili_max}`,
+    jingli: `${player.stats.jingli}/${player.stats.jingli_max}`,
+    food: player.stats.food,
+    silver: player.silver,
+  };
+}
+
+function collectRelevantMemories(save, roomNpcs) {
+  const mems = save.memories || {};
+  const result = [];
+  const pushEntries = (entries) => {
+    if (!Array.isArray(entries)) return;
+    for (const item of entries) {
+      result.push(`[${item.time}] ${item.text}`);
+    }
+  };
+  pushEntries(mems.player);
+  pushEntries(mems[`room:${save.player.room_id}`]);
+  for (const npc of roomNpcs) {
+    pushEntries(mems[`npc:${npc.id}`]);
+  }
+  return result;
+}
+
+export function buildContext(save, worldData) {
+  const { meta, player, world } = save;
+  const lang = meta.lang === "en" ? "en" : "zh";
+  const room = worldData.roomsById[player.room_id];
+
+  const roomNpcs = [];
+  for (const [npcId, npcState] of Object.entries(world.npcs || {})) {
+    if (npcState.alive && npcState.room_id === player.room_id) {
+      const tpl = worldData.npcsById[npcId];
+      if (tpl) {
+        roomNpcs.push({
+          id: npcId,
+          name: tpl.name[lang] ?? tpl.name.zh,
+        });
+      }
+    }
+  }
+
+  const groundIds = world.ground_items?.[player.room_id] || [];
+  const roomItems = groundIds.map((itemId) => {
+    const tpl = worldData.itemsById[itemId];
+    return {
+      id: itemId,
+      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
+    };
+  });
+
+  return {
+    room_id: player.room_id,
+    exits: room ? Object.keys(room.exits) : [],
+    npcs: roomNpcs,
+    items: roomItems,
+    active_combat: world.active_combat ?? null,
+    memories: collectRelevantMemories(save, roomNpcs),
+    image_ref: "./image/map.svg",
+    ascii_map: renderAsciiMap(worldData, player.explored_rooms, player.room_id, lang),
+  };
+}

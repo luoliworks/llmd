@@ -1,11 +1,13 @@
 import { loadConfig } from "./config.js";
 import { loadWorldData } from "./data.js";
 import { COMMANDS, parseArgs, readStdinUtf8 } from "./cli.js";
+import { handleLang } from "./commands/lang.js";
+import { handleSave } from "./commands/save.js";
 import { buildErrorEnvelope, buildSuccessEnvelope, writeEnvelope } from "./envelope.js";
 import { ERROR_CODES, SoftError } from "./errors.js";
+import { buildContext, buildHud } from "./presenter.js";
 import { createRng } from "./rng.js";
-
-const STAGE1_UNIMPLEMENTED_SAVE_OR_LANG = new Set(["save", "lang"]);
+import { loadSave, readActiveSlot, saveExists } from "./storage.js";
 
 function buildHelpData(command) {
   if (!command) {
@@ -33,9 +35,26 @@ function buildHelpData(command) {
   };
 }
 
-function handleGuide({ args, config, world }) {
+function getActiveContextMeta(config) {
+  const activeSlot = readActiveSlot();
+  if (activeSlot && saveExists(activeSlot)) {
+    const save = loadSave(activeSlot);
+    return {
+      activeSlot,
+      save,
+      lang: save.meta.lang === "en" ? "en" : "zh",
+    };
+  }
+  return {
+    activeSlot: null,
+    save: null,
+    lang: config.default_language === "en" ? "en" : "zh",
+  };
+}
+
+function handleGuide({ args, config, worldData }) {
   const topic = args[0];
-  const validTopics = Object.keys(world.guides);
+  const validTopics = Object.keys(worldData.guides);
   if (!topic || !validTopics.includes(topic)) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
@@ -43,30 +62,34 @@ function handleGuide({ args, config, world }) {
       `Use one of: ${validTopics.map((t) => `guide ${t}`).join(", ")}`
     );
   }
-  const entry = world.guides[topic];
-  const lang = config.default_language === "en" ? "en" : "zh";
+  const { activeSlot, save, lang } = getActiveContextMeta(config);
+  const entry = worldData.guides[topic];
   return buildSuccessEnvelope({
-    activeSlot: null,
+    activeSlot,
     lang,
-    hud: null,
-    context: null,
+    hud: save ? buildHud(save, worldData) : null,
+    context: save ? buildContext(save, worldData) : null,
     data: {
       topic,
       title: entry.title[lang],
       content: entry.content[lang],
-      bilingual: entry,
     },
   });
 }
 
 export async function runCli(argv = process.argv.slice(2)) {
   const config = loadConfig();
-  const world = loadWorldData();
-  const lang = config.default_language === "en" ? "en" : "zh";
+  const worldData = loadWorldData();
 
-  let parsed;
+  let activeMeta = {
+    activeSlot: null,
+    save: null,
+    lang: config.default_language === "en" ? "en" : "zh",
+  };
+
   try {
-    parsed = parseArgs(argv);
+    activeMeta = getActiveContextMeta(config);
+    const parsed = parseArgs(argv);
     const { command, args, flags } = parsed;
 
     const seed = config.debug_mode && flags.seed !== undefined ? Number(flags.seed) : null;
@@ -83,7 +106,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       const helpData = buildHelpData(command);
       const env = buildSuccessEnvelope({
         activeSlot: null,
-        lang,
+        lang: activeMeta.lang,
         hud: null,
         context: null,
         data: helpData,
@@ -102,35 +125,44 @@ export async function runCli(argv = process.argv.slice(2)) {
     }
 
     if (flags.stdin) {
-      const stdinText = await readStdinUtf8();
-      flags._stdinText = stdinText;
+      flags._stdinText = await readStdinUtf8();
     }
 
+    let env;
     if (command === "guide") {
-      const env = handleGuide({ args, config, world });
-      if (config.debug_mode) {
-        env.debug = { rng_seeded: rng.seeded, seed: rng.seed, trace: rng.getTrace() };
-      }
-      writeEnvelope(env);
-      return;
-    }
-
-    if (STAGE1_UNIMPLEMENTED_SAVE_OR_LANG.has(command)) {
+      env = handleGuide({ args, config, worldData });
+    } else if (command === "save") {
+      env = handleSave({ args, flags, config, worldData });
+    } else if (command === "lang") {
+      env = handleLang({ args, config, worldData });
+    } else if (!activeMeta.save) {
+      throw new SoftError(
+        ERROR_CODES.NO_ACTIVE_SAVE,
+        "No active save slot selected. Create or load a save first.",
+        "Run: save list or save new [slot_id] --name \"<name>\""
+      );
+    } else {
       throw new SoftError(
         ERROR_CODES.INVALID_ARGS,
-        `Subcommand '${command}' will be implemented in Stage 2.`,
+        `Subcommand '${command}' will be implemented in an upcoming stage.`,
         COMMANDS[command].usage
       );
     }
 
-    throw new SoftError(
-      ERROR_CODES.NO_ACTIVE_SAVE,
-      "No active save slot selected. Create or load a save first.",
-      "Run: save list or save new [slot_id] --name \"<name>\""
-    );
+    if (config.debug_mode) {
+      env.debug = { rng_seeded: rng.seeded, seed: rng.seed, trace: rng.getTrace() };
+    }
+    writeEnvelope(env);
   } catch (err) {
     if (err instanceof SoftError) {
-      writeEnvelope(buildErrorEnvelope(err, { activeSlot: null, lang }));
+      writeEnvelope(
+        buildErrorEnvelope(err, {
+          activeSlot: activeMeta.activeSlot,
+          lang: activeMeta.lang,
+          hud: activeMeta.save ? buildHud(activeMeta.save, worldData) : null,
+          context: activeMeta.save ? buildContext(activeMeta.save, worldData) : null,
+        })
+      );
       process.exitCode = 0;
       return;
     }

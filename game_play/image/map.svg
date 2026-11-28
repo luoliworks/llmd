@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440">
+<rect width="860" height="440" fill="#f7f1e3"/>
+<rect x="12" y="12" width="836" height="416" fill="none" stroke="#8c7a65" stroke-width="1.5"/>
+<rect x="18" y="18" width="824" height="404" fill="none" stroke="#c4b59d" stroke-width="1"/>
+<text x="40" y="48" font-size="22" font-weight="bold" font-family="'Noto Serif SC', Georgia, serif" fill="#2b231b">江湖舆图</text>
+<text x="820" y="46" text-anchor="end" font-size="13" font-family="'Noto Serif SC', Georgia, serif" fill="#6b5d4d">朱红：当前所在 · 虚线？：未探迷雾</text>
+<line x1="746" y1="329" x2="586" y2="329" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="586" y1="329" x2="586" y2="217" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="586" y1="329" x2="426" y2="329" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="426" y1="217" x2="426" y2="105" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="426" y1="217" x2="586" y2="217" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="426" y1="217" x2="426" y2="329" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="426" y1="217" x2="266" y2="217" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="586" y1="217" x2="746" y2="217" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<line x1="266" y1="217" x2="106" y2="217" stroke="#b5a898" stroke-width="2.5" stroke-dasharray="5,4"/>
+<g><rect x="680" y="298" width="132" height="62" rx="6" fill="#fdf2ee" stroke="#b83b2a" stroke-width="3"/><circle cx="800" cy="310" r="4.5" fill="#b83b2a"/><text x="746" y="334" text-anchor="middle" font-size="15" font-weight="bold" font-family="'Noto Serif SC', Georgia, serif" fill="#a32919">寒舍</text></g>
+<g><rect x="520" y="298" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="586" y="335" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="360" y="186" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="426" y="223" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="360" y="74" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="426" y="111" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="520" y="186" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="586" y="223" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="680" y="186" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="746" y="223" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="360" y="298" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="426" y="335" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="200" y="186" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="266" y="223" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="40" y="186" width="132" height="62" rx="6" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="106" y="223" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+</svg>
