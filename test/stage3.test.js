@@ -145,6 +145,15 @@ test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", ()
   assert.equal(accWater.ok, true);
   assert.equal(accWater.data.quest_action, "accepted");
   assert.equal(accWater.data.quest.id, "fetch_water");
+  assert.equal(accWater.data.quest.item_id, "water_bucket");
+  assert.ok(accWater.data.quest.desc.includes("take water_bucket"));
+
+  const statusAfterWater = runCmd(["status"]);
+  assert.equal(statusAfterWater.ok, true);
+  const fetchStatus = statusAfterWater.data.active_quests.find((q) => q.id === "fetch_water");
+  assert.equal(fetchStatus.action_room, "well");
+  assert.equal(fetchStatus.item_id, "water_bucket");
+  assert.ok(fetchStatus.desc.includes("take water_bucket"));
 
   // Duplicate same quest_id rejected
   const dupWater = runCmd(["talk", "xiaoer", "quest"]);
@@ -159,8 +168,15 @@ test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", ()
   const herbRecipient = accHerbs.data.quest.recipient;
   assert.ok(["granny_zhang", "master_lin"].includes(herbRecipient));
 
-  // Go to well, draw water_bucket (costs 15 food, 10 jingli, 2 ke)
-  runCmd(["go", "east"]); // well
+  // Go to well, verify water_bucket visibility & refill reminder, then draw water_bucket (costs 15 food, 10 jingli, 2 ke)
+  const wellGo = runCmd(["go", "east"]); // well
+  assert.ok(wellGo.context.items.some((i) => i.id === "water_bucket"));
+  const wellLook = runCmd(["look"]);
+  assert.ok(wellLook.data.items.some((i) => i.id === "water_bucket"));
+  const wellRefill = runCmd(["use", "water_flask", "--refill"]);
+  assert.equal(wellRefill.ok, true);
+  assert.ok(wellRefill.data.quest_reminder.includes("take water_bucket"));
+
   const sWell = loadSave("t3_play");
   sWell.player.stats.food = 80;
   sWell.player.stats.jingli = 80;
@@ -169,6 +185,7 @@ test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", ()
   const drawWater = runCmd(["take", "water_bucket"]);
   assert.equal(drawWater.ok, true);
   assert.equal(drawWater.hud.food, 65);
+  assert.equal(drawWater.context.items.some((i) => i.id === "water_bucket"), false);
 
   // Go back to inn and turn in fetch_water
   runCmd(["go", "west"]); // pharmacy

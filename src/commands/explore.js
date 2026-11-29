@@ -6,7 +6,7 @@ import {
   calcMaxSkillLevel,
   calcPracticeCost,
 } from "../formulas.js";
-import { findInvItem } from "../inventory.js";
+import { findInvItem, hasInvItem } from "../inventory.js";
 import { writeMapSvg } from "../map.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { persistSave } from "../storage.js";
@@ -36,6 +36,20 @@ function serializeRoomData(room, save, worldData, lang) {
       name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
     };
   });
+  const hasFetchQuest = (save.world.quests?.active || []).some((q) => q.id === "fetch_water");
+  if (
+    room.id === "well" &&
+    hasFetchQuest &&
+    !hasInvItem(save.player, "water_bucket") &&
+    !items.some((item) => item.id === "water_bucket")
+  ) {
+    const tpl = worldData.itemsById.water_bucket;
+    items.push({
+      id: "water_bucket",
+      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : "water_bucket",
+      action_hint: "take water_bucket",
+    });
+  }
 
   return {
     type: "room",
@@ -89,8 +103,13 @@ export function handleLook({ args, save, worldData, activeSlot }) {
       };
     } else {
       const onGround = (save.world.ground_items?.[room.id] || []).includes(targetId);
+      const isVirtualWellBucket =
+        targetId === "water_bucket" &&
+        room.id === "well" &&
+        (save.world.quests?.active || []).some((q) => q.id === "fetch_water") &&
+        !hasInvItem(save.player, "water_bucket");
       const invItem = findInvItem(save.player, targetId);
-      if (onGround || invItem) {
+      if (onGround || isVirtualWellBucket || invItem) {
         const tpl = worldData.itemsById[targetId];
         data = {
           type: "item",
@@ -215,6 +234,9 @@ export function handleStatus({ save, worldData, activeSlot }) {
       name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : q.id,
       recipient: q.recipient ?? null,
       spawn_room: q.spawn_room ?? null,
+      action_room: q.action_room ?? null,
+      item_id: tpl?.item_id ?? null,
+      desc: tpl ? (tpl.desc?.[lang] ?? tpl.desc?.zh ?? "") : "",
     };
   });
 

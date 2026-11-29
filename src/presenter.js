@@ -1,3 +1,4 @@
+import { hasInvItem } from "./inventory.js";
 import { renderAsciiMap } from "./map.js";
 import { formatVirtualTime } from "./time.js";
 
@@ -78,6 +79,20 @@ export function buildContext(save, worldData) {
       name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
     };
   });
+  const hasFetchQuest = (world.quests?.active || []).some((q) => q.id === "fetch_water");
+  if (
+    player.room_id === "well" &&
+    hasFetchQuest &&
+    !hasInvItem(player, "water_bucket") &&
+    !roomItems.some((item) => item.id === "water_bucket")
+  ) {
+    const tpl = worldData.itemsById.water_bucket;
+    roomItems.push({
+      id: "water_bucket",
+      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : "water_bucket",
+      action_hint: "take water_bucket",
+    });
+  }
 
   return {
     room_id: player.room_id,

@@ -82,13 +82,19 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
     events.push(...timeRes.events);
     player.turn_count = (player.turn_count ?? 0) + 1;
     persistSave(activeSlot, save, ["meta", "player", "world"]);
+    const refillData = { used: itemId, action: "refill", charges: 3 };
+    const hasFetchQuest = (save.world.quests?.active || []).some((q) => q.id === "fetch_water");
+    if (player.room_id === "well" && hasFetchQuest && !hasInvItem(player, "water_bucket")) {
+      refillData.quest_reminder =
+        "Active quest 'fetch_water' requires drawing well water separately with: take water_bucket";
+    }
     return buildSuccessEnvelope({
       activeSlot,
       lang,
       hud: buildHud(save, worldData),
       context: buildContext(save, worldData),
       events,
-      data: { used: itemId, action: "refill", charges: 3 },
+      data: refillData,
       gmHint: maybeGmHint(player, config, { lang }),
     });
   }

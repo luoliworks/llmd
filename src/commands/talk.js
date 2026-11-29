@@ -127,10 +127,22 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
   }
 
   save.world.quests.active.push(activeEntry);
+  const questDetail = {
+    ...activeEntry,
+    name: targetTpl.name[lang] ?? targetTpl.name.zh,
+    item_id: targetTpl.item_id ?? null,
+    desc: targetTpl.desc?.[lang] ?? targetTpl.desc?.zh ?? "",
+  };
+  if (targetTpl.id === "fetch_water") {
+    questDetail.action_hint = "take water_bucket";
+  }
+
   events.push({
     type: EVENT_TYPES.QUEST_ACCEPTED,
     quest_id: targetTpl.id,
     quest_name: targetTpl.name[lang] ?? targetTpl.name.zh,
+    item_id: targetTpl.item_id ?? null,
+    desc: targetTpl.desc?.[lang] ?? targetTpl.desc?.zh ?? "",
     ...activeEntry,
   });
 
@@ -139,7 +151,7 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
     data: {
       npc_id: npcId,
       quest_action: "accepted",
-      quest: activeEntry,
+      quest: questDetail,
     },
   };
 }
