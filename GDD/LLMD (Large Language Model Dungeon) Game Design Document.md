@@ -1,8 +1,8 @@
 # **LLMD (Large Language Model Dungeon) 游戏设计文档 (GDD)**
 
 **文档版本**：v0.5.1（全量工程、数值与协议规格定稿版）  
-**更新日期**：2026-11-27  
-文档状态：设计定稿（涵盖架构、协议、数值公式、错误/事件枚举及静态数据 Schema，不含内核实现代码）  
+**更新日期**：2026-12-01  
+文档状态：已落地实现（v0.5.1 内核与验收测试通过，持续演进维护）  
 核心定位：基于 BYO-Agent（自带现成 AI Agent 作为交互运行时）与极简确定性 CLI 内核的单机武侠文字 RPG（中文默认，支持无缝切换英文）
 
 # **1\. 项目概述与核心设计哲学**
@@ -50,16 +50,22 @@ LLMD（Large Language Model Dungeon）是一款单机武侠文字 RPG，旨在�
 
 ```
 LLMD/                                   # 项目根目录（开发工作区，游玩时对 AI Agent 隔离）
-├── README.md                           # 人类向中文说明手册（权威基准，顶部挂英文版链接）
-├── README.en.md                        # 人类向英文说明镜像（以 README.md 为基准同步维护）
-├── CHANGELOG.md                        # 版本演进记录（仓库拆分版独立文件）
-├── package.json                        # Node.js 工程配置
-├── docs/                               # 规范文档目录（仓库拆分版）
-│   ├── GDD.md                          # 游戏设计、玩法与数值公式规格
-│   ├── TECH_SPEC.md                    # CLI 协议、JSON 信封、枚举表与存档 Schema
-│   └── CONTENT.md                      # 9 房能力矩阵、NPC、武功、物品与微任务数据表
+├── AGENTS.md                           # 根目录路由规则（引导游玩指令进入 game_play/，约定开发文档规范）
+├── README.md                           # 面向玩家的英中双语快速上手手册（附完整手册链接）
+├── README.en.md                        # 英文完整说明手册
+├── README.zh.md                        # 中文完整说明手册
+├── CHANGELOG.md                        # 版本演进记录（含设计修订与工程实现历史）
+├── package.json                        # Node.js 工程配置（零第三方依赖）
+├── GDD/                                # 权威设计文档目录（日常维护唯一真理源）
+│   ├── README.md                       # 设计文档导航索引
+│   ├── LLMD (Large Language Model Dungeon) Game Design Document.md  # 主设计文档
+│   └── Formulas_and_Schema.md          # 核心数值公式与静态 Schema 规格（原附录 A / B）
+├── docs/                               # 低 Token 精简速查卡片（大版本发布时统一同步）
+│   ├── GDD.md                          # 游戏设计、玩法与数值公式速查
+│   ├── TECH_SPEC.md                    # CLI 协议、JSON 信封、枚举表与存档 Schema 速查
+│   └── CONTENT.md                      # 9 房能力矩阵、NPC、武功、物品与微任务速查
 ├── src/                                # 确定性内核源码与只读世界模板
-│   ├── index.js                        # CLI 主入口与核心逻辑（可按需拆分子模块）
+│   ├── index.js                        # CLI 主入口与核心模块
 │   └── data/                           # 静态只读世界模板（含中英双语硬名词，删档时永不改动）
 │       ├── rooms.json                  # 9 个房间拓扑、坐标、能力矩阵、环境提示与双语名称
 │       ├── skills.json                 # 基本功、特殊武功、双语名称与招式参数
@@ -67,6 +73,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 │       ├── items.json                  # 5 类常规物品与任务物件属性、价格、所属商店与双语名称
 │       ├── quests.json                 # 3 个日常微任务模板、奖励与每日限次规则
 │       └── guides.json                 # guide {topic} 对应的规则细则文本
+├── test/                               # 自动化单元与 11 条验收测试套件
 └── game_play/                          # 游玩工作区（AI Agent 游玩时唯一允许打开的目录）
     ├── AGENTS.md                       # 通用 Coding Agent 自动加载入口
     ├── CLAUDE.md                       # Claude Code 自动加载入口（与 AGENTS.md 同内容）
@@ -75,8 +82,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
     ├── llmd.cmd                        # Windows 平台唯一合法 CLI 入口（PowerShell/cmd 均用 .\llmd.cmd）
     ├── llmd                            # macOS/Linux 平台唯一合法 CLI 可执行入口（./llmd）
     ├── image/                          # 视觉媒体目录
-    │   ├── map.svg                     # 内核按当前激活存档及其 lang 自动生成的动态地图
-    │   └── (可选静态图)                 # 预置水墨场景或关键 NPC 立绘卡片
+    │   └── map.svg                     # 内核按当前激活存档及其 lang 自动生成的动态地图
     └── .llmd/                          # 隐藏运行时数据目录（工作区内自包含，宪章严禁 AI 直接读写）
         ├── config.json                 # 全局运行开关与安全护栏配置
         ├── active.json                 # 全局指针：记录当前激活的存档槽位 ID
@@ -124,12 +130,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 * **gm\_hint\_interval**（整数，默认 8）：长会话防宪章漂移间隔，每隔 N 次成功调用或在开战/切语节点自动附带顶层 `gm_hint`。  
 * **debug\_mode**（布尔值）：开启时 JSON 附加 `debug` 字段（含骰子点数、公式明细），并允许命令附加可选 `--seed <n>` 复现随机结果；关闭时隐藏底层细节且忽略 `--seed`。
 
-# **2.3 根目录双语文档规范（README.md 与 README.en.md）**
-
-* **README.md（中文，权威基准 / Canonical Source）**：顶部挂 `[English Version](./README.en.md)` 链接；完整说明环境要求（含 Windows PowerShell 7 推荐与 PowerShell 5.1 UTF-8 编码提示）、跨平台命令（Windows `.\llmd.cmd` 与 macOS/Linux `./llmd`）、多客户端自动加载（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）与手动兜底口令、**如何将 llmd 加入常用 Coding Agent 的 Shell 自动批准白名单**（减少授权打断沉浸感）、`game_play/.llmd/config.json` 各项配置与统计口径、中英切换及存档备份清理方式。  
-* **README.en.md（英文同步镜像）**：顶部注明 `Canonical source: README.md` 并与中文手册保持一一对应。
-
-# **2.4 防剧透与防越权机制（分阶段解耦 \+ 软错误协议）**
+# **2.3 防剧透与防越权机制（分阶段解耦 \+ 软错误协议）**
 
 * **分阶段解耦策略**：Demo 阶段保持明文 `src/` 结构便于快速迭代，依靠工作区边界、`game_master.md` 红线约束与自解释 CLI 防止越权；后续分发版可直接将 `src/`（连同 `src/data/`）编译打包为独立可执行文件放入 `game_play/`，实现彻底防剧透与单目录绿色便携。  
 * **软错误协议（Soft Error Protocol）**：所有游戏内合法拒绝与参数错误（见第 7.3 节完整错误码枚举表），**一律返回退出码 0**，并在 JSON 中返回 `ok: false`、清晰的 `error.code`、`error.reason` 与 `error.usage_hint`，彻底压制 Coding Agent 见报错就查源码"修 Bug"的条件反射。仅未捕获的系统级异常返回非零退出码。
@@ -298,16 +299,15 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 
 # **6.1 微型世界地图拓扑与房间能力矩阵（9 房，规整 5x3 网格）**
 
-t  
-\[悦来客栈\] (inn)  
-\| (north)  
-\[城郊破庙\] \--- \[城西官道\] \--- \[青石广场\] \--- \[回春药铺\] \--- \[镇东古井\]  
-(temple)       (road)        (square)      (pharmacy)       (well)  
-\|              \|  
-\[振远武馆\] \--- \[老柳巷\] \--- \[寒舍\]  
-(dojo)       (alley)      (home)
-
-````
+```text
+                [悦来客栈] (inn)
+                     | (north)
+[城郊破庙] --- [城西官道] --- [青石广场] --- [回春药铺] --- [镇东古井]
+ (temple)       (road)        (square)      (pharmacy)       (well)
+                                  |              |
+                              [振远武馆] --- [老柳巷] --- [寒舍]
+                                (dojo)       (alley)      (home)
+```
 
 以下矩阵直接落盘为 `src/data/rooms.json` 的核心字段（坐标系向右 +x、向下 +y）：
 
@@ -502,13 +502,13 @@ t
   1. **绝对红线与安全传参**：唯一入口 `.\llmd.cmd` / `./llmd`，严禁读写 `.llmd/` 与上级目录，严格遵守软错误纪律；长文本优先使用全角引号或 `--stdin`（配合 PowerShell 单引号 here-string / Bash heredoc）。  
   2. **开局、配点、读档与挂剑重开**：开局先 `save list`，引导留名号与可选四维配点，歪脖子树仅以"挂剑归隐"触发 `save reset --confirm`。  
   3. **语言跟随与 Wuxiaworld 译风**：严格跟随 JSON `"lang"` 与英文锚定词表。  
-  4. **GM 姿态、经典 MUD 排版与防漂移**：冷峻天道、遵循 `gm_hint`、固定顶部单行 HUD（含精力/饱食）、白描正文、禁 1/2/3 菜单、支持 `ambush_triggered`/`ambush_spotted` 江湖骂阵、按客户端支持情况展示 `map.svg` 或 `ascii_map`。  
+  4. **GM 姿态、经典 MUD 排版与防漂移**：冷峻天道、遵循 `gm_hint`、固定顶部单行 HUD（含精力/饱食）、白描正文、禁 1/2/3 菜单、支持 `ambush_triggered`/`ambush_spotted` 江湖骂阵、默认以代码块原样输出 `context.ascii_map`。  
   5. **20 子命令速查表与按需 guide**：补齐 `train --skill`、`fight --mode` 等必填参数提示，按需读取 `guide combat / sandbox / memory`。
 
-# **8.2 视觉媒体双轨呈现（map.svg \+ ascii\_map）**
+# **8.2 视觉媒体双轨呈现（ascii\_map 默认 \+ map.svg 可选）**
 
 * 每次移动、开档、读档、重置或切语，内核同步刷新 `game_play/image/map.svg`（宣纸水墨 5x3 布局，朱红当前位置，虚线"？"迷雾，英文长名自动折行）并在 JSON 中提供 5 行带纵向连线的 `context.ascii_map`。  
-* 支持 Markdown 图片渲染的图形客户端优先展示 `![江湖舆图](./image/map.svg)`；纯终端 CLI 客户端（Codex CLI、OpenCode 等）直接以代码块展示 `context.ascii_map`，确保全平台舆图体验不降级。
+* **默认展示策略**：`game_master.md` 默认一律以代码块原样输出 `context.ascii_map`，确保在 OpenCode、Codex CLI 等所有客户端均稳定显示且不裂图；仅当玩家明确要求查看矢量图时，可提示在编辑器中打开 `./image/map.svg`。
 
 # **9\. 验收清单与后续演进方向**
 

@@ -14,3 +14,7 @@ When the user says **`开始游戏`**, **`开始新游戏`**, **`继续游戏`**
 
 ## 2. Development Mode (开发模式)
 For all other requests (coding, debugging, testing, documentation), act normally as a software engineering assistant on this repository.
+
+- **Documentation Source-of-Truth (`GDD/` vs `docs/`)**:
+  - `GDD/` is the single authoritative design source (start from `GDD/README.md` and read the main GDD or `GDD/Formulas_and_Schema.md` on demand). Routine design or rule updates only edit `GDD/`.
+  - `docs/` (`GDD.md`, `TECH_SPEC.md`, `CONTENT.md`) is a low-token quick-reference summary; do **not** update `docs/` on routine tweaks—sync it only on major version releases (e.g. `v0.6`) or when explicitly requested.
