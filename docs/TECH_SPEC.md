@@ -40,6 +40,12 @@
 ```
 无激活存档时 `hud` 与 `context` 为 `null`，`lang` 回退为 `config.default_language`。
 
+- **打水任务与上下文提示（`fetch_water` / `water_bucket`）**：
+  - `talk <npc> quest` 接取时，`data.quest` 与 `quest_accepted` 事件均附带 `name`、`item_id`、`desc`；`fetch_water` 额外附带 `action_hint: "take water_bucket"`。
+  - `status` 返回的 `data.active_quests[]` 补充 `action_room`、`item_id`、`desc`。
+  - 当 `fetch_water` 处于激活状态、玩家位于 `well` 且背包尚无 `water_bucket` 时，`context.items` 与 `look` 的 `data.items` 动态露出 `{ id: "water_bucket", name, action_hint: "take water_bucket" }` 并支持 `look water_bucket`；执行 `take water_bucket` 后自动不再露出。
+  - 在 `well` 携带未完成的 `fetch_water` 时若执行 `use water_flask --refill`，灌水照常成功，同时在 `data.quest_reminder` 中提醒仍需执行 `take water_bucket`。
+
 ## 5. 软错误码与事件枚举
 - **23 种软错误码（退出码一律为 `0`）**：`NO_ACTIVE_SAVE`、`SAVE_NOT_FOUND`、`SAVE_ALREADY_EXISTS`、`INVALID_ARGS`、`INVALID_LANG`、`INVALID_ATTRS`、`IN_COMBAT`、`NOT_IN_COMBAT`、`NON_COMBAT_NPC`、`COMBAT_MODE_FORBIDDEN`、`NO_EXIT`、`ENTITY_NOT_FOUND`、`ACTION_FORBIDDEN_IN_ROOM`、`SKILL_REQUIREMENT_UNMET`、`INSUFFICIENT_RESOURCE`、`ITEM_UNDROPPABLE`、`TARGET_ALREADY_ALERTED`、`FEATURE_DISABLED`、`SANDBOX_CAP_EXCEEDED`、`RESERVED_FLAG_FORBIDDEN`、`QUEST_LIMIT_REACHED`、`QUEST_NOT_ACTIVE`、`PIN_LIMIT_EXCEEDED`。
 - **20 种事件类型**：`train_complete`、`train_interrupt`、`qi_deviation`、`combat_segment`、`combat_flee`、`combat_spar_end`、`combat_heal_counter`、`combat_boss_skill`、`ambush_triggered`、`ambush_spotted`、`npc_beg_mercy`、`player_defeated_rescued`、`demo_cleared`、`check_result`、`debuff_applied`、`debuff_expired`、`quest_accepted`、`quest_completed`、`affinity_perk`、`save_reset_complete`。

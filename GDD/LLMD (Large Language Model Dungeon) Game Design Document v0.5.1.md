@@ -375,7 +375,7 @@ t
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `find_sewing_kit` | 寻回针线包 / Lost Sewing Kit | 张阿婆 (`granny_zhang`) | `talk granny_zhang quest` 接取 -> 内核在 `square / well / inn` 随机刷出 `sewing_kit` -> 前往 `take sewing_kit` -> 回老柳巷 `talk granny_zhang quest` 交付。 | +20 exp / +25 potential / +2 银两 | 1 次/日 |
 | `deliver_herbs` | 药铺送药 / Herb Delivery | 药铺掌柜 (`shopkeeper`) | `talk shopkeeper quest` 领 `herb_parcel`（内核随机指定收件人为 `granny_zhang` 或 `master_lin`）-> 直接向目标 NPC 执行 `talk <target_npc> quest` 交付领奖。 | +20 exp / +25 potential / +3 银两 | 3 次/日 |
-| `fetch_water` | 客栈打水 / Fetch Well Water | 店小二 (`xiaoer`) | `talk xiaoer quest` 接取 -> 赴镇东古井执行 `take water_bucket`（耗 15 饱食、10 精力、推 2 刻）-> 回客栈 `talk xiaoer quest` 交付。 | +15 exp / +20 potential / +3 银两 | 3 次/日 |
+| `fetch_water` | 客栈打水 / Fetch Well Water | 店小二 (`xiaoer`) | `talk xiaoer quest` 接取（返回含 `item_id`/`desc`/`action_hint`）-> 赴镇东古井（任务激活且未持有 `water_bucket` 时，`context.items`/`look` 动态露出 `water_bucket` 提示；若误用 `use water_flask --refill` 会附带 `quest_reminder`）执行 `take water_bucket`（耗 15 饱食、10 精力、推 2 刻）-> 回客栈 `talk xiaoer quest` 交付。 | +15 exp / +20 potential / +3 银两 | 3 次/日 |
 
 # 7. CLI 指令集、JSON 信封与枚举契约
 
@@ -387,19 +387,19 @@ t
 | :--- | :--- | :--- | :--- |
 | **存档与语言 (2)** | `save` | `.\llmd.cmd save {list/new/load/copy/delete/reset} ...` | 列出存档、新建档（`[slot_id] --name "<名号>" [--attrs str,int,con,dex] [--lang zh/en] [--stdin]`）、读档、SL 备份、删档（删激活档同步置空 `active_slot` 与舆图）与原地重置（`reset/delete` 前自动静默备份至 `.llmd/backups/`）。 |
 | | `lang` | `.\llmd.cmd lang {zh/en}` | 实时切换当前存档语言，更新 `meta.json` 并重绘 `map.svg` 与 `ascii_map`。 |
-| **感知与移动 (4)** | `look` | `.\llmd.cmd look [target_id]` | 查看房间环境、出口、在场 NPC/地面物品或细看目标。 |
+| **感知与移动 (4)** | `look` | `.\llmd.cmd look [target_id]` | 查看房间环境、出口、在场 NPC/地面物品（含 `well` 处激活 `fetch_water` 时动态露出的 `water_bucket`）或细看目标。 |
 | | `go` | `.\llmd.cmd go {north/south/east/west}` | 移动至相邻房间，推进 1 刻、耗 1 饱食/1 精力，重绘 `map.svg` 并注入记忆。 |
-| | `status` | `.\llmd.cmd status` | 查看四维、动态状态、武功与熟练度进度、激发、加力及玩家记忆（数据挂载于顶层 `data`）。 |
+| | `status` | `.\llmd.cmd status` | 查看四维、动态状态、武功与熟练度进度、激发、加力、进行中任务（含 `action_room`/`item_id`/`desc`）及玩家记忆（数据挂载于顶层 `data`）。 |
 | | `bag` | `.\llmd.cmd bag` | 查看银两、已装备武器、常规物品、水壶剩余口数与任务物件（数据挂载于顶层 `data`）。 |
 | **养成与配置 (5)** | `train` | `.\llmd.cmd train {meditate/practice} [--skill {id}] [--shichen {1~6}]` | 在 `can_train` 房间打坐（上限或当前内力未满均可，每完成 1 时辰回满当前内力）或耗潜能练功，保留中断熟练度。 |
 | | `enable` | `.\llmd.cmd enable {force/sword/dodge} {skill_id/none}` | 激发或卸下特殊武功；变更内功自动截断 `jiali`。 |
 | | `jiali` | `.\llmd.cmd jiali {value}` | 设定战斗出招附带并消耗的内力值（`0 ~ 有效内功等级`）。 |
 | | `rest` | `.\llmd.cmd rest` | 推进 2 时辰歇息：客栈 3 两全满；免费安全点需 `food >= 10`，耗 10 饱食、回 30% 气血并结算 2 时辰自然回复（+10 精力/+6 内力）。 |
 | | `exert` | `.\llmd.cmd exert recover` | 战外独立运功疗伤（须激发 `tuna_force`，耗 15 内力回 35 气血，推 1 刻）。 |
-| **交互与战斗 (5)** | `use` | `.\llmd.cmd use {item_id} [--refill]` | 装备武器、吃药、吃干粮、喝水或灌满水壶；战中服药触发抢攻判定（对手 `busy` 免伤并减 1 `npc_busy`）。 |
+| **交互与战斗 (5)** | `use` | `.\llmd.cmd use {item_id} [--refill]` | 装备武器、吃药、吃干粮、喝水或灌满水壶（`well` 携 `fetch_water` 未取水桶时附带 `quest_reminder`）；战中服药触发抢攻判定（对手 `busy` 免伤并减 1 `npc_busy`）。 |
 | | `take` | `.\llmd.cmd take {item_id}` | 拾取地面物品，或于古井执行 `take water_bucket` 完成打水任务动作。 |
 | | `trade` | `.\llmd.cmd trade {list/buy/sell} [item_id] [qty]` | 绑定当前房间商人（武馆/客栈/药铺）查看货单或买卖（原价 50% 回收，药铺好感≥10享8折）。 |
-| | `talk` | `.\llmd.cmd talk {npc_id} [quest [quest_id]]` | 触发 NPC 硬交互（免费学艺、按优先级接交微任务、普通 `talk` 触发张阿婆赠粮与店小二破庙弱点、通关庆贺）并拉取专属记忆。 |
+| | `talk` | `.\llmd.cmd talk {npc_id} [quest [quest_id]]` | 触发 NPC 硬交互（免费学艺、按优先级接交微任务并在接取时返回 `name`/`item_id`/`desc`/`action_hint`、普通 `talk` 触发张阿婆赠粮与店小二破庙弱点、通关庆贺）并拉取专属记忆。 |
 | | `fight` | `.\llmd.cmd fight {npc_id} [--mode {spar/kill}] [--stance {aggro/defend/evade}] [--action {attack/perform/exert/flee}]` | 发起或继续分段战斗（续战可省 `--mode`），持久化 `active_combat`，返回 3~5 招战报与垃圾话/通关事件。 |
 | **沙盒与辅助 (4)** | `check` | `.\llmd.cmd check --skill {attr/skill} --diff {easy/normal/hard} [--target {npc_id} --tactic {ambush/impaired/unbalanced}] [--cost {neili:n/jingli:n}]` | 执行 TRPG 检定；带 `--target --tactic` 时校验在场死斗 NPC、强制最低 DC 14、成功直挂战术劣势、成败均写 `alerted`；战中仅允许 `impaired/unbalanced`。 |
 | | `event-effect` | `.\llmd.cmd event-effect [--silver {n}] [--hp {n}] [--neili {n}] [--affinity {npc:n}] [--flag {k=v}]` | 落实即兴支线奖惩，受每日硬上限与 `sb_` Flag 前缀约束（不再处理 debuff）。 |
@@ -453,6 +453,7 @@ t
 * **无激活存档约定**：当 `active_slot` 为 `null`（例如冷启动调用 `save list` 或 `guide`）时，`hud` 与 `context` 均为 `null`，`lang` 回退为 `config.default_language`。  
 * **gm\_hint**：平时为 `null`，每隔 `gm_hint_interval` 轮或在开战/切语节点由内核注入一行极简宪章提醒，防止长会话上下文压缩导致 GM 风格漂移。  
 * **context.ascii\_map**：采用 **5 行带 `|` 纵向连线**的紧凑字符地图，清晰区分纵横通路（避免将镇东古井与寒舍误看作南北连通），按当前 `lang` 与 `explored_rooms` 实时生成，供不支持本地 SVG 渲染的 CLI 客户端（如 Codex CLI、OpenCode）直接内联展示。
+* **context.items（动态任务物件提示）**：当 `fetch_water` 处于激活状态、玩家位于 `well` 且背包尚无 `water_bucket` 时，`context.items` 与 `look` 自动露出 `{ id: "water_bucket", name, action_hint: "take water_bucket" }`，执行 `take water_bucket` 后自动移除。
 
 # **7.3 统一错误码与事件类型枚举表**
 

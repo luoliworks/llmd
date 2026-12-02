@@ -40,4 +40,4 @@
 ## 4. 物品与日常微任务
 - **常规物品**：`iron_sword`（10/卖5）、`jinchuang_yao`（5/折4/卖2）、`ration`（2/卖1）、`hemp_rope`（不可售）、`water_flask`（3 口、饱食封顶 21、不可售）
 - **任务物件**：`sewing_kit`、`herb_parcel`、`water_bucket`
-- **3 个日常微任务（子时一刻重置）**：`find_sewing_kit`（1 次/日）、`deliver_herbs`（3 次/日）、`fetch_water`（3 次/日）
+- **3 个日常微任务（子时一刻重置）**：`find_sewing_kit`（1 次/日）、`deliver_herbs`（3 次/日）、`fetch_water`（3 次/日；须在 `well` 执行 `take water_bucket` 区别于 `use water_flask --refill`，任务激活期间 `well` 的 `context.items`/`look` 会动态露出 `water_bucket` 提示，`--refill` 亦附带 `quest_reminder`）
