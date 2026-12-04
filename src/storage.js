@@ -3,7 +3,7 @@ import path from "node:path";
 import { ACTIVE_PATH, BACKUPS_DIR, LLMD_DIR, SAVES_DIR } from "./paths.js";
 import { ERROR_CODES, SoftError } from "./errors.js";
 import { calcHpMax, calcJingliMax } from "./formulas.js";
-import { createEmptySandboxUsage, createInitialTime } from "./time.js";
+import { createEmptySandboxUsage, createEmptyTalkAffinityDaily, createInitialTime, KE_PER_DAY } from "./time.js";
 
 const SLOT_ID_REGEX = /^[a-zA-Z0-9_-]{1,32}$/;
 
@@ -179,6 +179,12 @@ export function migrateSaveIfNeeded(slotId, save, { worldData = null, config = n
     }
   }
 
+  if (!save.world.talk_affinity_daily) {
+    const dayIndex = Math.floor((save.world.time?.total_ke ?? 0) / KE_PER_DAY);
+    save.world.talk_affinity_daily = createEmptyTalkAffinityDaily(dayIndex);
+    worldDirty = true;
+  }
+
   if (metaDirty || playerDirty || worldDirty) {
     const modules = ["meta"];
     if (playerDirty) modules.push("player");
@@ -315,6 +321,7 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
       tianyuan_crisis_cleared: false,
     },
     sandbox_daily_usage: createEmptySandboxUsage(Math.floor(initialTime.total_ke / 96)),
+    talk_affinity_daily: createEmptyTalkAffinityDaily(Math.floor(initialTime.total_ke / 96)),
   };
 
   const meta = {

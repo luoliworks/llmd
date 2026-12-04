@@ -1,3 +1,4 @@
+import { getAffinityTier, getAffinityTierLabel } from "../affinity.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import {
@@ -20,9 +21,12 @@ function serializeRoomData(room, save, worldData, lang) {
     if (npcState.alive && npcState.room_id === room.id) {
       const tpl = worldData.npcsById[npcId];
       if (tpl) {
+        const aff = npcState.affinity ?? 0;
         npcs.push({
           id: npcId,
           name: tpl.name[lang] ?? tpl.name.zh,
+          affinity: aff,
+          affinity_tier: getAffinityTier(aff),
           allowed_modes: tpl.allowed_modes,
           merchant_items: tpl.merchant_items,
         });
@@ -92,6 +96,8 @@ export function handleLook({ args, save, worldData, activeSlot }) {
     const npcState = save.world.npcs?.[targetId];
     if (npcState && npcState.alive && npcState.room_id === room.id) {
       const tpl = worldData.npcsById[targetId];
+      const aff = npcState.affinity ?? 0;
+      const tier = getAffinityTier(aff);
       data = {
         type: "npc",
         id: targetId,
@@ -102,7 +108,9 @@ export function handleLook({ args, save, worldData, activeSlot }) {
         hp_max: npcState.hp_max,
         neili: npcState.neili,
         neili_max: npcState.neili_max,
-        affinity: npcState.affinity,
+        affinity: aff,
+        affinity_tier: tier,
+        affinity_tier_label: getAffinityTierLabel(tier, lang),
         merchant_items: tpl.merchant_items,
       };
     } else {

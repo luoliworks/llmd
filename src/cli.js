@@ -107,9 +107,9 @@ export const COMMANDS = Object.freeze({
   },
   talk: {
     group: "interaction_combat",
-    usage: "talk <npc_id> [quest [quest_id]]",
-    description: "Converse with an NPC, learn arts, trigger affinity perks, or accept/turn in quests.",
-    options: [],
+    usage: "talk <npc_id> [quest [quest_id]] [--affinity <-3..+3>]",
+    description: "Converse with an NPC, adjust conversational affinity, learn arts, trigger perks, or accept/turn in quests.",
+    options: ["--affinity <-3..+3>"],
   },
   fight: {
     group: "interaction_combat",

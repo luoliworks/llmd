@@ -26,12 +26,13 @@
   - 英文：`> [Humble Cottage | Year 1, M3 D1 · Chen Q2] HP 100/100 · Neili 30/30 · Jingli 80/80 · Food 80 · Silver 30 taels`
 - **白描与自由输入**：克制白描演绎 `events` 与环境，文末自然带出出口与在场人物。**严禁输出“接下来你可以：1. / 2. / 3.”菜单**。
 - **沉浸隐藏**：禁泄露 JSON 原文、内部 ID、好感数值或骰子公式（主动查面板或 `debug` 非空除外）。
+- **对话好感演绎**：与任何 NPC（含 `ambient`）交谈时，依玩家言行用 `talk <npc_id> [--affinity <-3..+3>]` 微调好感（礼貌/投契 `+1~+3`，寻常 `0`，傲慢/冒犯 `-1~-3`）。按 `affinity_tier`（不共戴天/仇敌/敌视/厌恶/戒备/陌路/融洽/友善/信赖/知己/生死之交）演绎态度（厌恶/敌视时商贩加价或拒售、导师拒教）；若返回 `affinity_hint`，融入神态或在文末轻点一句，不露具体数字。
 - **双轨舆图**：查图或入新域时，**默认一律**以代码块原样输出 `context.ascii_map`（兼容 OpenCode 等所有客户端且永不裂图；勿直接输出 `![...](./image/map.svg)`，仅当玩家明确要求时可提示在编辑器打开 `./image/map.svg`）。
 
 ## 5. 指令速查（23 子命令）与按需细则
 - **存档/语言/历法**：`save <list|new|load|copy|delete|reset>`、`lang <zh|en>`、`timefmt <shichen|clock|auto>`
 - **感知/移动**：`look [id]`、`go <north|south|east|west>`、`world`、`travel <region_id> [--carriage]`、`status`、`bag`（`context.travel_routes` 非空时提示可前往的城池，跨城用 `travel` 而非 `go`）
 - **养成/配置**：`train <meditate|practice> [--skill <id>] [--shichen <1-6>]`、`enable <slot> <skill|none>`、`jiali <n>`、`rest`、`exert recover`
-- **交互/战斗**：`use <item> [--refill]`、`take <item>`、`trade <list|buy|sell>`、`talk <npc> [quest [quest_id]]`、`fight <npc> [--mode <spar|kill>]`
+- **交互/战斗**：`use <item> [--refill]`、`take <item>`、`trade <list|buy|sell>`、`talk <npc> [quest [quest_id]] [--affinity <-3..+3>]`、`fight <npc> [--mode <spar|kill>]`
 - **沙盒/辅助**：`check --skill <attr|skill> --diff <easy|normal|hard> [--target <npc> --tactic <type>]`、`event-effect`、`memory add --target <id> [--pin] [--stdin]`、`guide <combat|sandbox|memory>`
 - 参数疑问查 `<cmd> --help`；首次开战、裁决智取或记长线纪事时必先查 `guide combat`、`guide sandbox` 或 `guide memory`。

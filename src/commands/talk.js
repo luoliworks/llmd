@@ -1,10 +1,20 @@
+import {
+  adjustNpcAffinity,
+  AFFINITY_RESENTFUL_THRESHOLD,
+  getAffinityDeltaHint,
+  getAffinityTier,
+  getAffinityTierLabel,
+  TALK_AFFINITY_MAX_DELTA,
+  TALK_AFFINITY_MIN_DELTA,
+  TALK_DAILY_AFFINITY_CAP,
+} from "../affinity.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { addInvItem, hasInvItem, removeInvItem } from "../inventory.js";
 import { addMemoryEntry } from "../memories.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { persistSave } from "../storage.js";
-import { advanceTime } from "../time.js";
+import { advanceTime, createEmptyTalkAffinityDaily, KE_PER_DAY } from "../time.js";
 
 function findCompletableQuestsAtNpc(save, npcId, worldData) {
   const active = save.world.quests?.active || [];
@@ -54,10 +64,10 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
     save.player.silver += tpl.rewards.silver;
 
     if (save.world.npcs[tpl.giver]) {
-      save.world.npcs[tpl.giver].affinity += 2;
+      adjustNpcAffinity(save.world.npcs[tpl.giver], 2);
     }
     if (active.recipient && active.recipient !== tpl.giver && save.world.npcs[active.recipient]) {
-      save.world.npcs[active.recipient].affinity += 1;
+      adjustNpcAffinity(save.world.npcs[active.recipient], 1);
     }
 
     events.push({
@@ -158,7 +168,27 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
   };
 }
 
-export function handleTalk({ args, save, worldData, config, rng, activeSlot }) {
+function parseTalkAffinityDelta(raw) {
+  const str = String(raw).trim();
+  if (!/^[+-]?\d+$/.test(str)) {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      `Invalid --affinity value: '${raw}'.`,
+      `Use an integer between ${TALK_AFFINITY_MIN_DELTA} and ${TALK_AFFINITY_MAX_DELTA} (e.g. --affinity 2 or --affinity -1).`
+    );
+  }
+  const n = Number(str);
+  if (!Number.isInteger(n) || n < TALK_AFFINITY_MIN_DELTA || n > TALK_AFFINITY_MAX_DELTA) {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      `--affinity delta (${n}) must be between ${TALK_AFFINITY_MIN_DELTA} and ${TALK_AFFINITY_MAX_DELTA}.`,
+      `Use: talk <npc_id> --affinity <-3..+3>`
+    );
+  }
+  return n;
+}
+
+export function handleTalk({ args, flags, save, worldData, config, rng, activeSlot }) {
   if (save.world.active_combat) {
     throw new SoftError(
       ERROR_CODES.IN_COMBAT,
@@ -172,7 +202,7 @@ export function handleTalk({ args, save, worldData, config, rng, activeSlot }) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       "Missing npc_id for 'talk'.",
-      "Use: talk <npc_id> [quest [quest_id]]"
+      "Use: talk <npc_id> [quest [quest_id]] [--affinity <-3..+3>]"
     );
   }
 
@@ -187,7 +217,50 @@ export function handleTalk({ args, save, worldData, config, rng, activeSlot }) {
   }
 
   const lang = save.meta.lang === "en" ? "en" : "zh";
+  const npcName = tpl.name[lang] ?? tpl.name.zh;
   const events = [];
+  let affinityDeltaApplied = 0;
+  let affinityCapped = false;
+  let affinityHint = null;
+
+  if (flags?.affinity !== undefined) {
+    const requestedDelta = parseTalkAffinityDelta(flags.affinity);
+    const dayIndex = Math.floor((save.world.time?.total_ke ?? 0) / KE_PER_DAY);
+    if (!save.world.talk_affinity_daily || save.world.talk_affinity_daily.day_index !== dayIndex) {
+      save.world.talk_affinity_daily = createEmptyTalkAffinityDaily(dayIndex);
+    }
+    const byNpc = save.world.talk_affinity_daily.by_npc;
+    const usedToday = byNpc[npcId] ?? 0;
+    const remaining = Math.max(0, TALK_DAILY_AFFINITY_CAP - usedToday);
+
+    let effectiveDelta = requestedDelta;
+    if (Math.abs(requestedDelta) > remaining) {
+      effectiveDelta = requestedDelta > 0 ? remaining : -remaining;
+      affinityCapped = true;
+    }
+
+    if (effectiveDelta !== 0) {
+      const res = adjustNpcAffinity(npcState, effectiveDelta);
+      affinityDeltaApplied = res.appliedDelta;
+      if (affinityDeltaApplied !== 0) {
+        byNpc[npcId] = usedToday + Math.abs(affinityDeltaApplied);
+        const tier = getAffinityTier(res.after);
+        const tierLabel = getAffinityTierLabel(tier, lang);
+        affinityHint = getAffinityDeltaHint(affinityDeltaApplied, npcName, lang);
+        events.push({
+          type: EVENT_TYPES.AFFINITY_CHANGED,
+          npc_id: npcId,
+          npc_name: npcName,
+          delta: affinityDeltaApplied,
+          affinity: res.after,
+          tier,
+          tier_label: tierLabel,
+          hint: affinityHint,
+        });
+      }
+    }
+  }
+
   let data;
 
   if (args[1] === "quest") {
@@ -200,28 +273,43 @@ export function handleTalk({ args, save, worldData, config, rng, activeSlot }) {
       lang,
     });
     events.push(...qRes.events);
-    data = qRes.data;
+    const tier = getAffinityTier(npcState.affinity);
+    data = {
+      ...qRes.data,
+      affinity: npcState.affinity,
+      affinity_tier: tier,
+      affinity_tier_label: getAffinityTierLabel(tier, lang),
+      affinity_delta: affinityDeltaApplied,
+      affinity_capped: affinityCapped,
+      affinity_hint: affinityHint,
+    };
   } else {
     const learnedSkills = [];
+    let teachRefused = false;
     const teachAllowed = !tpl.teach_requires_flag || Boolean(save.world.flags?.[tpl.teach_requires_flag]);
-    if (Array.isArray(tpl.teaches_skills) && teachAllowed) {
-      for (const skillId of tpl.teaches_skills) {
-        if (!save.player.skills[skillId]) {
-          save.player.skills[skillId] = { level: 1, progress: 0 };
-          learnedSkills.push(skillId);
+    if (Array.isArray(tpl.teaches_skills) && tpl.teaches_skills.length > 0 && teachAllowed) {
+      const hasUnlearned = tpl.teaches_skills.some((skillId) => !save.player.skills[skillId]);
+      if (hasUnlearned && (npcState.affinity ?? 0) <= AFFINITY_RESENTFUL_THRESHOLD) {
+        teachRefused = true;
+      } else {
+        for (const skillId of tpl.teaches_skills) {
+          if (!save.player.skills[skillId]) {
+            save.player.skills[skillId] = { level: 1, progress: 0 };
+            learnedSkills.push(skillId);
+          }
         }
-      }
-      if (learnedSkills.length > 0) {
-        const masterName = tpl.name[lang] ?? tpl.name.zh;
-        const skillNames = learnedSkills
-          .map((id) => worldData.skillsById[id]?.name?.[lang] ?? id)
-          .join(lang === "en" ? ", " : "、");
-        const note =
-          lang === "en"
-            ? `Apprenticed under ${masterName} and learned ${learnedSkills.length} martial arts (${skillNames}).`
-            : `拜师${masterName}，免费习得${skillNames}。`;
-        addMemoryEntry(save, "player", note, { pin: false, config, lang });
-        addMemoryEntry(save, `npc:${npcId}`, note, { pin: false, config, lang });
+        if (learnedSkills.length > 0) {
+          const masterName = tpl.name[lang] ?? tpl.name.zh;
+          const skillNames = learnedSkills
+            .map((id) => worldData.skillsById[id]?.name?.[lang] ?? id)
+            .join(lang === "en" ? ", " : "、");
+          const note =
+            lang === "en"
+              ? `Apprenticed under ${masterName} and learned ${learnedSkills.length} martial arts (${skillNames}).`
+              : `拜师${masterName}，免费习得${skillNames}。`;
+          addMemoryEntry(save, "player", note, { pin: false, config, lang });
+          addMemoryEntry(save, `npc:${npcId}`, note, { pin: false, config, lang });
+        }
       }
     }
 
@@ -250,12 +338,19 @@ export function handleTalk({ args, save, worldData, config, rng, activeSlot }) {
       }
     }
 
+    const tier = getAffinityTier(npcState.affinity);
     data = {
       npc_id: npcId,
-      npc_name: tpl.name[lang] ?? tpl.name.zh,
+      npc_name: npcName,
       voice: tpl.voice[lang] ?? tpl.voice.zh,
       affinity: npcState.affinity,
+      affinity_tier: tier,
+      affinity_tier_label: getAffinityTierLabel(tier, lang),
+      affinity_delta: affinityDeltaApplied,
+      affinity_capped: affinityCapped,
+      affinity_hint: affinityHint,
       learned_skills: learnedSkills,
+      ...(teachRefused ? { teach_refused: true } : {}),
       boss_defeated_celebration: Boolean(save.world.flags?.boss_defeated),
     };
   }

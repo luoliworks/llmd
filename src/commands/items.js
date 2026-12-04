@@ -1,4 +1,9 @@
 import {
+  AFFINITY_HOSTILE_THRESHOLD,
+  AFFINITY_RESENTFUL_THRESHOLD,
+  getAffinityTier,
+} from "../affinity.js";
+import {
   grantMasterLinDailySpar,
   handlePlayerDefeatedRescued,
   resolveNpcStrike,
@@ -27,12 +32,17 @@ function findRoomMerchant(save, worldData) {
 function getBuyPrice(tpl, merchantTpl, merchantState) {
   let price = tpl.price;
   let discounted = false;
+  let surcharged = false;
+  const aff = merchantState?.affinity ?? 0;
   const perk = merchantTpl?.affinity_perk;
-  if (perk?.type === "discount" && (merchantState?.affinity ?? 0) >= perk.threshold) {
+  if (aff <= AFFINITY_RESENTFUL_THRESHOLD) {
+    price = Math.ceil(price * 1.25);
+    surcharged = true;
+  } else if (perk?.type === "discount" && aff >= perk.threshold) {
     price = Math.max(1, Math.floor(price * (perk.rate ?? 0.8)));
     discounted = true;
   }
-  return { price, discounted };
+  return { price, discounted, surcharged };
 }
 
 export function handleUse({ args, flags, save, worldData, config, rng, activeSlot }) {
@@ -345,17 +355,20 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
   const lang = save.meta.lang === "en" ? "en" : "zh";
   const sub = args[0] || "list";
   const player = save.player;
+  const merchantAffinity = merchant.npcState.affinity ?? 0;
+  const merchantTier = getAffinityTier(merchantAffinity);
 
   if (sub === "list") {
     const catalog = merchant.tpl.merchant_items.map((itemId) => {
       const tpl = worldData.itemsById[itemId];
-      const { price, discounted } = getBuyPrice(tpl, merchant.tpl, merchant.npcState);
+      const { price, discounted, surcharged } = getBuyPrice(tpl, merchant.tpl, merchant.npcState);
       return {
         id: itemId,
         name: tpl.name[lang] ?? tpl.name.zh,
         buy_price: price,
         sell_price: tpl.sell_price,
         discounted,
+        surcharged,
         desc: tpl.desc[lang] ?? tpl.desc.zh,
       };
     });
@@ -367,6 +380,8 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
       data: {
         merchant_id: merchant.npcId,
         merchant_name: merchant.tpl.name[lang] ?? merchant.tpl.name.zh,
+        affinity_tier: merchantTier,
+        refused: merchantAffinity <= AFFINITY_HOSTILE_THRESHOLD,
         catalog,
       },
     });
@@ -377,6 +392,14 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
       ERROR_CODES.INVALID_ARGS,
       `Invalid trade action '${sub}'.`,
       "Use: trade <list|buy|sell> [item_id] [qty]"
+    );
+  }
+
+  if (merchantAffinity <= AFFINITY_HOSTILE_THRESHOLD) {
+    throw new SoftError(
+      ERROR_CODES.AFFINITY_TOO_LOW,
+      `${merchant.tpl.name[lang] ?? merchant.tpl.name.zh} refuses to trade with you due to hostility.`,
+      "Complete quests or speak respectfully (talk --affinity) to mend relations."
     );
   }
 

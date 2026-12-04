@@ -92,8 +92,8 @@ test("Config defaults and RNG determinism under debugMode", () => {
 
 test("Enums and 23 subcommands completeness", () => {
   assert.equal(Object.keys(COMMANDS).length, 23);
-  assert.equal(Object.keys(ERROR_CODES).length, 27);
-  assert.equal(Object.keys(EVENT_TYPES).length, 26);
+  assert.equal(Object.keys(ERROR_CODES).length, 28);
+  assert.equal(Object.keys(EVENT_TYPES).length, 27);
 });
 
 test("CLI entrypoints: llmd.cmd works from both root and game_play CWD, llmd has LF endings", () => {

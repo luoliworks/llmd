@@ -92,6 +92,13 @@ export function formatVirtualTime(timeObj, lang = "zh", timeFormat = "shichen", 
   return `庆历${yearStr} ${monthStr}${dayStr} ${shichenStr}时${keStr}`;
 }
 
+export function createEmptyTalkAffinityDaily(dayIndex) {
+  return {
+    day_index: dayIndex,
+    by_npc: {},
+  };
+}
+
 export function createEmptySandboxUsage(dayIndex) {
   return {
     day_index: dayIndex,
@@ -122,6 +129,7 @@ export function advanceTime(world, player, deltaKe, { inCombat = false, worldDat
     if (!world.quests) world.quests = { active: [], quests_daily_usage: {} };
     world.quests.quests_daily_usage = {};
     world.sandbox_daily_usage = createEmptySandboxUsage(newDayIndex);
+    world.talk_affinity_daily = createEmptyTalkAffinityDaily(newDayIndex);
 
     for (const [npcId, npcState] of Object.entries(world.npcs || {})) {
       npcState.daily_spar_done = false;

@@ -1,3 +1,4 @@
+import { getAffinityTier } from "./affinity.js";
 import { hasInvItem } from "./inventory.js";
 import { renderAsciiMap } from "./map.js";
 import { formatMemoryTime } from "./memories.js";
@@ -97,9 +98,12 @@ export function buildContext(save, worldData) {
     if (npcState.alive && npcState.room_id === player.room_id) {
       const tpl = worldData.npcsById[npcId];
       if (tpl) {
+        const aff = npcState.affinity ?? 0;
         roomNpcs.push({
           id: npcId,
           name: tpl.name[lang] ?? tpl.name.zh,
+          affinity: aff,
+          affinity_tier: getAffinityTier(aff),
         });
       }
     }

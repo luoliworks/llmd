@@ -1,3 +1,4 @@
+import { adjustNpcAffinity } from "../affinity.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, SoftError } from "../errors.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
@@ -146,9 +147,9 @@ export function handleEventEffect({ flags, save, worldData, config, activeSlot }
     usage.neili_change += Math.abs(neiliDelta);
   }
   if (affNpc && affDelta !== 0) {
-    save.world.npcs[affNpc].affinity += affDelta;
+    const res = adjustNpcAffinity(save.world.npcs[affNpc], affDelta);
     if (!usage.affinity_by_npc) usage.affinity_by_npc = {};
-    usage.affinity_by_npc[affNpc] = (usage.affinity_by_npc[affNpc] ?? 0) + Math.abs(affDelta);
+    usage.affinity_by_npc[affNpc] = (usage.affinity_by_npc[affNpc] ?? 0) + Math.abs(res.appliedDelta);
   }
   if (flagKey) {
     save.world.flags[flagKey] = flagVal;
