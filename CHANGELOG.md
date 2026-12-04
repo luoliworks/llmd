@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.6.3 (2026-12-03)
+- **天元城（第 3 章）与东西方混修体系**：
+  - 新增西方基础魔法 `basic_magic` 与 `magic` 激发槽位，新增 5 门西方/混修技能（`basic_magic`、`knight_aura`、`spark_bolt`、`crusader_blade`、`windstep_dodge`），总计 14 门武功与魔法，支持「骑士斗气 + 东方剑法」等跨体系混搭。
+  - 新增天元城 7 名功能 NPC（星火导师艾琳、佣兵教官罗兰、炼金师巴尔、沈青崖、听雨掌柜、黑麦老板娘、大漠魔剑客卡里姆）、4 件常规物品（`oak_staff`、`knight_greatsword`、`arcane_elixir`、`spiced_tea`）与 3 个天元城日常任务（`ty_lost_seal`、`ty_deliver_vial`、`ty_brew_tea`）。
+  - 战斗系统支持法杖 + `magic` 按 `int`（悟性）结算伤害，修复武器攻击力动态读取 `items.json` 的 `atk` 字段；`schema_version` 与 `package.json` 升至 `0.6.3`。
+  - 同步更新 `src/data/guides.json`、`docs/`（`GDD.md`、`TECH_SPEC.md`、`CONTENT.md`）与 `CHANGELOG.md` 至 `v0.6.3`。
+
+## v0.6.2 (2026-12-03)
+- **数据驱动内核重构与长安（第 2 章）**：
+  - 将技能与任务全面数据驱动化（`tradition`、`scaling_attr`、`max_level`、`meditate_gain`、`exert`、`perform`），移除 `src/` 内平安镇硬编码；等级上限由 30 放宽至 60。
+  - 新增长安 3 门中阶武功（`zhongnan_force`、`zhongnan_sword`、`yanyun_dodge`）、7 名功能 NPC（丘道长、赵总镖头、醉仙楼掌柜、济世堂大夫、长安铁匠、沙盗斥候、铁面判官）、3 件常规物品（`steel_sword`、`yulu_wan`、`hubing`）与 3 个长安日常任务（`ca_find_token`、`ca_deliver_medicine`、`ca_draw_spring`）。
+  - 新增 `BOSS_DEFEATED` 事件类型（共 26 种事件）。
+
+## v0.6.1 (2026-12-03)
+- **双层世界地图、五大城市骨架与双历法**：
+  - 新增 `src/data/regions.json`（5 区域、4 条双向城际路线）与 57 间房（平安镇 10 房含 `west_street`，长安 12 房、天元城 12 房、君王城 12 房、斯卡布罗 11 房，四大都市采用 `5×5` 网格），并落位 22 名核心环境路人（`ambient`）与房间 `env_hints`/`ambient_hints`。
+  - 新增 3 个顶层子命令（`world`、`travel [--carriage]`、`timefmt <shichen|clock|auto>`），总计 23 个子命令；`src/map.js` 升级为动态包围盒渲染并新增 `world_map.svg` / 防剧透 `world_ascii_map`。
+  - 新增城际旅行耗竭防软锁（`travel_exhausted`）、区域战败安全点 `rescue_room`、`memories` 的 `total_ke` 动态时间格式与 `loadSave()` 幂等自动迁移 `migrateSaveIfNeeded`。
+
 ## v0.5.1 (2026-11-28)
 - **CLI 内核全量实现与验收**：
   - 完成零第三方依赖 Node.js 确定性内核（`src/`）、6 份静态只读世界模板（`src/data/`）与跨平台入口（`game_play/llmd.cmd`、`game_play/llmd`）。
