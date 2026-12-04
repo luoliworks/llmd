@@ -1,0 +1,99 @@
+{
+  "regions": [
+    {
+      "id": "pingan",
+      "name": { "zh": "平安镇", "en": "Ping'an Town" },
+      "theme": "wuxia",
+      "room_prefix": "",
+      "world_coord": { "x": 4, "y": 0 },
+      "level_hint": "5-20",
+      "rescue_room": "home"
+    },
+    {
+      "id": "changan",
+      "name": { "zh": "长安", "en": "Chang'an" },
+      "theme": "wuxia",
+      "room_prefix": "ca_",
+      "world_coord": { "x": 3, "y": 0 },
+      "level_hint": "18-30",
+      "rescue_room": "ca_pharmacy"
+    },
+    {
+      "id": "tianyuan",
+      "name": { "zh": "天元城", "en": "Tianyuan City" },
+      "theme": "crossroads",
+      "room_prefix": "ty_",
+      "world_coord": { "x": 2, "y": 0 },
+      "level_hint": "25-35",
+      "rescue_room": "ty_teahouse"
+    },
+    {
+      "id": "kings_city",
+      "name": { "zh": "君王城", "en": "King's City" },
+      "theme": "western_fantasy",
+      "room_prefix": "kc_",
+      "world_coord": { "x": 1, "y": 0 },
+      "level_hint": "35-50",
+      "rescue_room": "kc_cathedral"
+    },
+    {
+      "id": "scarborough",
+      "name": { "zh": "斯卡布罗", "en": "Scarborough" },
+      "theme": "western_fantasy",
+      "room_prefix": "scar_",
+      "world_coord": { "x": 0, "y": 0 },
+      "level_hint": "45-60",
+      "rescue_room": "scar_inn"
+    }
+  ],
+  "routes": [
+    {
+      "east_region": "pingan",
+      "east_room": "road",
+      "west_region": "changan",
+      "west_room": "ca_east_gate",
+      "travel_shichen": 4,
+      "food_cost": 25,
+      "jingli_cost": 20,
+      "carriage_silver": 8,
+      "unlock_flag_west": "boss_defeated",
+      "unlock_flag_east": null
+    },
+    {
+      "east_region": "changan",
+      "east_room": "ca_west_gate",
+      "west_region": "tianyuan",
+      "west_room": "ty_east_gate",
+      "travel_shichen": 6,
+      "food_cost": 35,
+      "jingli_cost": 30,
+      "carriage_silver": 15,
+      "unlock_flag_west": null,
+      "unlock_flag_east": null
+    },
+    {
+      "east_region": "tianyuan",
+      "east_room": "ty_west_gate",
+      "west_region": "kings_city",
+      "west_room": "kc_east_gate",
+      "travel_shichen": 8,
+      "food_cost": 45,
+      "jingli_cost": 35,
+      "carriage_silver": 22,
+      "unlock_flag_west": null,
+      "unlock_flag_east": null
+    },
+    {
+      "east_region": "kings_city",
+      "east_room": "kc_west_gate",
+      "west_region": "scarborough",
+      "west_room": "scar_east_gate",
+      "travel_shichen": 6,
+      "food_cost": 35,
+      "jingli_cost": 30,
+      "carriage_silver": 18,
+      "unlock_flag_west": null,
+      "unlock_flag_east": null
+    }
+  ]
+}

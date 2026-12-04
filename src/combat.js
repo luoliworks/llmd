@@ -242,7 +242,17 @@ export function handlePlayerDefeatedRescued({ save, npcState, npcTpl, worldData,
   save.world.active_combat = null;
   restoreNpcFull(npcState, npcTpl);
 
-  save.player.room_id = "home";
+  const currentRoom = worldData.roomsById[save.player.room_id];
+  const currentRegionId = currentRoom?.region_id ?? save.meta.region_id ?? "pingan";
+  const currentRegion = worldData.regionsById?.[currentRegionId];
+  const rescueRoomId = currentRegion?.rescue_room ?? "home";
+  const rescueRoom = worldData.roomsById[rescueRoomId];
+  const rescueRoomName = rescueRoom ? (rescueRoom.name[lang] ?? rescueRoom.name.zh) : rescueRoomId;
+
+  save.player.room_id = rescueRoomId;
+  if (Array.isArray(save.player.explored_rooms) && !save.player.explored_rooms.includes(rescueRoomId)) {
+    save.player.explored_rooms.push(rescueRoomId);
+  }
   save.player.stats.hp = Math.max(1, Math.floor(save.player.stats.hp_max * 0.2));
   save.player.stats.neili = 0;
 
@@ -254,8 +264,8 @@ export function handlePlayerDefeatedRescued({ save, npcState, npcTpl, worldData,
   const npcName = npcTpl.name[lang] ?? npcTpl.name.zh;
   const note =
     lang === "en"
-      ? `Defeated by ${npcName}, rescued back to Humble Cottage (-${silverLost} taels).`
-      : `死斗败于${npcName}手下，重伤被街坊抬回寒舍（损失 ${silverLost} 两）。`;
+      ? `Defeated by ${npcName}, rescued back to ${rescueRoomName} (-${silverLost} silver).`
+      : `死斗败于${npcName}手下，重伤被抬回${rescueRoomName}（损失 ${silverLost} 银）。`;
   addMemoryEntry(save, "player", note, { pin: false, config, lang });
   addMemoryEntry(save, `npc:${npcTpl.id}`, note, { pin: false, config, lang });
 
@@ -266,6 +276,7 @@ export function handlePlayerDefeatedRescued({ save, npcState, npcTpl, worldData,
     {
       type: EVENT_TYPES.PLAYER_DEFEATED_RESCUED,
       npc_id: npcTpl.id,
+      rescue_room: rescueRoomId,
       silver_lost: silverLost,
       detail: note,
     },

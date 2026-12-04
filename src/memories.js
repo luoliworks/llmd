@@ -1,7 +1,8 @@
 import { ERROR_CODES, SoftError } from "./errors.js";
-import { timeFromTotalKe } from "./time.js";
+import { KE_PER_DAY, resolveTimeFormat, timeFromTotalKe } from "./time.js";
 
 const ZH_MONTHS = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"];
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ZH_SHICHEN = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const EN_SHICHEN = ["Zi", "Chou", "Yin", "Mao", "Chen", "Si", "Wu", "Wei", "Shen", "You", "Xu", "Hai"];
 const ZH_NUMS = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
@@ -14,8 +15,18 @@ function toZhDay(day) {
   return "三十";
 }
 
-export function formatShortTime(timeObj, lang = "zh") {
+export function formatShortTime(timeObj, lang = "zh", timeFormat = "shichen", regionTheme = "wuxia") {
   const t = timeObj?.total_ke !== undefined ? timeObj : timeFromTotalKe(33);
+  const resolved = resolveTimeFormat(timeFormat, regionTheme);
+  if (resolved === "clock") {
+    const keOfDay = t.total_ke % KE_PER_DAY;
+    const hour = String(Math.floor(keOfDay / 4)).padStart(2, "0");
+    const minute = String((keOfDay % 4) * 15).padStart(2, "0");
+    if (lang === "en") {
+      return `${EN_MONTHS[(t.month - 1) % 12] ?? "Mar"} ${t.day} ${hour}:${minute}`;
+    }
+    return `${t.month}月${t.day}日 ${hour}:${minute}`;
+  }
   if (lang === "en") {
     return `M${t.month} D${t.day} ${EN_SHICHEN[t.shichen] ?? "Zi"}`;
   }
@@ -23,6 +34,13 @@ export function formatShortTime(timeObj, lang = "zh") {
   const dayStr = toZhDay(t.day);
   const shichenStr = ZH_SHICHEN[t.shichen] ?? "子";
   return `${monthStr}${dayStr} ${shichenStr}时`;
+}
+
+export function formatMemoryTime(entry, lang = "zh", timeFormat = "shichen", regionTheme = "wuxia") {
+  if (entry?.total_ke !== undefined && entry.total_ke !== null) {
+    return formatShortTime(timeFromTotalKe(entry.total_ke), lang, timeFormat, regionTheme);
+  }
+  return entry?.time ?? "";
 }
 
 export function normalizeEntityKey(target) {
@@ -57,7 +75,9 @@ export function addMemoryEntry(save, entityKey, text, { pin = false, config, lan
     }
   }
 
+  const totalKe = save.world?.time?.total_ke ?? 33;
   const entry = {
+    total_ke: totalKe,
     time: formatShortTime(save.world?.time, lang),
     text: String(text).trim(),
     pinned: Boolean(pin),

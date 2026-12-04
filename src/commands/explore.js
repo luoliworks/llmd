@@ -8,7 +8,7 @@ import {
 } from "../formulas.js";
 import { findInvItem, hasInvItem } from "../inventory.js";
 import { writeMapSvg } from "../map.js";
-import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { buildContext, buildHud, buildTravelRoutesForRoom, maybeGmHint } from "../presenter.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
 
@@ -65,6 +65,8 @@ function serializeRoomData(room, save, worldData, lang) {
       };
     }),
     env_hints: room.env_hints?.[lang] ?? room.env_hints?.zh ?? [],
+    ambient_hints: room.ambient_hints?.[lang] ?? room.ambient_hints?.zh ?? [],
+    travel_routes: buildTravelRoutesForRoom(room.id, save, worldData, lang),
     capabilities: {
       can_rest: room.can_rest,
       rest_cost: room.rest_cost,
@@ -162,10 +164,16 @@ export function handleGo({ args, save, worldData, config, activeSlot }) {
   const oldRoom = worldData.roomsById[oldRoomId];
   const nextRoomId = oldRoom.exits[dir];
   if (!nextRoomId) {
+    const routesHere = worldData.travelRoutesByRoom?.[oldRoomId] || [];
+    const gateRoute = routesHere.find((r) => r.direction === dir);
+    const baseHint = `Available exits: ${Object.keys(oldRoom.exits).join(", ") || "none"}`;
+    const usageHint = gateRoute
+      ? `${baseHint}. Or travel ${dir} to ${gateRoute.target_region}: travel ${gateRoute.target_region}`
+      : baseHint;
     throw new SoftError(
       ERROR_CODES.NO_EXIT,
       `There is no exit leading ${dir} from here.`,
-      `Available exits: ${Object.keys(oldRoom.exits).join(", ") || "none"}`
+      usageHint
     );
   }
 
@@ -192,7 +200,7 @@ export function handleGo({ args, save, worldData, config, activeSlot }) {
   events.push(...timeRes.events);
 
   save.player.turn_count = (save.player.turn_count ?? 0) + 1;
-  persistSave(activeSlot, save, ["meta", "player", "world"]);
+  persistSave(activeSlot, save, ["meta", "player", "world"], worldData);
 
   const lang = save.meta.lang === "en" ? "en" : "zh";
   writeMapSvg(worldData, save.player.explored_rooms, save.player.room_id, lang);

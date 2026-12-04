@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { IMAGE_DIR, MAP_SVG_PATH } from "./paths.js";
+import { IMAGE_DIR, MAP_SVG_PATH, WORLD_MAP_SVG_PATH } from "./paths.js";
 
 function displayWidth(str) {
   let width = 0;
@@ -27,15 +27,35 @@ function centerPad(str, targetWidth) {
   return `${" ".repeat(left)}${str}${" ".repeat(right)}`;
 }
 
+function getRegionBounds(regionRooms) {
+  if (!regionRooms || regionRooms.length === 0) {
+    return { minX: -2, maxX: 2, minY: -1, maxY: 1 };
+  }
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const r of regionRooms) {
+    if (r.coord.x < minX) minX = r.coord.x;
+    if (r.coord.x > maxX) maxX = r.coord.x;
+    if (r.coord.y < minY) minY = r.coord.y;
+    if (r.coord.y > maxY) maxY = r.coord.y;
+  }
+  return { minX, maxX, minY, maxY };
+}
+
 /**
- * Render the 5-line ASCII map with explicit vertical connectors (GDD 6.1 & 7.2).
- * Columns x: -2 (col 0), -1 (col 1), 0 (col 2), 1 (col 3), 2 (col 4)
- * Rows y: -1 (inn at col 2), 0 (temple..well), 1 (dojo..home)
+ * Render the dynamic data-driven ASCII map for the current region.
  */
 export function renderAsciiMap(worldData, exploredRooms, currentRoomId, lang = "zh") {
   const explored = new Set(exploredRooms || []);
+  const currentRegionId = worldData.roomsById[currentRoomId]?.region_id ?? "pingan";
+  const regionRooms = worldData.rooms.filter((r) => (r.region_id ?? "pingan") === currentRegionId);
+  const { minX, maxX, minY, maxY } = getRegionBounds(regionRooms);
+  const cols = maxX - minX + 1;
+
   const grid = new Map();
-  for (const room of worldData.rooms) {
+  for (const room of regionRooms) {
     grid.set(`${room.coord.x},${room.coord.y}`, room);
   }
 
@@ -48,84 +68,52 @@ export function renderAsciiMap(worldData, exploredRooms, currentRoomId, lang = "
   }
 
   const colWidths = [];
-  for (let x = -2; x <= 2; x += 1) {
+  for (let x = minX; x <= maxX; x += 1) {
     let maxW = 3;
-    for (let y = -1; y <= 1; y += 1) {
+    for (let y = minY; y <= maxY; y += 1) {
       const lbl = cellLabel(x, y);
       if (lbl) maxW = Math.max(maxW, displayWidth(lbl));
     }
     colWidths.push(maxW);
   }
 
-  const sep = " - ";
-  const blankSep = "   ";
+  function renderRoomRow(y) {
+    const parts = [];
+    for (let col = 0; col < cols; col += 1) {
+      const x = minX + col;
+      const lbl = cellLabel(x, y);
+      parts.push(lbl ? centerPad(lbl, colWidths[col]) : " ".repeat(colWidths[col]));
+      if (col < cols - 1) {
+        const left = grid.get(`${x},${y}`);
+        const right = grid.get(`${x + 1},${y}`);
+        const connected = Boolean(left && right && left.exits?.east === right.id);
+        parts.push(connected ? " - " : "   ");
+      }
+    }
+    return parts.join("");
+  }
 
-  // Row 0: y = -1 (only col 2 = x=0 inn)
-  const line0 = [
-    " ".repeat(colWidths[0]),
-    blankSep,
-    " ".repeat(colWidths[1]),
-    blankSep,
-    centerPad(cellLabel(0, -1), colWidths[2]),
-    blankSep,
-    " ".repeat(colWidths[3]),
-    blankSep,
-    " ".repeat(colWidths[4]),
-  ].join("");
+  function renderVerticalRow(yTop) {
+    const parts = [];
+    for (let col = 0; col < cols; col += 1) {
+      const x = minX + col;
+      const top = grid.get(`${x},${yTop}`);
+      const bottom = grid.get(`${x},${yTop + 1}`);
+      const connected = Boolean(top && bottom && top.exits?.south === bottom.id);
+      parts.push(connected ? centerPad("|", colWidths[col]) : " ".repeat(colWidths[col]));
+      if (col < cols - 1) parts.push("   ");
+    }
+    return parts.join("");
+  }
 
-  // Row 1: vertical connector between inn (x=0,y=-1) and square (x=0,y=0)
-  const line1 = [
-    " ".repeat(colWidths[0]),
-    blankSep,
-    " ".repeat(colWidths[1]),
-    blankSep,
-    centerPad("|", colWidths[2]),
-    blankSep,
-    " ".repeat(colWidths[3]),
-    blankSep,
-    " ".repeat(colWidths[4]),
-  ].join("");
-
-  // Row 2: y = 0 (temple - road - square - pharmacy - well)
-  const line2 = [
-    centerPad(cellLabel(-2, 0), colWidths[0]),
-    sep,
-    centerPad(cellLabel(-1, 0), colWidths[1]),
-    sep,
-    centerPad(cellLabel(0, 0), colWidths[2]),
-    sep,
-    centerPad(cellLabel(1, 0), colWidths[3]),
-    sep,
-    centerPad(cellLabel(2, 0), colWidths[4]),
-  ].join("");
-
-  // Row 3: vertical connectors ONLY at x=0 (square-dojo) and x=1 (pharmacy-alley)
-  const line3 = [
-    " ".repeat(colWidths[0]),
-    blankSep,
-    " ".repeat(colWidths[1]),
-    blankSep,
-    centerPad("|", colWidths[2]),
-    blankSep,
-    centerPad("|", colWidths[3]),
-    blankSep,
-    " ".repeat(colWidths[4]),
-  ].join("");
-
-  // Row 4: y = 1 (dojo - alley - home)
-  const line4 = [
-    " ".repeat(colWidths[0]),
-    blankSep,
-    " ".repeat(colWidths[1]),
-    blankSep,
-    centerPad(cellLabel(0, 1), colWidths[2]),
-    sep,
-    centerPad(cellLabel(1, 1), colWidths[3]),
-    sep,
-    centerPad(cellLabel(2, 1), colWidths[4]),
-  ].join("");
-
-  return [line0, line1, line2, line3, line4].join("\n");
+  const lines = [];
+  for (let y = minY; y <= maxY; y += 1) {
+    lines.push(renderRoomRow(y));
+    if (y < maxY) {
+      lines.push(renderVerticalRow(y));
+    }
+  }
+  return lines.join("\n");
 }
 
 function escapeXml(str) {
@@ -158,20 +146,30 @@ function wrapLabel(text, maxLen = 11) {
 }
 
 /**
- * Render Xuan-paper ink-wash SVG map (5x3 grid, vermilion current room, dashed fog).
+ * Render Xuan-paper ink-wash SVG map for the current region (dynamic grid, vermilion current room, dashed fog).
  */
 export function renderSvgMap(worldData, exploredRooms, currentRoomId, lang = "zh") {
   const explored = new Set(exploredRooms || []);
+  const currentRegionId = worldData.roomsById[currentRoomId]?.region_id ?? "pingan";
+  const region = worldData.regionsById?.[currentRegionId];
+  const regionRooms = worldData.rooms.filter((r) => (r.region_id ?? "pingan") === currentRegionId);
+  const regionRoomIds = new Set(regionRooms.map((r) => r.id));
+  const { minX, maxX, minY, maxY } = getRegionBounds(regionRooms);
+  const cols = maxX - minX + 1;
+  const rows = maxY - minY + 1;
+
   const boxW = 132;
   const boxH = 62;
   const colStep = 160;
   const rowStep = 112;
   const originX = 40;
   const originY = 74;
+  const svgW = Math.max(860, originX * 2 + (cols - 1) * colStep + boxW);
+  const svgH = originY + (rows - 1) * rowStep + boxH + 40;
 
   function boxCenter(room) {
-    const col = room.coord.x + 2;
-    const row = room.coord.y + 1;
+    const col = room.coord.x - minX;
+    const row = room.coord.y - minY;
     return {
       x: originX + col * colStep + boxW / 2,
       y: originY + row * rowStep + boxH / 2,
@@ -182,9 +180,10 @@ export function renderSvgMap(worldData, exploredRooms, currentRoomId, lang = "zh
 
   const edgeLines = [];
   const seenEdges = new Set();
-  for (const room of worldData.rooms) {
+  for (const room of regionRooms) {
     const a = boxCenter(room);
     for (const targetId of Object.values(room.exits)) {
+      if (!regionRoomIds.has(targetId)) continue;
       const pairKey = [room.id, targetId].sort().join("--");
       if (seenEdges.has(pairKey)) continue;
       seenEdges.add(pairKey);
@@ -201,7 +200,7 @@ export function renderSvgMap(worldData, exploredRooms, currentRoomId, lang = "zh
   }
 
   const nodes = [];
-  for (const room of worldData.rooms) {
+  for (const room of regionRooms) {
     const pos = boxCenter(room);
     const isExplored = explored.has(room.id);
     const isCurrent = room.id === currentRoomId;
@@ -246,16 +245,19 @@ export function renderSvgMap(worldData, exploredRooms, currentRoomId, lang = "zh
     );
   }
 
-  const title = lang === "en" ? "Jianghu Map" : "江湖舆图";
+  const regionLabel = region ? (region.name[lang] ?? region.name.zh) : "";
+  const title = lang === "en"
+    ? (regionLabel ? `Jianghu Map · ${regionLabel}` : "Jianghu Map")
+    : (regionLabel ? `江湖舆图 · ${regionLabel}` : "江湖舆图");
   const legend = lang === "en" ? "Red: Current · Dashed ?: Unexplored" : "朱红：当前所在 · 虚线？：未探迷雾";
 
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440">`,
-    `<rect width="860" height="440" fill="#f7f1e3"/>`,
-    `<rect x="12" y="12" width="836" height="416" fill="none" stroke="#8c7a65" stroke-width="1.5"/>`,
-    `<rect x="18" y="18" width="824" height="404" fill="none" stroke="#c4b59d" stroke-width="1"/>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}">`,
+    `<rect width="${svgW}" height="${svgH}" fill="#f7f1e3"/>`,
+    `<rect x="12" y="12" width="${svgW - 24}" height="${svgH - 24}" fill="none" stroke="#8c7a65" stroke-width="1.5"/>`,
+    `<rect x="18" y="18" width="${svgW - 36}" height="${svgH - 36}" fill="none" stroke="#c4b59d" stroke-width="1"/>`,
     `<text x="40" y="48" font-size="22" font-weight="bold" font-family="'Noto Serif SC', Georgia, serif" fill="#2b231b">${escapeXml(title)}</text>`,
-    `<text x="820" y="46" text-anchor="end" font-size="13" font-family="'Noto Serif SC', Georgia, serif" fill="#6b5d4d">${escapeXml(legend)}</text>`,
+    `<text x="${svgW - 40}" y="46" text-anchor="end" font-size="13" font-family="'Noto Serif SC', Georgia, serif" fill="#6b5d4d">${escapeXml(legend)}</text>`,
     ...edgeLines,
     ...nodes,
     `</svg>`,
@@ -273,5 +275,110 @@ export function writeMapSvg(worldData, exploredRooms, currentRoomId, lang = "zh"
 export function removeMapSvg() {
   if (fs.existsSync(MAP_SVG_PATH)) {
     fs.unlinkSync(MAP_SVG_PATH);
+  }
+}
+
+export function getVisibleRegionIds(worldData, exploredRegions) {
+  const explored = new Set(exploredRegions || ["pingan"]);
+  const visible = new Set(explored);
+  for (const regId of explored) {
+    const neighbors = worldData.adjacentRegionsById?.[regId] || [];
+    for (const n of neighbors) {
+      visible.add(n);
+    }
+  }
+  return visible;
+}
+
+export function renderWorldAsciiMap(worldData, exploredRegions, currentRegionId, lang = "zh") {
+  const visible = getVisibleRegionIds(worldData, exploredRegions);
+  const sorted = [...(worldData.regions || [])].sort((a, b) => a.world_coord.x - b.world_coord.x);
+  return sorted
+    .map((reg) => {
+      if (!visible.has(reg.id)) return "[?]";
+      const name = reg.name[lang] ?? reg.name.zh;
+      return reg.id === currentRegionId ? `[*${name}*]` : `[${name}]`;
+    })
+    .join(" === ");
+}
+
+export function renderWorldSvgMap(worldData, exploredRegions, currentRegionId, lang = "zh") {
+  const visible = getVisibleRegionIds(worldData, exploredRegions);
+  const sorted = [...(worldData.regions || [])].sort((a, b) => a.world_coord.x - b.world_coord.x);
+
+  const boxW = 136;
+  const boxH = 66;
+  const colStep = 160;
+  const originX = 40;
+  const boxY = 120;
+
+  const edges = [];
+  for (let i = 0; i < sorted.length - 1; i += 1) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    const x1 = originX + i * colStep + boxW;
+    const x2 = originX + (i + 1) * colStep;
+    const y = boxY + boxH / 2;
+    const bothVisible = visible.has(a.id) && visible.has(b.id);
+    const stroke = bothVisible ? "#4a3f35" : "#b5a898";
+    const dash = bothVisible ? "" : ' stroke-dasharray="5,4"';
+    edges.push(`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${stroke}" stroke-width="3"${dash}/>`);
+  }
+
+  const nodes = sorted.map((reg, idx) => {
+    const rx = originX + idx * colStep;
+    const cx = rx + boxW / 2;
+    const cy = boxY + boxH / 2;
+    if (!visible.has(reg.id)) {
+      return (
+        `<g>` +
+        `<rect x="${rx}" y="${boxY}" width="${boxW}" height="${boxH}" rx="8" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/>` +
+        `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text>` +
+        `</g>`
+      );
+    }
+    const isCurrent = reg.id === currentRegionId;
+    const fill = isCurrent ? "#fdf2ee" : "#fbf7ee";
+    const stroke = isCurrent ? "#b83b2a" : "#3c3228";
+    const strokeW = isCurrent ? "3" : "1.8";
+    const textFill = isCurrent ? "#a32919" : "#2b231b";
+    const rawName = reg.name[lang] ?? reg.name.zh;
+    const badge = isCurrent ? `<circle cx="${rx + boxW - 12}" cy="${boxY + 12}" r="4.5" fill="#b83b2a"/>` : "";
+    return (
+      `<g>` +
+      `<rect x="${rx}" y="${boxY}" width="${boxW}" height="${boxH}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>` +
+      badge +
+      `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="15" font-weight="${isCurrent ? "bold" : "normal"}" font-family="'Noto Serif SC', Georgia, serif" fill="${textFill}">${escapeXml(rawName)}</text>` +
+      `</g>`
+    );
+  });
+
+  const title = lang === "en" ? "Silk Road World Map" : "九州丝路舆图";
+  const legend = lang === "en" ? "Red: Current · Dashed ?: Unexplored" : "朱红：当前所在 · 虚线？：未探迷雾";
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 260" width="860" height="260">`,
+    `<rect width="860" height="260" fill="#f7f1e3"/>`,
+    `<rect x="12" y="12" width="836" height="236" fill="none" stroke="#8c7a65" stroke-width="1.5"/>`,
+    `<rect x="18" y="18" width="824" height="224" fill="none" stroke="#c4b59d" stroke-width="1"/>`,
+    `<text x="40" y="48" font-size="22" font-weight="bold" font-family="'Noto Serif SC', Georgia, serif" fill="#2b231b">${escapeXml(title)}</text>`,
+    `<text x="820" y="46" text-anchor="end" font-size="13" font-family="'Noto Serif SC', Georgia, serif" fill="#6b5d4d">${escapeXml(legend)}</text>`,
+    ...edges,
+    ...nodes,
+    `</svg>`,
+  ].join("\n");
+}
+
+export function writeWorldMapSvg(worldData, exploredRegions, currentRegionId, lang = "zh") {
+  fs.mkdirSync(IMAGE_DIR, { recursive: true });
+  const svg = renderWorldSvgMap(worldData, exploredRegions, currentRegionId, lang);
+  const tmpPath = path.join(IMAGE_DIR, `world_map.svg.tmp.${process.pid}.${Date.now()}`);
+  fs.writeFileSync(tmpPath, svg, "utf8");
+  fs.renameSync(tmpPath, WORLD_MAP_SVG_PATH);
+}
+
+export function removeWorldMapSvg() {
+  if (fs.existsSync(WORLD_MAP_SVG_PATH)) {
+    fs.unlinkSync(WORLD_MAP_SVG_PATH);
   }
 }

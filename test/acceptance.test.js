@@ -84,14 +84,16 @@ test("Case 2: Windows PowerShell UTF-8 & single-quoted here-string --stdin with 
   assert.equal(json.data.entry.text, '曾在酒馆"痛饮" % & | ^ !');
 });
 
-test("Case 3: 9-room traversal, dual-track maps, 3 shops, water_flask cap 21 & refill", () => {
+test("Case 3: 10-room traversal, dual-track maps, 3 shops, water_flask cap 21 & refill", () => {
   const pathDirs = [
     "west", // alley
     "west", // dojo
     "north", // square
+    "west", // west_street
+    "south", // temple
+    "north", // west_street
     "west", // road
-    "west", // temple
-    "east", // road
+    "east", // west_street
     "east", // square
     "north", // inn
     "south", // square
@@ -102,7 +104,7 @@ test("Case 3: 9-room traversal, dual-track maps, 3 shops, water_flask cap 21 & r
     assert.equal(runCmd(["go", d]).ok, true);
   }
   const s = loadSave("save_01");
-  assert.equal(s.player.explored_rooms.length, 9);
+  assert.equal(s.player.explored_rooms.length, 10);
   assert.ok(fs.existsSync(MAP_SVG_PATH));
 
   const lookWell = runCmd(["look"]);

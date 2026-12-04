@@ -17,3 +17,4 @@ export const IMAGE_DIR = process.env.LLMD_IMAGE_DIR
   ? path.resolve(process.env.LLMD_IMAGE_DIR)
   : path.join(GAME_PLAY_DIR, "image");
 export const MAP_SVG_PATH = path.join(IMAGE_DIR, "map.svg");
+export const WORLD_MAP_SVG_PATH = path.join(IMAGE_DIR, "world_map.svg");

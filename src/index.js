@@ -17,6 +17,7 @@ import { handleLang } from "./commands/lang.js";
 import { handleMemory } from "./commands/memory.js";
 import { handleSave } from "./commands/save.js";
 import { handleTalk } from "./commands/talk.js";
+import { handleTimefmt, handleTravel, handleWorld } from "./commands/world.js";
 import { buildErrorEnvelope, buildSuccessEnvelope, writeEnvelope } from "./envelope.js";
 import { ERROR_CODES, SoftError } from "./errors.js";
 import { buildContext, buildHud } from "./presenter.js";
@@ -26,7 +27,7 @@ import { loadSave, readActiveSlot, saveExists } from "./storage.js";
 function buildHelpData(command) {
   if (!command) {
     return {
-      overview: "LLMD CLI v0.5.1 (20 subcommands)",
+      overview: "LLMD CLI v0.6.1 (23 subcommands)",
       commands: Object.entries(COMMANDS).map(([name, meta]) => ({
         name,
         group: meta.group,
@@ -40,7 +41,7 @@ function buildHelpData(command) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       `Unknown command: ${command}`,
-      "Run --help to list all 20 available subcommands."
+      "Run --help to list all 23 available subcommands."
     );
   }
   return {
@@ -49,10 +50,10 @@ function buildHelpData(command) {
   };
 }
 
-function getActiveContextMeta(config) {
+function getActiveContextMeta(config, worldData = null) {
   const activeSlot = readActiveSlot();
   if (activeSlot && saveExists(activeSlot)) {
-    const save = loadSave(activeSlot);
+    const save = loadSave(activeSlot, { worldData, config });
     return {
       activeSlot,
       save,
@@ -76,7 +77,7 @@ function handleGuide({ args, config, worldData }) {
       `Use one of: ${validTopics.map((t) => `guide ${t}`).join(", ")}`
     );
   }
-  const { activeSlot, save, lang } = getActiveContextMeta(config);
+  const { activeSlot, save, lang } = getActiveContextMeta(config, worldData);
   const entry = worldData.guides[topic];
   return buildSuccessEnvelope({
     activeSlot,
@@ -102,7 +103,7 @@ export async function runCli(argv = process.argv.slice(2)) {
   };
 
   try {
-    activeMeta = getActiveContextMeta(config);
+    activeMeta = getActiveContextMeta(config, worldData);
     const parsed = parseArgs(argv);
     const { command, args, flags } = parsed;
 
@@ -134,7 +135,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       throw new SoftError(
         ERROR_CODES.INVALID_ARGS,
         `Unknown subcommand: ${command}`,
-        "Run --help to list all 20 subcommands."
+        "Run --help to list all 23 available subcommands."
       );
     }
 
@@ -171,6 +172,15 @@ export async function runCli(argv = process.argv.slice(2)) {
           break;
         case "go":
           env = handleGo(ctx);
+          break;
+        case "world":
+          env = handleWorld(ctx);
+          break;
+        case "travel":
+          env = handleTravel(ctx);
+          break;
+        case "timefmt":
+          env = handleTimefmt(ctx);
           break;
         case "status":
           env = handleStatus(ctx);

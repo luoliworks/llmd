@@ -1,5 +1,6 @@
 import { hasInvItem } from "./inventory.js";
 import { renderAsciiMap } from "./map.js";
+import { formatMemoryTime } from "./memories.js";
 import { formatVirtualTime } from "./time.js";
 
 export function getGmHint(lang = "zh") {
@@ -23,11 +24,17 @@ export function buildHud(save, worldData) {
   const lang = meta.lang === "en" ? "en" : "zh";
   const room = worldData.roomsById[player.room_id];
   const roomName = room ? (room.name[lang] ?? room.name.zh) : player.room_id;
+  const regionId = room?.region_id ?? meta.region_id ?? "pingan";
+  const region = worldData.regionsById?.[regionId];
+  const regionName = region ? (region.name[lang] ?? region.name.zh) : regionId;
+  const timeFormat = meta.time_format ?? "shichen";
+  const regionTheme = region?.theme ?? "wuxia";
 
   return {
     player_name: player.name,
+    region_name: regionName,
     room_name: roomName,
-    time: formatVirtualTime(world.time, lang),
+    time: formatVirtualTime(world.time, lang, timeFormat, regionTheme),
     hp: `${player.stats.hp}/${player.stats.hp_max}`,
     neili: `${player.stats.neili}/${player.stats.neili_max}`,
     jingli: `${player.stats.jingli}/${player.stats.jingli_max}`,
@@ -36,13 +43,14 @@ export function buildHud(save, worldData) {
   };
 }
 
-function collectRelevantMemories(save, roomNpcs) {
+function collectRelevantMemories(save, roomNpcs, lang, timeFormat, regionTheme) {
   const mems = save.memories || {};
   const result = [];
   const pushEntries = (entries) => {
     if (!Array.isArray(entries)) return;
     for (const item of entries) {
-      result.push(`[${item.time}] ${item.text}`);
+      const ts = formatMemoryTime(item, lang, timeFormat, regionTheme);
+      result.push(`[${ts}] ${item.text}`);
     }
   };
   pushEntries(mems.player);
@@ -53,10 +61,36 @@ function collectRelevantMemories(save, roomNpcs) {
   return result;
 }
 
+export function buildTravelRoutesForRoom(roomId, save, worldData, lang) {
+  const routes = worldData.travelRoutesByRoom?.[roomId] || [];
+  return routes.map((r) => {
+    const targetReg = worldData.regionsById?.[r.target_region];
+    const unlocked = !r.unlock_flag || Boolean(save.world?.flags?.[r.unlock_flag]);
+    return {
+      direction: r.direction,
+      target_region: r.target_region,
+      target_name: targetReg ? (targetReg.name[lang] ?? targetReg.name.zh) : r.target_region,
+      level_hint: targetReg?.level_hint ?? null,
+      unlocked,
+      travel_shichen: r.travel_shichen,
+      food_cost: r.food_cost,
+      jingli_cost: r.jingli_cost,
+      carriage_silver: r.carriage_silver,
+      carriage_shichen: Math.floor(r.travel_shichen / 2),
+      carriage_food_cost: Math.floor(r.food_cost / 2),
+      carriage_jingli_cost: Math.floor(r.jingli_cost / 2),
+    };
+  });
+}
+
 export function buildContext(save, worldData) {
   const { meta, player, world } = save;
   const lang = meta.lang === "en" ? "en" : "zh";
   const room = worldData.roomsById[player.room_id];
+  const regionId = room?.region_id ?? meta.region_id ?? "pingan";
+  const region = worldData.regionsById?.[regionId];
+  const regionTheme = region?.theme ?? "wuxia";
+  const timeFormat = meta.time_format ?? "shichen";
 
   const roomNpcs = [];
   for (const [npcId, npcState] of Object.entries(world.npcs || {})) {
@@ -95,12 +129,16 @@ export function buildContext(save, worldData) {
   }
 
   return {
+    region_id: regionId,
+    region_theme: regionTheme,
     room_id: player.room_id,
     exits: room ? Object.keys(room.exits) : [],
+    travel_routes: buildTravelRoutesForRoom(player.room_id, save, worldData, lang),
     npcs: roomNpcs,
     items: roomItems,
+    ambient_hints: room?.ambient_hints?.[lang] ?? room?.ambient_hints?.zh ?? [],
     active_combat: world.active_combat ?? null,
-    memories: collectRelevantMemories(save, roomNpcs),
+    memories: collectRelevantMemories(save, roomNpcs, lang, timeFormat, regionTheme),
     image_ref: "./image/map.svg",
     ascii_map: renderAsciiMap(worldData, player.explored_rooms, player.room_id, lang),
   };

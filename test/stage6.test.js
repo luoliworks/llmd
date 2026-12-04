@@ -98,8 +98,9 @@ test("check: formulas, tactical guardrails, temple_intel DC -2, expiry, handoff,
   assert.equal(dupChk.error.code, "TARGET_ALREADY_ALERTED");
 
   // Leaving room expires pre-combat debuff
-  const leave = runCmd(["go", "east"]); // road
+  const leave = runCmd(["go", "north"]); // west_street
   assert.ok(leave.events.some((e) => e.type === "debuff_expired"));
+  assert.equal(runCmd(["go", "west"]).ok, true); // road
 
   // Test handoff to active_combat + ambush_triggered on thug
   const s2 = loadSave("t6_play");

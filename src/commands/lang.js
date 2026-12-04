@@ -1,6 +1,6 @@
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, SoftError } from "../errors.js";
-import { writeMapSvg } from "../map.js";
+import { writeMapSvg, writeWorldMapSvg } from "../map.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { loadSave, persistSave, readActiveSlot, saveExists } from "../storage.js";
 
@@ -23,12 +23,14 @@ export function handleLang({ args, config, worldData }) {
     );
   }
 
-  const save = loadSave(activeSlot);
+  const save = loadSave(activeSlot, { worldData, config });
   save.meta.lang = targetLang;
   save.player.turn_count = (save.player.turn_count ?? 0) + 1;
 
-  persistSave(activeSlot, save, ["meta", "player"]);
+  persistSave(activeSlot, save, ["meta", "player"], worldData);
   writeMapSvg(worldData, save.player.explored_rooms, save.player.room_id, targetLang);
+  const regionId = worldData.roomsById[save.player.room_id]?.region_id ?? save.meta.region_id ?? "pingan";
+  writeWorldMapSvg(worldData, save.player.explored_regions, regionId, targetLang);
 
   return buildSuccessEnvelope({
     activeSlot,

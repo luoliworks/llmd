@@ -95,7 +95,77 @@ export function validateSlotId(rawSlotId, { allowAutoGenerate = false } = {}) {
   );
 }
 
-export function loadSave(slotId) {
+function createNpcState(npc) {
+  return {
+    room_id: npc.room_id,
+    hp: npc.hp_max,
+    hp_max: npc.hp_max,
+    neili: npc.neili_max,
+    neili_max: npc.neili_max,
+    alive: true,
+    affinity: 0,
+    respawn_at_ke: null,
+    alerted: false,
+    daily_spar_done: false,
+    daily_gift_done: false,
+    tactical_debuff: null,
+  };
+}
+
+/**
+ * Idempotently migrate a loaded save (e.g., 0.5.1 -> 0.6.1) and populate any missing template NPCs.
+ */
+export function migrateSaveIfNeeded(slotId, save, { worldData = null, config = null } = {}) {
+  let metaDirty = false;
+  let playerDirty = false;
+  let worldDirty = false;
+
+  const derivedRegionId =
+    (worldData?.roomsById?.[save.player?.room_id]?.region_id) ??
+    save.meta?.region_id ??
+    "pingan";
+
+  if (save.meta.region_id !== derivedRegionId) {
+    save.meta.region_id = derivedRegionId;
+    metaDirty = true;
+  }
+  if (!save.meta.time_format) {
+    save.meta.time_format = config?.default_time_format ?? "shichen";
+    metaDirty = true;
+  }
+  if (!Array.isArray(save.player.explored_regions) || save.player.explored_regions.length === 0) {
+    save.player.explored_regions = [derivedRegionId];
+    playerDirty = true;
+  } else if (!save.player.explored_regions.includes(derivedRegionId)) {
+    save.player.explored_regions.push(derivedRegionId);
+    playerDirty = true;
+  }
+
+  if (worldData?.npcs) {
+    if (!save.world.npcs) save.world.npcs = {};
+    for (const npc of worldData.npcs) {
+      if (!save.world.npcs[npc.id]) {
+        save.world.npcs[npc.id] = createNpcState(npc);
+        worldDirty = true;
+      }
+    }
+  }
+
+  if (save.meta.schema_version !== "0.6.1") {
+    save.meta.schema_version = "0.6.1";
+    metaDirty = true;
+  }
+
+  if (metaDirty || playerDirty || worldDirty) {
+    const modules = ["meta"];
+    if (playerDirty) modules.push("player");
+    if (worldDirty) modules.push("world");
+    persistSave(slotId, save, modules, worldData);
+  }
+  return save;
+}
+
+export function loadSave(slotId, { worldData = null, config = null } = {}) {
   if (!saveExists(slotId)) {
     throw new SoftError(
       ERROR_CODES.SAVE_NOT_FOUND,
@@ -104,20 +174,26 @@ export function loadSave(slotId) {
     );
   }
   const dir = slotDir(slotId);
-  return {
+  const save = {
     meta: readJsonFile(path.join(dir, "meta.json")),
     player: readJsonFile(path.join(dir, "player.json")),
     world: readJsonFile(path.join(dir, "world.json")),
     memories: readJsonFile(path.join(dir, "memories.json")),
   };
+  return migrateSaveIfNeeded(slotId, save, { worldData, config });
 }
 
-export function persistSave(slotId, save, modules = ["meta", "player", "world", "memories"]) {
+export function persistSave(slotId, save, modules = ["meta", "player", "world", "memories"], worldData = null) {
   const dir = slotDir(slotId);
   fs.mkdirSync(dir, { recursive: true });
 
   save.meta.updated_at = new Date().toISOString();
   save.meta.room_id = save.player.room_id;
+  if (worldData?.roomsById?.[save.player.room_id]?.region_id) {
+    save.meta.region_id = worldData.roomsById[save.player.room_id].region_id;
+  } else if (!save.meta.region_id) {
+    save.meta.region_id = "pingan";
+  }
   save.meta.virtual_time = { ...save.world.time };
   save.meta.exp = save.player.exp;
   save.meta.player_name = save.player.name;
@@ -144,7 +220,7 @@ export function backupSaveSlot(slotId) {
   return backupDir;
 }
 
-export function createInitialSave({ slotId, playerName, attrs, lang, worldData }) {
+export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat = "shichen", worldData }) {
   const nowIso = new Date().toISOString();
   const initialTime = createInitialTime();
   const neiliMax = 30;
@@ -153,20 +229,7 @@ export function createInitialSave({ slotId, playerName, attrs, lang, worldData }
 
   const npcs = {};
   for (const npc of worldData.npcs) {
-    npcs[npc.id] = {
-      room_id: npc.room_id,
-      hp: npc.hp_max,
-      hp_max: npc.hp_max,
-      neili: npc.neili_max,
-      neili_max: npc.neili_max,
-      alive: true,
-      affinity: 0,
-      respawn_at_ke: null,
-      alerted: false,
-      daily_spar_done: false,
-      daily_gift_done: false,
-      tactical_debuff: null,
-    };
+    npcs[npc.id] = createNpcState(npc);
   }
 
   const player = {
@@ -203,6 +266,7 @@ export function createInitialSave({ slotId, playerName, attrs, lang, worldData }
       { id: "water_flask", qty: 1, charges: 3, undroppable: true },
     ],
     explored_rooms: ["home"],
+    explored_regions: ["pingan"],
     turn_count: 0,
   };
 
@@ -224,10 +288,12 @@ export function createInitialSave({ slotId, playerName, attrs, lang, worldData }
   };
 
   const meta = {
-    schema_version: "0.5.1",
+    schema_version: "0.6.1",
     slot_id: slotId,
     player_name: playerName,
     lang,
+    time_format: timeFormat,
+    region_id: "pingan",
     room_id: "home",
     virtual_time: { ...initialTime },
     exp: 0,

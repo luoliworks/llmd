@@ -74,6 +74,12 @@ function handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang
       rewards,
       detail: note,
     });
+    events.push({
+      type: EVENT_TYPES.REGION_UNLOCKED,
+      region_id: "changan",
+      from_room: "road",
+      detail: "With the bandit defeated, the western post road to Chang'an is now open.",
+    });
   }
 
   return { ended: true, outcome: "kill_win", rewards, events };

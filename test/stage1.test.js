@@ -38,9 +38,11 @@ function runCmd(args, { cwd = GAME_PLAY_DIR, input = undefined } = {}) {
 test("Static data templates: counts, bilingual anchors, symmetric exits, and cross-references", () => {
   const world = loadWorldData();
 
-  assert.equal(world.rooms.length, 9);
+  assert.equal(world.regions.length, 5);
+  assert.equal(world.routes.length, 4);
+  assert.equal(world.rooms.length, 57);
   assert.equal(world.skills.length, 6);
-  assert.equal(world.npcs.length, 6);
+  assert.equal(world.npcs.length, 28);
   assert.equal(world.items.length, 8);
   assert.equal(world.quests.length, 3);
   assert.deepEqual(Object.keys(world.guides).sort(), ["combat", "memory", "sandbox"]);
@@ -88,10 +90,10 @@ test("Config defaults and RNG determinism under debugMode", () => {
   assert.equal(r1.getTrace().length, 3);
 });
 
-test("Enums and 20 subcommands completeness", () => {
-  assert.equal(Object.keys(COMMANDS).length, 20);
-  assert.equal(Object.keys(ERROR_CODES).length, 23);
-  assert.equal(Object.keys(EVENT_TYPES).length, 20);
+test("Enums and 23 subcommands completeness", () => {
+  assert.equal(Object.keys(COMMANDS).length, 23);
+  assert.equal(Object.keys(ERROR_CODES).length, 27);
+  assert.equal(Object.keys(EVENT_TYPES).length, 25);
 });
 
 test("CLI entrypoints: llmd.cmd works from both root and game_play CWD, llmd has LF endings", () => {
@@ -131,12 +133,12 @@ test("Guide topics and soft error protocol (exit code 0)", () => {
   assert.ok(badJson.error.usage_hint);
 });
 
-test("--help works globally and for all 20 subcommands", () => {
+test("--help works globally and for all 23 subcommands", () => {
   const globalRes = runCmd(["--help"]);
   assert.equal(globalRes.status, 0);
   const globalJson = JSON.parse(globalRes.stdout.trim());
   assert.equal(globalJson.ok, true);
-  assert.equal(globalJson.data.commands.length, 20);
+  assert.equal(globalJson.data.commands.length, 23);
 
   for (const cmd of Object.keys(COMMANDS)) {
     const res = runCmd([cmd, "--help"]);

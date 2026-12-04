@@ -9,7 +9,17 @@ const ZH_NUMS = ["零", "一", "二", "三", "四", "五", "六", "七", "八", 
 const ZH_MONTHS = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"];
 const ZH_SHICHEN = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const EN_SHICHEN = ["Zi", "Chou", "Yin", "Mao", "Chen", "Si", "Wu", "Wei", "Shen", "You", "Xu", "Hai"];
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ZH_KE = ["一刻", "二刻", "三刻", "四刻", "五刻", "六刻", "七刻", "八刻"];
+
+export const VALID_TIME_FORMATS = new Set(["shichen", "clock", "auto"]);
+
+export function resolveTimeFormat(timeFormat = "shichen", regionTheme = "wuxia") {
+  if (timeFormat === "auto") {
+    return regionTheme === "western_fantasy" ? "clock" : "shichen";
+  }
+  return timeFormat === "clock" ? "clock" : "shichen";
+}
 
 function toZhYear(year) {
   if (year === 1) return "元年";
@@ -56,8 +66,20 @@ export function createInitialTime() {
   return timeFromTotalKe(START_TOTAL_KE);
 }
 
-export function formatVirtualTime(timeObj, lang = "zh") {
+export function formatVirtualTime(timeObj, lang = "zh", timeFormat = "shichen", regionTheme = "wuxia") {
   const t = timeObj?.total_ke !== undefined ? timeObj : timeFromTotalKe(START_TOTAL_KE);
+  const resolved = resolveTimeFormat(timeFormat, regionTheme);
+  if (resolved === "clock") {
+    const keOfDay = t.total_ke % KE_PER_DAY;
+    const hour = String(Math.floor(keOfDay / 4)).padStart(2, "0");
+    const minute = String((keOfDay % 4) * 15).padStart(2, "0");
+    if (lang === "en") {
+      const monthName = EN_MONTHS[(t.month - 1) % 12] ?? "Mar";
+      return `Year ${t.year}, ${monthName} ${t.day} · ${hour}:${minute}`;
+    }
+    const yearStr = toZhYear(t.year);
+    return `新历${yearStr} ${t.month}月${t.day}日 ${hour}:${minute}`;
+  }
   if (lang === "en") {
     const shichenName = EN_SHICHEN[t.shichen] ?? "Zi";
     return `Year ${t.year}, M${t.month} D${t.day} · ${shichenName} Q${t.ke}`;
@@ -85,7 +107,7 @@ export function createEmptySandboxUsage(dayIndex) {
  * Advance virtual clock by deltaKe, handling day rollover (Zi Q1),
  * NPC timed respawn, pre-combat debuff expiry, and non-combat natural recovery.
  */
-export function advanceTime(world, player, deltaKe, { inCombat = false, worldData = null } = {}) {
+export function advanceTime(world, player, deltaKe, { inCombat = false, worldData = null, recoverJingli = true } = {}) {
   const events = [];
   const oldTotalKe = world.time?.total_ke ?? START_TOTAL_KE;
   const newTotalKe = oldTotalKe + Math.max(0, Math.floor(deltaKe));
@@ -137,7 +159,9 @@ export function advanceTime(world, player, deltaKe, { inCombat = false, worldDat
 
   const shichenCrossed = Math.floor(newTotalKe / KE_PER_SHICHEN) - Math.floor(oldTotalKe / KE_PER_SHICHEN);
   if (!inCombat && shichenCrossed > 0 && player?.stats) {
-    player.stats.jingli = Math.min(player.stats.jingli_max, player.stats.jingli + 5 * shichenCrossed);
+    if (recoverJingli) {
+      player.stats.jingli = Math.min(player.stats.jingli_max, player.stats.jingli + 5 * shichenCrossed);
+    }
     player.stats.neili = Math.min(player.stats.neili_max, player.stats.neili + 3 * shichenCrossed);
   }
 

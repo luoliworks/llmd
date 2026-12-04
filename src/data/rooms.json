@@ -1,9 +1,17 @@
 [
   {
     "id": "home",
-    "name": { "zh": "寒舍", "en": "Humble Cottage" },
-    "coord": { "x": 2, "y": 1 },
-    "exits": { "west": "alley" },
+    "name": {
+      "zh": "寒舍",
+      "en": "Humble Cottage"
+    },
+    "coord": {
+      "x": 2,
+      "y": 1
+    },
+    "exits": {
+      "west": "alley"
+    },
     "can_rest": true,
     "rest_cost": 0,
     "can_train": true,
@@ -13,15 +21,36 @@
       "en": "A modest, tidy cottage with a worn wooden table and bamboo cot. Slender bamboo sways outside the window, offering a quiet refuge for secluded cultivation."
     },
     "env_hints": {
-      "zh": ["简陋竹榻", "陈旧木桌"],
-      "en": ["worn bamboo cot", "old wooden table"]
+      "zh": [
+        "简陋竹榻",
+        "陈旧木桌"
+      ],
+      "en": [
+        "worn bamboo cot",
+        "old wooden table"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
     }
   },
   {
     "id": "alley",
-    "name": { "zh": "老柳巷", "en": "Old Willow Alley" },
-    "coord": { "x": 1, "y": 1 },
-    "exits": { "north": "pharmacy", "west": "dojo", "east": "home" },
+    "name": {
+      "zh": "老柳巷",
+      "en": "Old Willow Alley"
+    },
+    "coord": {
+      "x": 1,
+      "y": 1
+    },
+    "exits": {
+      "north": "pharmacy",
+      "west": "dojo",
+      "east": "home"
+    },
     "can_rest": false,
     "rest_cost": null,
     "can_train": false,
@@ -31,15 +60,37 @@
       "en": "A narrow brick-paved lane shaded by drooping old willows where neighbors often gather to chat."
     },
     "env_hints": {
-      "zh": ["垂丝老柳", "青砖墙根"],
-      "en": ["drooping willow trees", "mossy brick wall"]
+      "zh": [
+        "垂丝老柳",
+        "青砖墙根"
+      ],
+      "en": [
+        "drooping willow trees",
+        "mossy brick wall"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
     }
   },
   {
     "id": "square",
-    "name": { "zh": "青石广场", "en": "Bluestone Square" },
-    "coord": { "x": 0, "y": 0 },
-    "exits": { "north": "inn", "east": "pharmacy", "south": "dojo", "west": "road" },
+    "name": {
+      "zh": "青石广场",
+      "en": "Bluestone Square"
+    },
+    "coord": {
+      "x": 0,
+      "y": 0
+    },
+    "exits": {
+      "north": "inn",
+      "east": "pharmacy",
+      "south": "dojo",
+      "west": "west_street"
+    },
     "can_rest": true,
     "rest_cost": 0,
     "can_train": false,
@@ -49,15 +100,34 @@
       "en": "The town's central square paved with smooth bluestone slabs. A sprawling ancient locust tree stands at the heart where all four roads meet."
     },
     "env_hints": {
-      "zh": ["古槐树荫", "石板长阶"],
-      "en": ["ancient locust tree", "bluestone steps"]
+      "zh": [
+        "古槐树荫",
+        "石板长阶"
+      ],
+      "en": [
+        "ancient locust tree",
+        "bluestone steps"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
     }
   },
   {
     "id": "inn",
-    "name": { "zh": "悦来客栈", "en": "Yuelai Inn" },
-    "coord": { "x": 0, "y": -1 },
-    "exits": { "south": "square" },
+    "name": {
+      "zh": "悦来客栈",
+      "en": "Yuelai Inn"
+    },
+    "coord": {
+      "x": 0,
+      "y": -1
+    },
+    "exits": {
+      "south": "square"
+    },
     "can_rest": true,
     "rest_cost": 3,
     "can_train": true,
@@ -67,15 +137,36 @@
       "en": "The liveliest inn in town, filled with the aroma of wine and hot meals. A large jar of fresh water sits by the counter, and quiet guest rooms lie upstairs."
     },
     "env_hints": {
-      "zh": ["柜台水缸", "楼上雅间"],
-      "en": ["water jar by the counter", "quiet upstairs rooms"]
+      "zh": [
+        "柜台水缸",
+        "楼上雅间"
+      ],
+      "en": [
+        "water jar by the counter",
+        "quiet upstairs rooms"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
     }
   },
   {
     "id": "pharmacy",
-    "name": { "zh": "回春药铺", "en": "Huichun Apothecary" },
-    "coord": { "x": 1, "y": 0 },
-    "exits": { "west": "square", "south": "alley", "east": "well" },
+    "name": {
+      "zh": "回春药铺",
+      "en": "Huichun Apothecary"
+    },
+    "coord": {
+      "x": 1,
+      "y": 0
+    },
+    "exits": {
+      "west": "square",
+      "south": "alley",
+      "east": "well"
+    },
     "can_rest": false,
     "rest_cost": null,
     "can_train": false,
@@ -85,15 +176,34 @@
       "en": "Rich scents of medicinal herbs fill the air. Polished ebony apothecary drawers line the wall, stocked with Jinchuang healing powders."
     },
     "env_hints": {
-      "zh": ["乌木百子柜", "晒药竹匾"],
-      "en": ["ebony herb drawers", "bamboo drying trays"]
+      "zh": [
+        "乌木百子柜",
+        "晒药竹匾"
+      ],
+      "en": [
+        "ebony herb drawers",
+        "bamboo drying trays"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
     }
   },
   {
     "id": "well",
-    "name": { "zh": "镇东古井", "en": "East Village Well" },
-    "coord": { "x": 2, "y": 0 },
-    "exits": { "west": "pharmacy" },
+    "name": {
+      "zh": "镇东古井",
+      "en": "East Village Well"
+    },
+    "coord": {
+      "x": 2,
+      "y": 0
+    },
+    "exits": {
+      "west": "pharmacy"
+    },
     "can_rest": true,
     "rest_cost": 0,
     "can_train": false,
@@ -103,15 +213,35 @@
       "en": "An ancient bluestone well at the east end of town with cool, sweet water. Beside the windlass stands a crooked tree bearing faint old sword marks."
     },
     "env_hints": {
-      "zh": ["青石井栏", "歪脖子树"],
-      "en": ["bluestone well curb", "crooked tree"]
+      "zh": [
+        "青石井栏",
+        "歪脖子树"
+      ],
+      "en": [
+        "bluestone well curb",
+        "crooked tree"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
     }
   },
   {
     "id": "dojo",
-    "name": { "zh": "振远武馆", "en": "Zhenyuan Martial Hall" },
-    "coord": { "x": 0, "y": 1 },
-    "exits": { "north": "square", "east": "alley" },
+    "name": {
+      "zh": "振远武馆",
+      "en": "Zhenyuan Martial Hall"
+    },
+    "coord": {
+      "x": 0,
+      "y": 1
+    },
+    "exits": {
+      "north": "square",
+      "east": "alley"
+    },
     "can_rest": true,
     "rest_cost": 0,
     "can_train": true,
@@ -121,15 +251,79 @@
       "en": "A courtyard of gray tile and brick lined with wooden training dummies and weapon racks. A quiet side yard offers space for meditation and rest."
     },
     "env_hints": {
-      "zh": ["木人桩", "兵器架", "偏院石凳"],
-      "en": ["wooden dummies", "weapon racks", "side courtyard bench"]
+      "zh": [
+        "木人桩",
+        "兵器架",
+        "偏院石凳"
+      ],
+      "en": [
+        "wooden dummies",
+        "weapon racks",
+        "side courtyard bench"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
+    }
+  },
+  {
+    "id": "west_street",
+    "name": {
+      "zh": "西大街",
+      "en": "West Street"
+    },
+    "coord": {
+      "x": -1,
+      "y": 0
+    },
+    "exits": {
+      "east": "square",
+      "west": "road",
+      "south": "temple"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "青石广场西侧的石板长街，商铺渐渐稀疏，向西直通城西官道，南面小岔路通往城郊破庙。",
+      "en": "A stone-paved street west of the central square where shops thin out. The road continues west to the Post Road, while a side path south leads to the Ruined Temple."
+    },
+    "env_hints": {
+      "zh": [
+        "西市石碑",
+        "南向岔路"
+      ],
+      "en": [
+        "western street marker",
+        "south side path"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [
+        "收摊回家的货郎"
+      ],
+      "en": [
+        "a peddler packing up his cart"
+      ]
     }
   },
   {
     "id": "road",
-    "name": { "zh": "城西官道", "en": "West Post Road" },
-    "coord": { "x": -1, "y": 0 },
-    "exits": { "east": "square", "west": "temple" },
+    "name": {
+      "zh": "城西官道",
+      "en": "West Post Road"
+    },
+    "coord": {
+      "x": -2,
+      "y": 0
+    },
+    "exits": {
+      "east": "west_street"
+    },
     "can_rest": false,
     "rest_cost": null,
     "can_train": false,
@@ -139,15 +333,34 @@
       "en": "A dusty post road leading west out of town, overgrown with wild grass where street ruffians often loiter to extort travelers."
     },
     "env_hints": {
-      "zh": ["荒草路沟", "断碑石墩"],
-      "en": ["overgrown roadside ditch", "broken stone marker"]
+      "zh": [
+        "荒草路沟",
+        "断碑石墩"
+      ],
+      "en": [
+        "overgrown roadside ditch",
+        "broken stone marker"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
     }
   },
   {
     "id": "temple",
-    "name": { "zh": "城郊破庙", "en": "Ruined Temple" },
-    "coord": { "x": -2, "y": 0 },
-    "exits": { "east": "road" },
+    "name": {
+      "zh": "城郊破庙",
+      "en": "Ruined Temple"
+    },
+    "coord": {
+      "x": -1,
+      "y": 1
+    },
+    "exits": {
+      "north": "west_street"
+    },
     "can_rest": false,
     "rest_cost": null,
     "can_train": false,
@@ -157,8 +370,2115 @@
       "en": "A dilapidated mountain-shrine temple draped in cobwebs. Cold drafts slip through broken windows, and a dangerous figure lurks within."
     },
     "env_hints": {
-      "zh": ["倾倒的香案", "腐朽的横梁", "昏暗的油灯"],
-      "en": ["overturned altar", "rotten roof beam", "dim oil lamp"]
+      "zh": [
+        "倾倒的香案",
+        "腐朽的横梁",
+        "昏暗的油灯"
+      ],
+      "en": [
+        "overturned altar",
+        "rotten roof beam",
+        "dim oil lamp"
+      ]
+    },
+    "region_id": "pingan",
+    "ambient_hints": {
+      "zh": [],
+      "en": []
+    }
+  },
+  {
+    "id": "ca_east_gate",
+    "region_id": "changan",
+    "name": {
+      "zh": "长乐东门",
+      "en": "Changle East Gate"
+    },
+    "coord": {
+      "x": 2,
+      "y": 0
+    },
+    "exits": {
+      "west": "ca_east_market"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "巍峨的青砖城楼俯瞰东来官道，城门洞内车马络绎不绝，官道石碑刻着长安地界。",
+      "en": "A towering grey-brick gatehouse overlooks the eastern post road. Carriages stream through the arch past a stone boundary stele."
+    },
+    "env_hints": {
+      "zh": [
+        "青砖城楼",
+        "官道石碑",
+        "来往车马"
+      ],
+      "en": [
+        "grey-brick gatehouse",
+        "post-road stele",
+        "passing carriages"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "拄戟打盹的东门守城兵"
+      ],
+      "en": [
+        "an east-gate guard leaning on his halberd"
+      ]
+    }
+  },
+  {
+    "id": "ca_east_market",
+    "region_id": "changan",
+    "name": {
+      "zh": "东市坊",
+      "en": "East Market"
+    },
+    "coord": {
+      "x": 1,
+      "y": 0
+    },
+    "exits": {
+      "west": "ca_square",
+      "east": "ca_east_gate",
+      "south": "ca_well"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "青石长街两侧绸缎酒幌迎风招展，茶摊热气腾腾，游人商贩摩肩接踵。",
+      "en": "Silk banners and tavern pennants flutter along a broad bluestone avenue packed with lively tea stalls and shoppers."
+    },
+    "env_hints": {
+      "zh": [
+        "绸缎酒幌",
+        "喧闹茶摊",
+        "青石长街"
+      ],
+      "en": [
+        "silk banners",
+        "lively tea stalls",
+        "bluestone avenue"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "街头顶碗杂耍艺人",
+        "摇扇闲逛的绸缎商"
+      ],
+      "en": [
+        "a street acrobat balancing bowls",
+        "a silk merchant strolling with a folding fan"
+      ]
+    }
+  },
+  {
+    "id": "ca_sword_hall",
+    "region_id": "changan",
+    "name": {
+      "zh": "终南别院",
+      "en": "Zhongnan Pavilion"
+    },
+    "coord": {
+      "x": 0,
+      "y": -2
+    },
+    "exits": {
+      "south": "ca_inn"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "闹中取静的一方清幽院落，苍松翠柏掩映着试剑青石与古朴匾额，宜静修练剑。",
+      "en": "A quiet courtyard tucked off the market, where ancient pines shade a sword-testing stone and an inscribed plaque."
+    },
+    "env_hints": {
+      "zh": [
+        "苍松翠柏",
+        "试剑青石",
+        "悬剑匾额"
+      ],
+      "en": [
+        "ancient pines",
+        "sword-testing stone",
+        "inscribed plaque"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "一边扫落叶一边仰望牌匾的剑童"
+      ],
+      "en": [
+        "a young sword apprentice sweeping fallen leaves"
+      ]
+    }
+  },
+  {
+    "id": "ca_square",
+    "region_id": "changan",
+    "name": {
+      "zh": "钟楼广场",
+      "en": "Bell Tower Square"
+    },
+    "coord": {
+      "x": 0,
+      "y": 0
+    },
+    "exits": {
+      "west": "ca_west_market",
+      "east": "ca_east_market",
+      "north": "ca_inn",
+      "south": "ca_pharmacy"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "长安城正中的四通广场，飞檐钟楼矗立中央，茶棚外歇脚旅人三五成群。",
+      "en": "The grand central plaza of Chang'an, anchored by an upturned-eave bell tower and shaded storytelling awnings."
+    },
+    "env_hints": {
+      "zh": [
+        "飞檐钟楼",
+        "说书茶棚",
+        "四通大道"
+      ],
+      "en": [
+        "upturned-eave bell tower",
+        "storytelling awning",
+        "four-way plaza"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "捋须测字的算命先生",
+        "抱剑倚柱的歇脚游侠"
+      ],
+      "en": [
+        "a fortune-teller stroking his beard",
+        "a resting wanderer leaning against a pillar"
+      ]
+    }
+  },
+  {
+    "id": "ca_inn",
+    "region_id": "changan",
+    "name": {
+      "zh": "醉仙楼",
+      "en": "Drunken Immortal Inn"
+    },
+    "coord": {
+      "x": 0,
+      "y": -1
+    },
+    "exits": {
+      "north": "ca_sword_hall",
+      "south": "ca_square",
+      "west": "ca_escort"
+    },
+    "can_rest": true,
+    "rest_cost": 5,
+    "can_train": true,
+    "can_refill": true,
+    "desc": {
+      "zh": "朱漆雕花的双层酒楼，门前红灯高悬，堂内醇厚酒香与丝竹笑语不绝于耳。",
+      "en": "A carved-timber two-story inn hung with red lanterns, brimming with rich wine aromas and lively chatter."
+    },
+    "env_hints": {
+      "zh": [
+        "雕花酒楼",
+        "红灯高悬",
+        "醇厚酒香"
+      ],
+      "en": [
+        "carved timber inn",
+        "hanging red lanterns",
+        "rich wine aroma"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "嗑瓜子打听长安八卦的老茶客"
+      ],
+      "en": [
+        "a regular sipping tea and trading Chang'an gossip"
+      ]
+    }
+  },
+  {
+    "id": "ca_pharmacy",
+    "region_id": "changan",
+    "name": {
+      "zh": "济世堂",
+      "en": "Jishi Medical Hall"
+    },
+    "coord": {
+      "x": 0,
+      "y": 1
+    },
+    "exits": {
+      "north": "ca_square",
+      "west": "ca_smithy",
+      "east": "ca_well"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "百格乌木药柜整面排开，门楣悬壶金匾熠熠生辉，满室浓郁草药清香。",
+      "en": "A hundred-drawer apothecary cabinet lines the wall beneath a gilded gourd plaque, filling the hall with herbal scents."
+    },
+    "env_hints": {
+      "zh": [
+        "百格药柜",
+        "悬壶金匾",
+        "浓郁草药香"
+      ],
+      "en": [
+        "hundred-drawer cabinet",
+        "gilded gourd plaque",
+        "herbal scent"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "鼻尖沾着药粉的捣药学徒"
+      ],
+      "en": [
+        "an apothecary apprentice with herb dust on his nose"
+      ]
+    }
+  },
+  {
+    "id": "ca_west_market",
+    "region_id": "changan",
+    "name": {
+      "zh": "西市坊",
+      "en": "West Market"
+    },
+    "coord": {
+      "x": -1,
+      "y": 0
+    },
+    "exits": {
+      "west": "ca_west_gate",
+      "east": "ca_square",
+      "north": "ca_escort",
+      "south": "ca_smithy"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "胡商驼队与香料货摊比肩而立，街角立着一面贴满江湖悬赏文书的木榜。",
+      "en": "Western caravan camels and spice stalls crowd the street beside a wooden Jianghu bounty board."
+    },
+    "env_hints": {
+      "zh": [
+        "胡商驼队",
+        "香料货摊",
+        "江湖悬赏榜"
+      ],
+      "en": [
+        "caravan camels",
+        "spice stalls",
+        "Jianghu bounty board"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "盯着悬赏榜啧啧称奇的看榜闲汉"
+      ],
+      "en": [
+        "a loafer gawking at the bounty board"
+      ]
+    }
+  },
+  {
+    "id": "ca_escort",
+    "region_id": "changan",
+    "name": {
+      "zh": "威远镖局",
+      "en": "Weiyuan Escort"
+    },
+    "coord": {
+      "x": -1,
+      "y": -1
+    },
+    "exits": {
+      "south": "ca_west_market",
+      "east": "ca_inn"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "黑底金字镖旗迎风猎猎，宽阔院场排开演武木桩与整装待发的重木镖车。",
+      "en": "Black escort banners snap in the wind above sparring posts and heavy wagons ready for the frontier."
+    },
+    "env_hints": {
+      "zh": [
+        "黑色镖旗",
+        "演武木桩",
+        "整装镖车"
+      ],
+      "en": [
+        "black escort banners",
+        "sparring posts",
+        "loaded wagons"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "爱拍大腿讲走镖旧事的退役老镖师"
+      ],
+      "en": [
+        "a retired escort master reminiscing by the wagons"
+      ]
+    }
+  },
+  {
+    "id": "ca_smithy",
+    "region_id": "changan",
+    "name": {
+      "zh": "长安铁匠铺",
+      "en": "Chang'an Smithy"
+    },
+    "coord": {
+      "x": -1,
+      "y": 1
+    },
+    "exits": {
+      "north": "ca_west_market",
+      "east": "ca_pharmacy"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "炽热锻炉火光映红半条街，淬火水槽白烟升腾，架上陈列着精钢刀剑。",
+      "en": "A blazing forge lights the corner as steam rises from the quenching trough beside racks of tempered blades."
+    },
+    "env_hints": {
+      "zh": [
+        "炽热锻炉",
+        "淬火水槽",
+        "精钢刀剑架"
+      ],
+      "en": [
+        "blazing forge",
+        "quenching trough",
+        "tempered blade racks"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "满头大汗拉风箱的铁匠学徒"
+      ],
+      "en": [
+        "a sweating apprentice pumping the bellows"
+      ]
+    }
+  },
+  {
+    "id": "ca_west_gate",
+    "region_id": "changan",
+    "name": {
+      "zh": "开远西门",
+      "en": "Kaiyuan West Gate"
+    },
+    "coord": {
+      "x": -2,
+      "y": 0
+    },
+    "exits": {
+      "east": "ca_west_market"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "西出丝路的巍峨关门，城外漫天黄尘卷着清脆驼铃声，遥望天元方向。",
+      "en": "The towering western gate facing the Silk Road, where swirling dust carries the ring of distant camel bells."
+    },
+    "env_hints": {
+      "zh": [
+        "巍峨西门",
+        "漫天黄尘",
+        "清脆驼铃"
+      ],
+      "en": [
+        "towering west gate",
+        "swirling dust",
+        "ringing camel bells"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "查验西行路引的驿卒"
+      ],
+      "en": [
+        "a post-station runner checking western travel tallies"
+      ]
+    }
+  },
+  {
+    "id": "ca_well",
+    "region_id": "changan",
+    "name": {
+      "zh": "槐荫古井",
+      "en": "Locust Shade Well"
+    },
+    "coord": {
+      "x": 1,
+      "y": 1
+    },
+    "exits": {
+      "north": "ca_east_market",
+      "west": "ca_pharmacy",
+      "south": "ca_back_alley"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": true,
+    "desc": {
+      "zh": "青苔石井藏于老槐树荫下，井水甘冽清凉，街坊常来此打水歇脚。",
+      "en": "A mossy stone well beneath an old locust tree, offering cool spring water and shade."
+    },
+    "env_hints": {
+      "zh": [
+        "青苔石井",
+        "老槐树荫",
+        "清冽泉水"
+      ],
+      "en": [
+        "mossy stone well",
+        "old locust shade",
+        "cool spring water"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "井边聊邻里琐事的洗衣妇"
+      ],
+      "en": [
+        "a washerwoman chatting by the well curb"
+      ]
+    }
+  },
+  {
+    "id": "ca_back_alley",
+    "region_id": "changan",
+    "name": {
+      "zh": "青砖暗巷",
+      "en": "Grey-Brick Alley"
+    },
+    "coord": {
+      "x": 1,
+      "y": 2
+    },
+    "exits": {
+      "north": "ca_well"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "斑驳高墙夹出一条潮湿幽深的暗巷，墙头昏暗灯笼在夜风里微微摇晃。",
+      "en": "A damp, shadowed alley squeezed between weathered brick walls beneath a dim swaying lantern."
+    },
+    "env_hints": {
+      "zh": [
+        "斑驳高墙",
+        "潮湿青砖",
+        "昏暗灯笼"
+      ],
+      "en": [
+        "weathered high walls",
+        "damp flagstones",
+        "dim swaying lantern"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "墙角打盹的野猫与穿行短工"
+      ],
+      "en": [
+        "a stray cat dozing by the wall and passing laborers"
+      ]
+    }
+  },
+  {
+    "id": "ty_east_gate",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "中原东门",
+      "en": "Central Plains Gate"
+    },
+    "coord": {
+      "x": 2,
+      "y": 0
+    },
+    "exits": {
+      "west": "ty_east_street"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "朱红牌楼式城门外排满中原商队，关防告示写着东西行商须知。",
+      "en": "A vermilion archway gate crowded with merchant wagons arriving from the Central Plains."
+    },
+    "env_hints": {
+      "zh": [
+        "朱红牌楼",
+        "中原商队",
+        "关防告示"
+      ],
+      "en": [
+        "vermilion archway",
+        "eastern merchant wagons",
+        "border notices"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "夹着账簿念叨商队数量的东门关防书吏"
+      ],
+      "en": [
+        "a gate clerk clutching ledgers and tallying caravans"
+      ]
+    }
+  },
+  {
+    "id": "ty_east_street",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "东坊武市",
+      "en": "East Martial Street"
+    },
+    "coord": {
+      "x": 1,
+      "y": 0
+    },
+    "exits": {
+      "west": "ty_bazaar",
+      "east": "ty_east_gate",
+      "north": "ty_guildhall"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "东坊长街遍布刀剑兵器货摊与镖车队列，三教九流的东土游侠往来不绝。",
+      "en": "An eastern street lined with weapon stalls and escort carts, frequented by wandering swordsmen."
+    },
+    "env_hints": {
+      "zh": [
+        "兵器货摊",
+        "镖车队列",
+        "东土游侠"
+      ],
+      "en": [
+        "weapon stalls",
+        "escort carts",
+        "wandering eastern swordsmen"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "提着刀鞘吐槽西方重剑太沉的逛街刀客"
+      ],
+      "en": [
+        "a strolling saberman scoffing at heavy western greatswords"
+      ]
+    }
+  },
+  {
+    "id": "ty_teahouse",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "听雨茶楼",
+      "en": "Listening Rain Teahouse"
+    },
+    "coord": {
+      "x": 1,
+      "y": -2
+    },
+    "exits": {
+      "south": "ty_guildhall"
+    },
+    "can_rest": true,
+    "rest_cost": 5,
+    "can_train": true,
+    "can_refill": true,
+    "desc": {
+      "zh": "竹帘雅座间清茶袅袅，往来丝路商旅在此歇脚换茶、交换东西方风闻。",
+      "en": "Bamboo-screened booths filled with fragrant tea steam, where Silk Road travelers rest and trade rumors."
+    },
+    "env_hints": {
+      "zh": [
+        "竹帘雅座",
+        "清茶袅袅",
+        "丝路风闻"
+      ],
+      "en": [
+        "bamboo-screened booths",
+        "fragrant tea steam",
+        "Silk Road rumors"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "认真抄录西方奇闻的游学书生"
+      ],
+      "en": [
+        "a traveling scholar diligently jotting down western tales"
+      ]
+    }
+  },
+  {
+    "id": "ty_guildhall",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "江南会馆",
+      "en": "Jiangnan Guildhall"
+    },
+    "coord": {
+      "x": 1,
+      "y": -1
+    },
+    "exits": {
+      "north": "ty_teahouse",
+      "west": "ty_exchange",
+      "south": "ty_east_street"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "飞檐门楼内是一方青石演武坪，廊柱挂满江南各派留下的名帖。",
+      "en": "A sweeping-eave guildhall with a bluestone courtyard hung with calling cards from Jiangnan sects."
+    },
+    "env_hints": {
+      "zh": [
+        "飞檐门楼",
+        "青石演武坪",
+        "门派名帖"
+      ],
+      "en": [
+        "sweeping eaves",
+        "bluestone courtyard",
+        "sect calling cards"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "勤快扫地、爱炫耀各派高手曾此落脚的会馆杂役"
+      ],
+      "en": [
+        "a chatty attendant proud of the masters who once stayed here"
+      ]
+    }
+  },
+  {
+    "id": "ty_bazaar",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "天元集市",
+      "en": "Tianyuan Grand Bazaar"
+    },
+    "coord": {
+      "x": 0,
+      "y": 0
+    },
+    "exits": {
+      "west": "ty_west_street",
+      "east": "ty_east_street",
+      "north": "ty_exchange",
+      "south": "ty_fountain"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "彩布天幕遮蔽烈日，丝绸、香料与琉璃器皿琳琅满目，各国商旅摩肩接踵。",
+      "en": "Colorful canopies shade a bustling bazaar of silk, spices, and merchants from every land."
+    },
+    "env_hints": {
+      "zh": [
+        "彩布天幕",
+        "丝绸与香料",
+        "各国商旅"
+      ],
+      "en": [
+        "colorful canopies",
+        "silk and spices",
+        "merchants of all lands"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "高声招揽的香料吆喝客（不交易）",
+        "惊叹奇景的东西行脚客"
+      ],
+      "en": [
+        "a spice hawker shouting his wares (chat only)",
+        "a wide-eyed wanderer marveling at East-West sights"
+      ]
+    }
+  },
+  {
+    "id": "ty_exchange",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "万国钱庄",
+      "en": "Grand Exchange"
+    },
+    "coord": {
+      "x": 0,
+      "y": -1
+    },
+    "exits": {
+      "east": "ty_guildhall",
+      "south": "ty_bazaar"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "精铁栅栏后摆着成排算盘与铜制天平，各地银两银币与汇票在此流通。",
+      "en": "Behind iron grilles sit rows of abacuses and balance scales handling banknotes and silver from every realm."
+    },
+    "env_hints": {
+      "zh": [
+        "精铁栅栏",
+        "算盘与天平",
+        "各地汇票"
+      ],
+      "en": [
+        "iron grilles",
+        "abacus and balance scales",
+        "regional banknotes"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "排队核对汇票的南北行商"
+      ],
+      "en": [
+        "merchants in line checking bills of exchange"
+      ]
+    }
+  },
+  {
+    "id": "ty_fountain",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "十字喷泉",
+      "en": "Crossroads Fountain"
+    },
+    "coord": {
+      "x": 0,
+      "y": 1
+    },
+    "exits": {
+      "north": "ty_bazaar",
+      "west": "ty_alchemy"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": true,
+    "desc": {
+      "zh": "双狮石雕喷泉立于集市南侧，池水清澈见底，石阶上常坐着喂鸽子的路人。",
+      "en": "A twin-lion stone fountain with a clear basin and wide resting steps where travelers pause."
+    },
+    "env_hints": {
+      "zh": [
+        "双狮石雕喷泉",
+        "清澈水池",
+        "休憩石阶"
+      ],
+      "en": [
+        "twin-lion stone fountain",
+        "clear basin",
+        "resting steps"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "坐在石阶喂鸽子指路的喷泉歇脚客"
+      ],
+      "en": [
+        "a lounger feeding pigeons on the fountain steps"
+      ]
+    }
+  },
+  {
+    "id": "ty_west_street",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "西坊佣兵街",
+      "en": "Mercenary Street"
+    },
+    "coord": {
+      "x": -1,
+      "y": 0
+    },
+    "exits": {
+      "west": "ty_west_gate",
+      "east": "ty_bazaar",
+      "north": "ty_tavern",
+      "south": "ty_alchemy"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "石砌拱廊下开着锁子甲铺与铁匠店，木制委托板上贴满护送与清剿悬赏。",
+      "en": "Stone arcades house mail-armor shops beside a weathered mercenary contract board."
+    },
+    "env_hints": {
+      "zh": [
+        "石砌拱廊",
+        "锁子甲铺",
+        "佣兵委托板"
+      ],
+      "en": [
+        "stone arcades",
+        "mail-armor shop",
+        "mercenary contract board"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "抛接彩球短刀的异域杂耍师",
+        "抱臂看锁子甲的挑甲佣兵"
+      ],
+      "en": [
+        "an exotic juggler tossing daggers",
+        "a mercenary admiring chainmail armor"
+      ]
+    }
+  },
+  {
+    "id": "ty_tavern",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "黑麦酒馆",
+      "en": "Rye & Ale Tavern"
+    },
+    "coord": {
+      "x": -1,
+      "y": -1
+    },
+    "exits": {
+      "south": "ty_west_street"
+    },
+    "can_rest": true,
+    "rest_cost": 5,
+    "can_train": true,
+    "can_refill": true,
+    "desc": {
+      "zh": "橡木长桌旁壁炉正旺，泡沫翻涌的黑麦酒香混着烤面包味扑面而来。",
+      "en": "Long oak tables sit before a crackling hearth, filled with the scent of foaming rye ale."
+    },
+    "env_hints": {
+      "zh": [
+        "橡木长桌",
+        "温暖壁炉",
+        "麦酒泡沫"
+      ],
+      "en": [
+        "oak long tables",
+        "crackling hearth",
+        "foaming rye ale"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "哼着走调西域小曲的醉醺醺吟游乐手"
+      ],
+      "en": [
+        "a tipsy minstrel humming an off-key ballad"
+      ]
+    }
+  },
+  {
+    "id": "ty_alchemy",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "炼金工坊",
+      "en": "Alchemy Workshop"
+    },
+    "coord": {
+      "x": -1,
+      "y": 1
+    },
+    "exits": {
+      "north": "ty_west_street",
+      "east": "ty_fountain",
+      "south": "ty_arcane_hall"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "案台摆满琉璃蒸馏器与微光药瓶，空气里弥漫着奇异的硫磺与草药味。",
+      "en": "Glass alembics and glowing phials crowd the benches amid a faint scent of sulfur."
+    },
+    "env_hints": {
+      "zh": [
+        "琉璃蒸馏器",
+        "发光药瓶",
+        "奇异硫磺味"
+      ],
+      "en": [
+        "glass alembics",
+        "glowing phials",
+        "faint sulfur scent"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "捂着鼻子抱怨硫磺味太冲的炼金小学徒"
+      ],
+      "en": [
+        "an alchemy helper pinching his nose against the sulfur fumes"
+      ]
+    }
+  },
+  {
+    "id": "ty_arcane_hall",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "星火秘术馆",
+      "en": "Spark Arcane Hall"
+    },
+    "coord": {
+      "x": -1,
+      "y": 2
+    },
+    "exits": {
+      "north": "ty_alchemy"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "刻满符文的石柱间漂浮着点点烛火，四壁悬着星象挂图，适合研习奥术与内功。",
+      "en": "Runed pillars, floating candlelights, and astral charts create a quiet sanctum for arcane study."
+    },
+    "env_hints": {
+      "zh": [
+        "刻纹石柱",
+        "漂浮烛火",
+        "星象挂图"
+      ],
+      "en": [
+        "runed pillars",
+        "floating candlelights",
+        "astral charts"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "抄写符文笔记的魔法学徒"
+      ],
+      "en": [
+        "an apprentice copying arcane runes"
+      ]
+    }
+  },
+  {
+    "id": "ty_west_gate",
+    "region_id": "tianyuan",
+    "name": {
+      "zh": "西域关门",
+      "en": "West Frontier Gate"
+    },
+    "coord": {
+      "x": -2,
+      "y": 0
+    },
+    "exits": {
+      "east": "ty_west_street"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "巨石哨塔扼守西域关口，大漠长风卷过西行界碑，远方便是西方王都君王城。",
+      "en": "A stone watchtower guards the western frontier, where desert winds sweep past the boundary stele toward King's City."
+    },
+    "env_hints": {
+      "zh": [
+        "巨石哨塔",
+        "西行界碑",
+        "大漠长风"
+      ],
+      "en": [
+        "stone watchtower",
+        "western boundary stele",
+        "desert wind"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "牵着骆驼整理水囊的西域商旅"
+      ],
+      "en": [
+        "a desert trader checking water skins on his camel"
+      ]
+    }
+  },
+  {
+    "id": "kc_east_gate",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "狮心东门",
+      "en": "Lionheart East Gate"
+    },
+    "coord": {
+      "x": 2,
+      "y": 0
+    },
+    "exits": {
+      "west": "kc_smith_street"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "巨石吊桥跨越护城河，金狮战旗在城垛猎猎作响，铁甲城卫肃立门侧。",
+      "en": "A stone drawbridge spans the moat beneath golden lion banners and mailed gate guards."
+    },
+    "env_hints": {
+      "zh": [
+        "巨石吊桥",
+        "金狮战旗",
+        "铁甲城卫"
+      ],
+      "en": [
+        "stone drawbridge",
+        "golden lion banners",
+        "mailed gate guards"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "核对进城马车税单的城门税吏"
+      ],
+      "en": [
+        "a gate tax clerk inspecting incoming wagon manifests"
+      ]
+    }
+  },
+  {
+    "id": "kc_smith_street",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "铁匠大街",
+      "en": "Steel Street"
+    },
+    "coord": {
+      "x": 1,
+      "y": 0
+    },
+    "exits": {
+      "west": "kc_royal_square",
+      "east": "kc_east_gate",
+      "south": "kc_smithy"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "整条大街铁砧叮当不绝，路旁立着战马栓桩与琳琅满目的重甲军械铺。",
+      "en": "Ringing anvils echo past warhorse hitching posts and heavy armories along Steel Street."
+    },
+    "env_hints": {
+      "zh": [
+        "铁砧叮当",
+        "战马栓桩",
+        "重甲军械铺"
+      ],
+      "en": [
+        "ringing anvils",
+        "warhorse posts",
+        "heavy armories"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "拍着战马脖子的牵马马夫",
+        "眼巴巴打量重剑铺的见习战士"
+      ],
+      "en": [
+        "a stablehand patting a warhorse",
+        "a young footman admiring greatswords"
+      ]
+    }
+  },
+  {
+    "id": "kc_knight_hall",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "白银骑士团",
+      "en": "Silver Knight Hall"
+    },
+    "coord": {
+      "x": 0,
+      "y": -1
+    },
+    "exits": {
+      "north": "kc_cathedral",
+      "south": "kc_royal_square",
+      "west": "kc_mage_tower"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "白银盾徽高悬大理石校场正门，长剑架整齐排列，骑士学徒在此操练剑术。",
+      "en": "A silver crest crowns the marble training yard lined with greatsword racks."
+    },
+    "env_hints": {
+      "zh": [
+        "银色盾徽",
+        "大理石校场",
+        "长剑架"
+      ],
+      "en": [
+        "silver crest",
+        "marble training yard",
+        "greatsword racks"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "一边擦亮银盾一边挺胸讲述骑士荣耀的擦甲侍童"
+      ],
+      "en": [
+        "a page polishing a silver shield with pride"
+      ]
+    }
+  },
+  {
+    "id": "kc_royal_square",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "王都广场",
+      "en": "Royal Square"
+    },
+    "coord": {
+      "x": 0,
+      "y": 0
+    },
+    "exits": {
+      "west": "kc_arcane_ward",
+      "east": "kc_smith_street",
+      "north": "kc_knight_hall",
+      "south": "kc_inn"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "宽阔的鹅卵石大道汇聚于王者雕像下，皇家赏金榜前围着打听消息的旅人。",
+      "en": "Broad cobblestone avenues meet beneath a royal statue and the crown bounty board."
+    },
+    "env_hints": {
+      "zh": [
+        "鹅卵石大道",
+        "王者雕像",
+        "皇家赏金榜"
+      ],
+      "en": [
+        "cobblestone plaza",
+        "royal statue",
+        "crown bounty board"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "摇铜铃播报消息的王都传令官",
+        "挑剔路脏却爱打听东方传闻的落魄贵族"
+      ],
+      "en": [
+        "a town crier ringing a brass bell",
+        "an idle minor noble fishing for eastern rumors"
+      ]
+    }
+  },
+  {
+    "id": "kc_cathedral",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "圣光大教堂",
+      "en": "Cathedral of Light"
+    },
+    "coord": {
+      "x": 0,
+      "y": -2
+    },
+    "exits": {
+      "south": "kc_knight_hall"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "彩色玻璃窗透入柔和天光，圣洁烛火照亮静谧长椅，是王都重伤旅人的庇护所。",
+      "en": "Stained-glass windows cast warm light across quiet pews and candles—a sanctuary for the wounded."
+    },
+    "env_hints": {
+      "zh": [
+        "彩绘玻璃窗",
+        "圣洁烛光",
+        "静谧长椅"
+      ],
+      "en": [
+        "stained-glass windows",
+        "warm candlelight",
+        "quiet pews"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "默默点燃祈祷蜡烛的教区修士"
+      ],
+      "en": [
+        "a parish monk lighting prayer candles in silence"
+      ]
+    }
+  },
+  {
+    "id": "kc_inn",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "金狮旅店",
+      "en": "Golden Lion Inn"
+    },
+    "coord": {
+      "x": 0,
+      "y": 1
+    },
+    "exits": {
+      "north": "kc_royal_square",
+      "west": "kc_under_tavern",
+      "east": "kc_smithy"
+    },
+    "can_rest": true,
+    "rest_cost": 8,
+    "can_train": true,
+    "can_refill": true,
+    "desc": {
+      "zh": "鎏金招牌下门庭若市，楼上备有柔软羽绒床，大堂飘着诱人的烤肉香气。",
+      "en": "Beneath a gilded signboard, travelers dine on roast meat and rest in soft feather beds upstairs."
+    },
+    "env_hints": {
+      "zh": [
+        "鎏金招牌",
+        "柔软羽绒床",
+        "烤肉香气"
+      ],
+      "en": [
+        "gilded signboard",
+        "feather beds",
+        "aroma of roast meat"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "翘着靴子把抓捕通缉犯经历吹得天花乱坠的赏金猎人"
+      ],
+      "en": [
+        "a boastful bounty hunter bragging over his ale"
+      ]
+    }
+  },
+  {
+    "id": "kc_arcane_ward",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "秘法街区",
+      "en": "Arcane Ward"
+    },
+    "coord": {
+      "x": -1,
+      "y": 0
+    },
+    "exits": {
+      "west": "kc_west_gate",
+      "east": "kc_royal_square",
+      "north": "kc_mage_tower",
+      "south": "kc_under_tavern"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "半空悬浮的魔法提灯照亮羊皮卷书摊与水晶饰品铺，街北矗立着秘法高塔。",
+      "en": "Floating lanterns light parchment stalls and crystal shops beneath the shadow of the Arcane Spire."
+    },
+    "env_hints": {
+      "zh": [
+        "悬浮提灯",
+        "羊皮卷书摊",
+        "水晶饰品"
+      ],
+      "en": [
+        "floating lanterns",
+        "parchment stalls",
+        "crystal trinkets"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "神秘兮兮炫耀魔法传闻（不卖货）的羊皮卷闲汉"
+      ],
+      "en": [
+        "a parchment gossip spinning arcane rumors (chat only)"
+      ]
+    }
+  },
+  {
+    "id": "kc_mage_tower",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "秘法高塔",
+      "en": "Arcane Spire"
+    },
+    "coord": {
+      "x": -1,
+      "y": -1
+    },
+    "exits": {
+      "south": "kc_arcane_ward",
+      "east": "kc_knight_hall"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "螺旋石阶盘旋而上，大厅地面绘着奥术法阵，书架上堆满浩瀚魔典。",
+      "en": "Spiral stone stairs climb past an arcane circle and towering shelves of grimoires."
+    },
+    "env_hints": {
+      "zh": [
+        "螺旋石阶",
+        "奥术法阵",
+        "浩瀚魔典"
+      ],
+      "en": [
+        "spiral stone stairs",
+        "arcane circle",
+        "towering grimoires"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "抱着厚重魔典气喘吁吁抱怨楼梯太长的守塔法师学徒"
+      ],
+      "en": [
+        "a spire acolyte huffing under a stack of heavy tomes"
+      ]
+    }
+  },
+  {
+    "id": "kc_under_tavern",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "暗影酒馆",
+      "en": "Shadow Cellar Tavern"
+    },
+    "coord": {
+      "x": -1,
+      "y": 1
+    },
+    "exits": {
+      "north": "kc_arcane_ward",
+      "east": "kc_inn"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "昏暗的地下石窖内摆着几张留有匕首划痕的木桌，角落总有人压低嗓音交谈。",
+      "en": "An underground stone cellar of shadowed corners and dagger-scarred wooden tables."
+    },
+    "env_hints": {
+      "zh": [
+        "地下石窖",
+        "低语暗桌",
+        "匕首划痕"
+      ],
+      "en": [
+        "underground cellar",
+        "whispered tables",
+        "dagger-scarred wood"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "晃着骨骰哈哈大笑的掷骰闲客"
+      ],
+      "en": [
+        "a cellar dice player rattling bone dice"
+      ]
+    }
+  },
+  {
+    "id": "kc_smithy",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "锻造行会",
+      "en": "Blacksmith Guild"
+    },
+    "coord": {
+      "x": 1,
+      "y": 1
+    },
+    "exits": {
+      "north": "kc_smith_street",
+      "west": "kc_inn",
+      "south": "kc_well"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "秘银熔炉蓝火跳跃，大师锻造台旁摆着刻满符文的铁砧。",
+      "en": "A mithril furnace glows beside runed anvils and a master smithing bench."
+    },
+    "env_hints": {
+      "zh": [
+        "秘银熔炉",
+        "符文铁砧",
+        "大师锻造台"
+      ],
+      "en": [
+        "mithril furnace",
+        "runed anvil",
+        "master smithing bench"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "满脸炭灰讲解秘银锻造火花的看炉铁匠徒弟"
+      ],
+      "en": [
+        "a soot-faced guild apprentice tending the furnace"
+      ]
+    }
+  },
+  {
+    "id": "kc_well",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "王城水泉",
+      "en": "Royal Cistern"
+    },
+    "coord": {
+      "x": 1,
+      "y": 2
+    },
+    "exits": {
+      "north": "kc_smithy"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": true,
+    "desc": {
+      "zh": "石砌蓄水池由雕花出水口注入清凉山泉，来往挑水夫与旅人在此补充饮水。",
+      "en": "A stone cistern fed by carved spouts of cool fresh water where travelers refill flasks."
+    },
+    "env_hints": {
+      "zh": [
+        "石砌蓄水池",
+        "雕花出水口",
+        "清凉井水"
+      ],
+      "en": [
+        "stone cistern",
+        "carved spouts",
+        "cool fresh water"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "抹汗歇脚闲聊哪家酒馆麦酒最实在的挑水杂役"
+      ],
+      "en": [
+        "a water-carrier resting and praising local ale"
+      ]
+    }
+  },
+  {
+    "id": "kc_west_gate",
+    "region_id": "kings_city",
+    "name": {
+      "zh": "海崖西门",
+      "en": "Sea-Cliff Gate"
+    },
+    "coord": {
+      "x": -2,
+      "y": 0
+    },
+    "exits": {
+      "east": "kc_arcane_ward"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "白石岗楼迎着咸湿海风，门外悬崖驿道蜿蜒向西，直通迷雾笼罩的斯卡布罗港。",
+      "en": "A white-stone guardhouse braves the salty sea breeze where the cliffside road winds west to Scarborough."
+    },
+    "env_hints": {
+      "zh": [
+        "咸湿海风",
+        "海崖驿道",
+        "白石岗楼"
+      ],
+      "en": [
+        "salty sea breeze",
+        "cliffside post road",
+        "white-stone guardhouse"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "裹紧披风提醒西去斯卡布罗常起大雾的海崖门卫兵"
+      ],
+      "en": [
+        "a sea-gate guard warning of thick fog on the road to Scarborough"
+      ]
+    }
+  },
+  {
+    "id": "scar_east_gate",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "港城东门",
+      "en": "Harbor East Gate"
+    },
+    "coord": {
+      "x": 2,
+      "y": 0
+    },
+    "exits": {
+      "west": "scar_main_street"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "海盐风化的白石拱门上方盘旋着成群海鸥，木牌指明通往斯卡布罗集市。",
+      "en": "A salt-worn white stone arch where gulls circle above a wooden signpost to Scarborough Fair."
+    },
+    "env_hints": {
+      "zh": [
+        "海盐风化白石拱门",
+        "盘旋海鸥",
+        "港城木牌"
+      ],
+      "en": [
+        "salt-worn white stone arch",
+        "circling gulls",
+        "harbor signpost"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "操浓重海滨口音欢迎客人的港城守门人"
+      ],
+      "en": [
+        "a harbor watchman welcoming visitors in a thick coastal brogue"
+      ]
+    }
+  },
+  {
+    "id": "scar_main_street",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "海风大街",
+      "en": "Sea-Wind Avenue"
+    },
+    "coord": {
+      "x": 1,
+      "y": 0
+    },
+    "exits": {
+      "west": "scar_fair",
+      "east": "scar_east_gate"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "木瓦街屋门前晒着渔网与橡木酒桶，海风吹过屋檐铜铃发出悠扬声响。",
+      "en": "Timber-roofed houses hung with fishing nets line the avenue as sea bells chime in the breeze."
+    },
+    "env_hints": {
+      "zh": [
+        "木瓦街屋",
+        "渔网酒桶",
+        "悠扬海风钟声"
+      ],
+      "en": [
+        "timber-roofed houses",
+        "fishing nets",
+        "chiming sea bells"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "手指翻飞补渔网聊奇特鱼获的补网老妇"
+      ],
+      "en": [
+        "an old woman mending nets and chatting about strange morning catches"
+      ]
+    }
+  },
+  {
+    "id": "scar_rune_shop",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "符文工坊",
+      "en": "Runesmith Workshop"
+    },
+    "coord": {
+      "x": 0,
+      "y": -1
+    },
+    "exits": {
+      "north": "scar_herb_shop",
+      "south": "scar_fair",
+      "west": "scar_lighthouse"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "工作台上摆满微光符石、刻刀与秘银细线，墙角堆着来自深海遗迹的古怪法器。",
+      "en": "Glowing runestones, engraving chisels, and arcane curios fill the runesmith's cluttered bench."
+    },
+    "env_hints": {
+      "zh": [
+        "微光符石",
+        "刻刀与秘银线",
+        "古怪法器"
+      ],
+      "en": [
+        "glowing runestones",
+        "engraving chisels",
+        "arcane curios"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "盯着发光符石直揉眼睛的符文杂工"
+      ],
+      "en": [
+        "an errand-boy rubbing his eyes over glowing sea-stones"
+      ]
+    }
+  },
+  {
+    "id": "scar_fair",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "斯卡布罗集市",
+      "en": "Scarborough Fair"
+    },
+    "coord": {
+      "x": 0,
+      "y": 0
+    },
+    "exits": {
+      "west": "scar_harbor",
+      "east": "scar_main_street",
+      "north": "scar_rune_shop",
+      "south": "scar_inn"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "五彩旗帜下挤满异域商棚，吟游诗人的鲁特琴声在海风里悠悠回荡。",
+      "en": "Exotic market stalls and colorful pennants fill the square to the sound of a bard's lute."
+    },
+    "env_hints": {
+      "zh": [
+        "满街异域商棚",
+        "吟游诗人鲁特琴声",
+        "五彩旗帜"
+      ],
+      "en": [
+        "exotic market stalls",
+        "bard's lute music",
+        "colorful pennants"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "拿贝壳吹嘘远古秘宝的吹嘘古董客（不卖货）",
+        "兴奋四望的远道赶集客"
+      ],
+      "en": [
+        "a curio boaster waving seashells (chat only)",
+        "a visiting fairgoer marveling at the crowd"
+      ]
+    }
+  },
+  {
+    "id": "scar_herb_shop",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "四季百草铺",
+      "en": "Four-Herbs Apothecary"
+    },
+    "coord": {
+      "x": 0,
+      "y": -2
+    },
+    "exits": {
+      "south": "scar_rune_shop"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "梁上吊着一束束干枯的香芹、鼠尾草、迷迭香与百里香，架上摆满秘药玻璃瓶。",
+      "en": "Bundles of dried parsley, sage, rosemary, and thyme hang above shelves of elixir vials."
+    },
+    "env_hints": {
+      "zh": [
+        "干枯香芹、鼠尾草、迷迭香与百里香",
+        "秘药瓶"
+      ],
+      "en": [
+        "dried parsley, sage, rosemary and thyme",
+        "elixir vials"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "打包干草扎的药铺伙计"
+      ],
+      "en": [
+        "a shop hand tying bundles of dried herbs"
+      ]
+    }
+  },
+  {
+    "id": "scar_inn",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "海鸥旅店",
+      "en": "The Seagull Inn"
+    },
+    "coord": {
+      "x": 0,
+      "y": 1
+    },
+    "exits": {
+      "north": "scar_fair",
+      "west": "scar_cove",
+      "south": "scar_well"
+    },
+    "can_rest": true,
+    "rest_cost": 10,
+    "can_train": true,
+    "can_refill": true,
+    "desc": {
+      "zh": "推开海景木窗可见浪花拍岸，堂内垒着朗姆酒桶，壁炉暖火驱散海雾寒意。",
+      "en": "Sea-view timber windows, rum casks, and a warm hearth shelter sailors from the coastal mist."
+    },
+    "env_hints": {
+      "zh": [
+        "海景木窗",
+        "朗姆酒桶",
+        "温暖壁炉"
+      ],
+      "en": [
+        "sea-view timber windows",
+        "rum casks",
+        "warm hearth"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "拍木桌高唱海员号子的唱船歌水手"
+      ],
+      "en": [
+        "a sailor thumping the table and singing sea shanties"
+      ]
+    }
+  },
+  {
+    "id": "scar_harbor",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "海港码头",
+      "en": "Scarborough Harbor"
+    },
+    "coord": {
+      "x": -1,
+      "y": 0
+    },
+    "exits": {
+      "west": "scar_ruins",
+      "east": "scar_fair",
+      "north": "scar_lighthouse",
+      "south": "scar_cove"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "远洋帆船泊在迷雾防波堤旁，一条潮湿的木栈道从码头西端通往远古海蚀遗迹。",
+      "en": "Ocean-going vessels moor along the misty breakwater beside a wooden walkway leading west to the ruins."
+    },
+    "env_hints": {
+      "zh": [
+        "远洋帆船",
+        "迷雾防波堤",
+        "通往遗迹的木栈道"
+      ],
+      "en": [
+        "ocean-going vessels",
+        "misty breakwater",
+        "wooden walkway to ruins"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "扛货箱喘粗气的码头搬运工",
+        "靠木桩看海鸥的望海闲客"
+      ],
+      "en": [
+        "a dock porter hauling heavy spice crates",
+        "a pier watcher gazing at returning sails"
+      ]
+    }
+  },
+  {
+    "id": "scar_lighthouse",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "迷雾灯塔",
+      "en": "Misty Lighthouse"
+    },
+    "coord": {
+      "x": -1,
+      "y": -1
+    },
+    "exits": {
+      "south": "scar_harbor",
+      "east": "scar_rune_shop"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": true,
+    "can_refill": false,
+    "desc": {
+      "zh": "悬崖上的白石灯塔顶着旋转魔法灯火，塔底海涛轰鸣，宜静心冥想修炼。",
+      "en": "A cliffside white tower crowned with a rotating arcane beacon above crashing surf."
+    },
+    "env_hints": {
+      "zh": [
+        "悬崖白塔",
+        "旋转魔法灯火",
+        "海涛声"
+      ],
+      "en": [
+        "cliffside white tower",
+        "rotating arcane beacon",
+        "crashing surf"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "擦拭铜镜的灯塔见习生"
+      ],
+      "en": [
+        "a lighthouse apprentice polishing the brass mirror"
+      ]
+    }
+  },
+  {
+    "id": "scar_cove",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "礁石暗湾",
+      "en": "Smuggler's Cove"
+    },
+    "coord": {
+      "x": -1,
+      "y": 1
+    },
+    "exits": {
+      "north": "scar_harbor",
+      "east": "scar_inn"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "潮汐洞窟旁搁浅着半截残船，湿滑的黑礁间时有海浪拍出白沫。",
+      "en": "A wrecked hull rests beside tidal caves and slick black reefs."
+    },
+    "env_hints": {
+      "zh": [
+        "潮汐洞窟",
+        "搁浅残船",
+        "湿滑黑礁"
+      ],
+      "en": [
+        "tidal caves",
+        "wrecked hull",
+        "slick black reefs"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "提竹篮翻找漂流物提醒涨潮危险的拾荒海客"
+      ],
+      "en": [
+        "a cove scavenger warning travelers not to linger at high tide"
+      ]
+    }
+  },
+  {
+    "id": "scar_well",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "淡水石井",
+      "en": "Freshwater Stone Well"
+    },
+    "coord": {
+      "x": 0,
+      "y": 2
+    },
+    "exits": {
+      "north": "scar_inn"
+    },
+    "can_rest": true,
+    "rest_cost": 0,
+    "can_train": false,
+    "can_refill": true,
+    "desc": {
+      "zh": "罕见的海岸淡水泉眼，木制辘轳悬在井口，水桶汲上清甜井水。",
+      "en": "A rare coastal freshwater spring fitted with a wooden windlass drawing sweet well water."
+    },
+    "env_hints": {
+      "zh": [
+        "海岸淡水泉眼",
+        "木制辘轳",
+        "清甜井水"
+      ],
+      "en": [
+        "coastal freshwater spring",
+        "wooden windlass",
+        "sweet well water"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "往水桶灌淡水的打水船员"
+      ],
+      "en": [
+        "a deckhand filling barrels with sweet well water"
+      ]
+    }
+  },
+  {
+    "id": "scar_ruins",
+    "region_id": "scarborough",
+    "name": {
+      "zh": "远古海蚀遗迹",
+      "en": "Sea-Worn Ruins"
+    },
+    "coord": {
+      "x": -2,
+      "y": 0
+    },
+    "exits": {
+      "east": "scar_harbor"
+    },
+    "can_rest": false,
+    "rest_cost": null,
+    "can_train": false,
+    "can_refill": false,
+    "desc": {
+      "zh": "半淹在潮水中的海蚀断柱环绕着潮汐祭坛，石碑上残破的星图隐隐泛着微光。",
+      "en": "Sea-worn columns ring a tidal altar where a shattered star-chart stele glimmers faintly in the mist."
+    },
+    "env_hints": {
+      "zh": [
+        "海蚀断柱",
+        "潮汐祭坛",
+        "残破星图石碑"
+      ],
+      "en": [
+        "sea-worn columns",
+        "tidal altar",
+        "shattered star-chart stele"
+      ]
+    },
+    "ambient_hints": {
+      "zh": [
+        "举着火把张望海雾的雇佣向导"
+      ],
+      "en": [
+        "a hired guide holding a torch into the sea mist"
+      ]
     }
   }
 ]

@@ -144,8 +144,8 @@ export function handleRest({ save, worldData, config, activeSlot }) {
     if (player.silver < room.rest_cost) {
       throw new SoftError(
         ERROR_CODES.INSUFFICIENT_RESOURCE,
-        `Resting at Yuelai Inn costs ${room.rest_cost} silver (you have ${player.silver}).`,
-        "Nap for free at Humble Cottage, Bluestone Square, Martial Hall, or Well."
+        `Resting at ${room.name.en} costs ${room.rest_cost} silver (you have ${player.silver}).`,
+        "Nap for free at a zero-cost rest spot."
       );
     }
     player.silver -= room.rest_cost;

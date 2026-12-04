@@ -22,6 +22,10 @@ export const ERROR_CODES = Object.freeze({
   QUEST_LIMIT_REACHED: "QUEST_LIMIT_REACHED",
   QUEST_NOT_ACTIVE: "QUEST_NOT_ACTIVE",
   PIN_LIMIT_EXCEEDED: "PIN_LIMIT_EXCEEDED",
+  REGION_LOCKED: "REGION_LOCKED",
+  NO_TRAVEL_ROUTE: "NO_TRAVEL_ROUTE",
+  ALREADY_IN_REGION: "ALREADY_IN_REGION",
+  INVALID_TIME_FORMAT: "INVALID_TIME_FORMAT",
 });
 
 export const EVENT_TYPES = Object.freeze({
@@ -45,6 +49,11 @@ export const EVENT_TYPES = Object.freeze({
   QUEST_COMPLETED: "quest_completed",
   AFFINITY_PERK: "affinity_perk",
   SAVE_RESET_COMPLETE: "save_reset_complete",
+  REGION_TRAVELED: "region_traveled",
+  REGION_DISCOVERED: "region_discovered",
+  REGION_UNLOCKED: "region_unlocked",
+  TRAVEL_EXHAUSTED: "travel_exhausted",
+  TIMEFMT_CHANGED: "timefmt_changed",
 });
 
 /**

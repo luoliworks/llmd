@@ -1,6 +1,6 @@
 import { ERROR_CODES, SoftError } from "./errors.js";
 
-const BOOLEAN_FLAGS = new Set(["help", "h", "stdin", "pin", "confirm", "refill"]);
+const BOOLEAN_FLAGS = new Set(["help", "h", "stdin", "pin", "confirm", "refill", "carriage"]);
 
 export const COMMANDS = Object.freeze({
   save: {
@@ -12,7 +12,13 @@ export const COMMANDS = Object.freeze({
   lang: {
     group: "save_lang",
     usage: "lang <zh|en>",
-    description: "Switch active save language and redraw map.svg / ascii_map.",
+    description: "Switch active save language and redraw map.svg / world_map.svg / ascii_map.",
+    options: [],
+  },
+  timefmt: {
+    group: "save_lang",
+    usage: "timefmt <shichen|clock|auto>",
+    description: "Switch virtual time calendar display format (0 Ke, allowed in combat).",
     options: [],
   },
   look: {
@@ -26,6 +32,18 @@ export const COMMANDS = Object.freeze({
     usage: "go <north|south|east|west>",
     description: "Move to an adjacent room (advances 1 Ke, costs 1 Food and 1 Jingli).",
     options: [],
+  },
+  world: {
+    group: "perception_move",
+    usage: "world",
+    description: "Inspect five-city Silk Road status, adjacent-fog world_ascii_map, and refresh world_map.svg.",
+    options: [],
+  },
+  travel: {
+    group: "perception_move",
+    usage: "travel <region_id> [--carriage]",
+    description: "Travel from a city gate/post road to an adjacent region on foot or by hired carriage.",
+    options: ["--carriage"],
   },
   status: {
     group: "perception_move",

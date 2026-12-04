@@ -1,7 +1,10 @@
 [
   {
     "id": "granny_zhang",
-    "name": { "zh": "张阿婆", "en": "Granny Zhang" },
+    "name": {
+      "zh": "张阿婆",
+      "en": "Granny Zhang"
+    },
     "room_id": "alley",
     "allowed_modes": [],
     "effective_level": 0,
@@ -26,7 +29,10 @@
   },
   {
     "id": "xiaoer",
-    "name": { "zh": "店小二", "en": "Inn Waiter (Xiao'er)" },
+    "name": {
+      "zh": "店小二",
+      "en": "Inn Waiter (Xiao'er)"
+    },
     "room_id": "inn",
     "allowed_modes": [],
     "effective_level": 0,
@@ -35,7 +41,9 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["ration"],
+    "merchant_items": [
+      "ration"
+    ],
     "affinity_perk": {
       "threshold": 10,
       "type": "temple_intel",
@@ -51,7 +59,10 @@
   },
   {
     "id": "shopkeeper",
-    "name": { "zh": "药铺掌柜", "en": "Apothecary Keeper" },
+    "name": {
+      "zh": "药铺掌柜",
+      "en": "Apothecary Keeper"
+    },
     "room_id": "pharmacy",
     "allowed_modes": [],
     "effective_level": 0,
@@ -60,7 +71,9 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["jinchuang_yao"],
+    "merchant_items": [
+      "jinchuang_yao"
+    ],
     "affinity_perk": {
       "threshold": 10,
       "type": "discount",
@@ -75,18 +88,32 @@
   },
   {
     "id": "master_lin",
-    "name": { "zh": "林教头", "en": "Instructor Lin" },
+    "name": {
+      "zh": "林教头",
+      "en": "Instructor Lin"
+    },
     "room_id": "dojo",
-    "allowed_modes": ["spar"],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 25,
     "hp_max": 260,
     "neili_max": 150,
     "weapon_atk": 4,
     "default_jiali": 5,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["iron_sword"],
-    "teaches_skills": ["tuna_force", "qingyun_sword", "caoshangfei_dodge"],
-    "daily_spar_rewards": { "exp": 25, "potential": 35 },
+    "merchant_items": [
+      "iron_sword"
+    ],
+    "teaches_skills": [
+      "tuna_force",
+      "qingyun_sword",
+      "caoshangfei_dodge"
+    ],
+    "daily_spar_rewards": {
+      "exp": 25,
+      "potential": 35
+    },
     "voice": {
       "zh": "严厉沉稳、惜字如金，重武德而轻虚言",
       "en": "Stern, steady, and sparing with words; prizes martial discipline over empty talk"
@@ -96,9 +123,15 @@
   },
   {
     "id": "thug",
-    "name": { "zh": "泼皮无赖", "en": "Street Ruffian" },
+    "name": {
+      "zh": "泼皮无赖",
+      "en": "Street Ruffian"
+    },
     "room_id": "road",
-    "allowed_modes": ["spar", "kill"],
+    "allowed_modes": [
+      "spar",
+      "kill"
+    ],
     "effective_level": 8,
     "hp_max": 90,
     "neili_max": 0,
@@ -111,14 +144,23 @@
       "zh": "嚣张跋扈却色厉内荏，见势不妙便抱头求饶",
       "en": "Blustering and arrogant to the weak, yet quick to grovel and beg for mercy when beaten"
     },
-    "rewards": { "exp": 40, "potential": 50, "silver": 5 },
+    "rewards": {
+      "exp": 40,
+      "potential": 50,
+      "silver": 5
+    },
     "respawn_shichen": 2
   },
   {
     "id": "bandit_boss",
-    "name": { "zh": "独眼刀客", "en": "One-Eyed Saber Bandit" },
+    "name": {
+      "zh": "独眼刀客",
+      "en": "One-Eyed Saber Bandit"
+    },
     "room_id": "temple",
-    "allowed_modes": ["kill"],
+    "allowed_modes": [
+      "kill"
+    ],
     "effective_level": 22,
     "hp_max": 240,
     "neili_max": 120,
@@ -127,14 +169,535 @@
     "jiali_reserve_neili": 25,
     "merchant_items": [],
     "boss_skills": {
-      "cleave": { "hp_ratio_below": 0.5, "neili_cost": 25, "dmg_multiplier": 1.5, "max_uses": 1 },
-      "recover": { "hp_ratio_below": 0.35, "chance": 0.5, "neili_cost": 20, "heal_hp": 35, "max_uses": 1 }
+      "cleave": {
+        "hp_ratio_below": 0.5,
+        "neili_cost": 25,
+        "dmg_multiplier": 1.5,
+        "max_uses": 1
+      },
+      "recover": {
+        "hp_ratio_below": 0.35,
+        "chance": 0.5,
+        "neili_cost": 20,
+        "heal_hp": 35,
+        "max_uses": 1
+      }
     },
     "voice": {
       "zh": "粗鄙暴躁、江湖草莽气，吃暗亏必破口大骂，识破偷袭则冷笑嘲讽",
       "en": "Coarse, hot-tempered outlaw; curses furiously when ambushed and sneers when spotting a failed sneak"
     },
-    "rewards": { "exp": 100, "potential": 80, "silver": 50 },
+    "rewards": {
+      "exp": 100,
+      "potential": 80,
+      "silver": 50
+    },
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_storyteller",
+    "role": "ambient",
+    "name": {
+      "zh": "茶棚说书人",
+      "en": "Teahouse Storyteller"
+    },
+    "room_id": "ca_square",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "摇扇拍木、抑扬顿挫，专讲关中江湖与终南旧闻（只说书闲聊，不卖货）。",
+      "en": "Rhythmic and theatrical; fans himself while spinning tales of Guanzhong Jianghu and Zhongnan legends (chat only, no wares)."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_drunkard",
+    "role": "ambient",
+    "name": {
+      "zh": "醉仙楼酒客",
+      "en": "Boasting Drinker"
+    },
+    "room_id": "ca_inn",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "满脸通红、大舌头吹牛，逢人便夸当年单挑山贼的威风。",
+      "en": "Flushed and slurring; boasts loudly to anyone nearby about single-handedly routing mountain bandits."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_hu_merchant",
+    "role": "ambient",
+    "name": {
+      "zh": "胡商驼夫",
+      "en": "Caravan Drover"
+    },
+    "room_id": "ca_west_market",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "汉话带着胡音、爽朗豪迈，爱聊西行天元城的沙尘与奇货（只闲聊路况，不卖货）。",
+      "en": "Hearty with a Western accent; loves chatting about desert winds and curios on the road to Tianyuan (chat only, does not trade)."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_west_sentry",
+    "role": "ambient",
+    "name": {
+      "zh": "西门老卒",
+      "en": "West Gate Veteran"
+    },
+    "room_id": "ca_west_gate",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "眯眼望向西边官道，提醒出城去天元城一定要备足干粮。",
+      "en": "Squints down the western post road; reminds travelers heading to Tianyuan to pack plenty of rations."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_alley_beggar",
+    "role": "ambient",
+    "name": {
+      "zh": "暗巷老乞丐",
+      "en": "Alley Beggar"
+    },
+    "room_id": "ca_back_alley",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "缩在墙根晒太阳、眼神精明，偶尔吐露几句含糊的江湖暗语。",
+      "en": "Slouched in a sunny corner with sharp eyes; mutters cryptic Jianghu slang now and then."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_silk_broker",
+    "role": "ambient",
+    "name": {
+      "zh": "丝绸掮客",
+      "en": "Silk Broker"
+    },
+    "room_id": "ty_teahouse",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "精明客套、笑眯眯，边品茶边聊长安与君王城的货价差（只谈行情，不卖货）。",
+      "en": "Shrewd and polite; sips tea while comparing silk prices between Chang'an and King's City (chat only, no trade)."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_caravan_guide",
+    "role": "ambient",
+    "name": {
+      "zh": "丝路驼队向导",
+      "en": "Caravan Guide"
+    },
+    "room_id": "ty_bazaar",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "嗓音沙哑、见多识广，爱聊大漠风沙与东西方稀奇物产。",
+      "en": "Raspy-voiced and well-traveled; shares tales of desert storms and East-West rarities."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_abacus_clerk",
+    "role": "ambient",
+    "name": {
+      "zh": "钱庄算盘手",
+      "en": "Exchange Clerk"
+    },
+    "room_id": "ty_exchange",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "噼里啪啦拨着算盘，解释各地银两银币在此如何通用折算。",
+      "en": "Clacks an abacus briskly; explains how eastern taels and western silver coins exchange seamlessly here."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_mercenary_boaster",
+    "role": "ambient",
+    "name": {
+      "zh": "吹牛佣兵",
+      "en": "Boastful Mercenary"
+    },
+    "room_id": "ty_tavern",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "拍着黑麦酒杯大笑，吹嘘自己在西边见过巨龙与火球术。",
+      "en": "Slams his ale mug laughing, bragging about seeing dragons and fireballs out west."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_spark_novice",
+    "role": "ambient",
+    "name": {
+      "zh": "秘术见习生",
+      "en": "Arcane Novice"
+    },
+    "room_id": "ty_arcane_hall",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "盯着漂浮烛火出神，兴奋地讨论东方的“内力”和“魔力”是否同源。",
+      "en": "Stares at floating candles, excitedly debating whether eastern Neili and western Mana share one root."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_west_scout",
+    "role": "ambient",
+    "name": {
+      "zh": "西域斥候",
+      "en": "Frontier Scout"
+    },
+    "room_id": "ty_west_gate",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "披着风沙斗篷、干练警觉，提醒西去君王城路途遥远需备车马。",
+      "en": "Cloaked against the sand and alert; warns that King's City lies far west and favors a carriage."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "kc_gate_halberdier",
+    "role": "ambient",
+    "name": {
+      "zh": "狮心门戟兵",
+      "en": "Lionheart Halberdier"
+    },
+    "room_id": "kc_east_gate",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "站姿笔挺、口吻威严，盘问一句来意后便提醒城内禁斗。",
+      "en": "Ramrod-straight and stern; challenges newcomers briefly before warning against brawling inside the walls."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "kc_bard",
+    "role": "ambient",
+    "name": {
+      "zh": "广场吟游诗人",
+      "en": "Plaza Bard"
+    },
+    "room_id": "kc_royal_square",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "拨弄鲁特琴、辞藻华丽，吟唱白银骑士荣耀与王都八卦。",
+      "en": "Plucks a lute with florid verse, singing of Silver Knight glory and royal gossip."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "kc_quiet_pilgrim",
+    "role": "ambient",
+    "name": {
+      "zh": "祈祷朝圣者",
+      "en": "Quiet Pilgrim"
+    },
+    "room_id": "kc_cathedral",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "语调轻柔虔诚，感叹圣光大教堂的彩绘玻璃能抚平旅途疲惫。",
+      "en": "Soft-spoken and devout; remarks how the stained glass soothes a traveler's weariness."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "kc_gossip_squire",
+    "role": "ambient",
+    "name": {
+      "zh": "休假骑士侍从",
+      "en": "Off-Duty Squire"
+    },
+    "room_id": "kc_inn",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "边啃烤肉边眉飞色舞，热衷八卦骑士团比武与秘法高塔怪事。",
+      "en": "Chewing roast meat excitedly; loves gossiping about knightly tourneys and oddities at the Arcane Spire."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "kc_hooded_drinker",
+    "role": "ambient",
+    "name": {
+      "zh": "兜帽酒客",
+      "en": "Hooded Drinker"
+    },
+    "room_id": "kc_under_tavern",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "压低帽檐、声音沙哑，在阴影里低声聊着暗巷与黑市的风声。",
+      "en": "Hood pulled low, raspy voice; murmurs rumors of dark alleys and black-market whispers."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "scar_fair_bard",
+    "role": "ambient",
+    "name": {
+      "zh": "集市琴师",
+      "en": "Fairground Minstrel"
+    },
+    "room_id": "scar_fair",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "语气温和带点谜语味，常哼唱关于香芹、鼠尾草、迷迭香与百里香的古谣。",
+      "en": "Gentle and riddling; hums old ballads of parsley, sage, rosemary, and thyme."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "scar_herb_sorter",
+    "role": "ambient",
+    "name": {
+      "zh": "晒草学徒",
+      "en": "Herb-Sorting Apprentice"
+    },
+    "room_id": "scar_herb_shop",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "满身清香、细声细气，如数家珍地介绍店里晒干的四种招牌香草（只闲聊，不卖货）。",
+      "en": "Fragrant and soft-spoken; proudly describes the shop's four signature dried herbs (chat only, does not sell)."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "scar_old_sailor",
+    "role": "ambient",
+    "name": {
+      "zh": "老水手",
+      "en": "Old Sailor"
+    },
+    "room_id": "scar_inn",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "叼着烟斗、嗓门粗哑，逢人便吹嘘迷雾海的幽灵船与海怪。",
+      "en": "Pipe clenched in teeth, gruff voice; spins tall tales of ghost ships and sea monsters in the mist."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "scar_fisherman",
+    "role": "ambient",
+    "name": {
+      "zh": "码头渔夫",
+      "en": "Harbor Fisherman"
+    },
+    "room_id": "scar_harbor",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "朴实健谈，晒着渔网闲聊潮汐变化与海蚀遗迹传来的怪声。",
+      "en": "Plainspoken and chatty; mends nets while talking of shifting tides and strange echoes from the ruins."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "scar_lamp_keeper",
+    "role": "ambient",
+    "name": {
+      "zh": "添油灯塔仆役",
+      "en": "Lighthouse Keeper"
+    },
+    "room_id": "scar_lighthouse",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "说话慢悠悠，守着旋转魔法灯火讲起海雾最浓时的奇景。",
+      "en": "Unhurried and calm; tends the rotating arcane beacon and recalls sights seen in the thickest sea fog."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "scar_ruin_scholar",
+    "role": "ambient",
+    "name": {
+      "zh": "拓碑老学者",
+      "en": "Relic Scholar"
+    },
+    "room_id": "scar_ruins",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 50,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "voice": {
+      "zh": "戴着单边镜临摹残破星图，喃喃自语这处海蚀遗迹绝非寻常建筑。",
+      "en": "Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework."
+    },
+    "rewards": null,
     "respawn_shichen": null
   }
 ]

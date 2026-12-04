@@ -1,6 +1,6 @@
 # **LLMD — 核心数值公式与静态 Schema 规格**
 
-**文档版本**：v0.5.1  
+**文档版本**：v0.6.1  
 **所属主文档**：[LLMD (Large Language Model Dungeon) Game Design Document.md](./LLMD%20(Large%20Language%20Model%20Dungeon)%20Game%20Design%20Document.md)
 
 ---
@@ -35,14 +35,45 @@
 * **练功（train practice）**：每时辰耗 15 饱食、12 精力，最多转化 `15 + floor(悟性 / 2)` 点潜能（默认 25 点/时辰），按 1 潜能 \= 1 熟练度推进；升至目标等级 L 需 `max(1, floor(L * 10 / 悟性))` 点潜能。  
 * **日常消耗与归零惩罚**：`go` 耗 1 饱食/1 精力；每段 `fight` 耗 2 饱食/4 精力；`take water_bucket` 耗 15 饱食/10 精力；免费 `rest` 需 `food >= 10` 并耗 10 饱食。`food = 0` 禁止 `train` 且战斗伤害 \-20%、命中 \-10%；`jingli = 0` 禁止 `train`、体能 `check` 与打水任务。  
 * **自然回复**：非战斗状态不自动回血；每推进 1 时辰（每满 8 刻）自然回复 **\+5 精力、+3 内力**（免费打盹推进 2 时辰同样正常计入 \+10 精力、+6 内力；战斗中不触发）。  
+* **城际旅行（travel）消耗与防软锁力竭公式**：按路线消耗 `travel_shichen` 时辰、`food_cost` 饱食与 `jingli_cost` 精力；使用 `--carriage` 时耗时及饱食/精力消耗减半（`floor(cost / 2)`）并扣除 `carriage_silver`。若饱食或精力不足，扣至 `0` 后照常出发，总缺口 `d = food_deficit + jingli_deficit` 折算为 `floor(d / 2)` 点气血力竭损伤（`hp = max(1, hp - floor(d / 2))`，绝不致死）并触发 `travel_exhausted`。旅途推进时间正常触发跨日重置、NPC 刷新与 `+3 内力/时辰` 自然回复，**不触发自然精力回复**。
 * **开发验算建议**：实现战斗模块时附带编写一个轻量蒙特卡洛模拟脚本（跑 1000 局），验证目标胜率（下列等级均指**单门武功等级，三套均练至此级，对应有效等级 15 / 18 / 22 级**）：10 级硬刚 Boss 胜率 \~10%\~15%，12 级智取 \+ 2\~3 金创药胜率 \~65%，15 级硬刚 \+ 绝招 \+ 2\~3 金创药胜率 \~55%\~65%。
 
 # **附录 B：静态模板（src/data/\*.json）字段 Schema 示例**
 
-```
+```json
+// regions.json 结构示例（regions + 单点双向 routes）
+{
+  "regions": [
+    {
+      "id": "pingan",
+      "name": { "zh": "平安镇", "en": "Ping'an Town" },
+      "theme": "wuxia",
+      "room_prefix": "",
+      "world_coord": { "x": 4, "y": 0 },
+      "level_hint": "5-20",
+      "rescue_room": "home"
+    }
+  ],
+  "routes": [
+    {
+      "east_region": "pingan",
+      "east_room": "road",
+      "west_region": "changan",
+      "west_room": "ca_east_gate",
+      "travel_shichen": 4,
+      "food_cost": 25,
+      "jingli_cost": 20,
+      "carriage_silver": 8,
+      "unlock_flag_west": "boss_defeated",
+      "unlock_flag_east": null
+    }
+  ]
+}
+
 // rooms.json 单项示例
 {
   "id": "temple",
+  "region_id": "pingan",
   "name": { "zh": "城郊破庙", "en": "Ruined Temple" },
   "coord": { "x": -2, "y": 0 },
   "exits": { "east": "road" },
@@ -53,10 +84,14 @@
   "env_hints": {
     "zh": ["倾倒的香案", "腐朽的横梁", "昏暗的油灯"],
     "en": ["overturned altar", "rotten roof beam", "dim oil lamp"]
+  },
+  "ambient_hints": {
+    "zh": [],
+    "en": []
   }
 }
 
-// npcs.json 单项示例
+// npcs.json 核心 NPC 单项示例
 {
   "id": "bandit_boss",
   "name": { "zh": "独眼刀客", "en": "One-Eyed Saber Bandit" },
@@ -74,6 +109,27 @@
     "en": "Coarse, hot-tempered outlaw; curses furiously when ambushed and sneers when spotting a failed sneak"
   },
   "rewards": { "exp": 100, "potential": 80, "silver": 50 },
+  "respawn_shichen": null
+}
+
+// npcs.json 新城氛围 NPC 单项示例（role: "ambient"）
+{
+  "id": "ca_storyteller",
+  "role": "ambient",
+  "name": { "zh": "茶棚说书人", "en": "Teahouse Storyteller" },
+  "room_id": "ca_square",
+  "allowed_modes": [],
+  "effective_level": 0,
+  "hp_max": 50,
+  "neili_max": 0,
+  "weapon_atk": 0,
+  "default_jiali": 0,
+  "jiali_reserve_neili": 0,
+  "merchant_items": [],
+  "voice": {
+    "zh": "摇扇拍木、抑扬顿挫，专讲关中江湖与终南旧闻（只说书闲聊，不卖货）。",
+    "en": "Rhythmic and theatrical; fans himself while spinning tales of Guanzhong Jianghu and Zhongnan legends (chat only, no wares)."
+  },
   "respawn_shichen": null
 }
 ```

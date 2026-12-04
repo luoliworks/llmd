@@ -3,6 +3,7 @@ import { CONFIG_PATH } from "./paths.js";
 
 export const DEFAULT_CONFIG = Object.freeze({
   default_language: "zh",
+  default_time_format: "shichen",
   enable_improvise_check: true,
   enable_sandbox_effects: true,
   sandbox_daily_caps: {

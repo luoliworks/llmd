@@ -1,9 +1,9 @@
 # **LLMD (Large Language Model Dungeon) 游戏设计文档 (GDD)**
 
-**文档版本**：v0.5.1（全量工程、数值与协议规格定稿版）  
-**更新日期**：2026-12-01  
-文档状态：已落地实现（v0.5.1 内核与验收测试通过，持续演进维护）  
-核心定位：基于 BYO-Agent（自带现成 AI Agent 作为交互运行时）与极简确定性 CLI 内核的单机武侠文字 RPG（中文默认，支持无缝切换英文）
+**文档版本**：v0.6.1（两层地图架构、五城骨架与双历法规格版）  
+**更新日期**：2026-12-03  
+文档状态：v0.5.1 已落地实现；v0.6.1 增量规格待实施  
+核心定位：基于 BYO-Agent（自带现成 AI Agent 作为交互运行时）与极简确定性 CLI 内核的单机文字 RPG（中文默认，支持无缝切换英文，东武侠西玄幻双文化走廊）
 
 # **1\. 项目概述与核心设计哲学**
 
@@ -30,6 +30,18 @@ LLMD（Large Language Model Dungeon）是一款单机武侠文字 RPG，旨在�
 | **场景与实体（硬骨架 \+ 软血肉）** | 维护房间拓扑、出口连接、房间能力矩阵、有名有姓的 NPC、可拾取/可交易物品、微任务、硬事件及双语标准名称。 | 即兴填充光影气候、环境细节、无名路人、酒馆闲谈及不产生数值收益的日常互动。 | AI 不得凭空捏造不存在的房间出口、关键 NPC 或可拾取装备。 |
 | **资产与数值（绝对真理原则）** | 维护角色属性、武功等级、背包、银两、好感度与 Flag。**未写入存档的一切在物理法则上等于不存在。** | 将冷硬数值翻译为目标语言的武侠描写；若需将即兴物品/奖惩生效，必须调用内核接口。 | AI 严禁私自掷骰、凭空赠送神兵/武功等级、篡改战斗伤害或直接读写 `.llmd/` 目录。 |
 | **剧情与任务（半开放沙盒）** | 维护硬指标（好感度、虚拟时间节点、关键 Flag、微任务状态）与基础世界设定。 | 在不违背硬指标的前提下，自由编排对话走向、日常纠纷与小型支线剧情。 | AI 的即兴奖惩必须通过受控写回接口执行，受每日硬上限与 `sb_` Flag 命名空间约束。 |
+
+# **1.4 v0.6.1 版本目标、工程红线与演进路线**
+
+* **v0.6.1 核心目标**：
+  1. **两层地图架构**：新增 `src/data/regions.json`，将现有平安镇 9 房无缝归入 `pingan` 区域，并在世界横轴上铺开“东武侠、西玄幻”的五城丝路走廊（平安镇、长安、天元城、君王城、斯卡布罗）。
+  2. **四座新城骨架与轻重分层氛围设计**：补齐 47 个新房间（连同平安镇 10 房共 57 房）的坐标、双向出口、能力矩阵、双语 `env_hints` 与 `ambient_hints`；同时在 `src/data/npcs.json` 中投放 **22 名核心市井氛围 NPC**（总计 28 名 NPC），其余约 2/3 的街头闲人作为房间的 `ambient_hints` 供 GM 渲染，兼顾交互质感与零冗余存档状态。
+  3. **城际交互、双历法与数据驱动舆图**：新增 `world`、`travel`、`timefmt` 三条顶层 CLI 子命令（20 → 23 条），将 `map.js` 改造为按 `region_id` 过滤的数据驱动渲染器并拆分 `world_map.svg`，实现 `0.5.1 → 0.6.1` 存档平滑迁移与跨城就近复活。
+* **v0.6.1 严格工程红线（非目标）**：
+  * **零战斗与武学改动**：不修改 `skills.json`、战斗伤害公式、Boss AI、微任务逻辑与单货币底层（继续统一使用 `silver`）。`acceptance.test.js` 中 v0.5.1 的 11 条核心验收用例（T1～T11）必须 100% 保持零行为回归。
+  * **氛围 NPC 约束**：v0.6.1 新城投放的 22 名 NPC 均为纯氛围角色（`role: "ambient"`、`allowed_modes: []`、`merchant_items: []`），不提供商店、任务或主线推进。
+  * **文档维护约定**：`v0.6.1 ~ v0.6.3` 期间仅更新 `GDD/` 目录下的权威设计文档；`docs/` 低 Token 速查卡片留待 `v0.6.4` 收口时统一同步。
+* **后续演进路线**：`v0.6.2`（`skills.json` 泛化、放宽武功上限、长安门派与功能 NPC）→ `v0.6.3`（天元城东西两区功能 NPC 与西方入门斗气/法术）→ `v0.6.4`（官道随机遭遇、区域化 `guides.json`、数值校准与 `docs/` 同步）→ `v0.7.1 / v0.7.2`（君王城与斯卡布罗剧情/势力/Boss 内容填充）。
 
 # **2\. 工程目录结构、运行环境与防越权规范**
 
@@ -67,22 +79,24 @@ LLMD/                                   # 项目根目录（开发工作区，�
 ├── src/                                # 确定性内核源码与只读世界模板
 │   ├── index.js                        # CLI 主入口与核心模块
 │   └── data/                           # 静态只读世界模板（含中英双语硬名词，删档时永不改动）
-│       ├── rooms.json                  # 9 个房间拓扑、坐标、能力矩阵、环境提示与双语名称
+│       ├── regions.json                # 五城世界拓扑、文化基调、复活点与双向城际路线矩阵
+│       ├── rooms.json                  # 57 个房间拓扑、所属区域、坐标、能力矩阵、环境提示与氛围闲人提示
 │       ├── skills.json                 # 基本功、特殊武功、双语名称与招式参数
-│       ├── npcs.json                   # 6 名 NPC 的初始模板、战斗权限、voice 口吻与双语名称
+│       ├── npcs.json                   # 28 名 NPC（平安镇 6 名核心 + 新城 22 名氛围 NPC）模板与双语 voice
 │       ├── items.json                  # 5 类常规物品与任务物件属性、价格、所属商店与双语名称
 │       ├── quests.json                 # 3 个日常微任务模板、奖励与每日限次规则
 │       └── guides.json                 # guide {topic} 对应的规则细则文本
-├── test/                               # 自动化单元与 11 条验收测试套件
+├── test/                               # 自动化单元与验收测试套件
 └── game_play/                          # 游玩工作区（AI Agent 游玩时唯一允许打开的目录）
     ├── AGENTS.md                       # 通用 Coding Agent 自动加载入口
     ├── CLAUDE.md                       # Claude Code 自动加载入口（与 AGENTS.md 同内容）
     ├── GEMINI.md                       # Gemini 客户端自动加载入口（与 AGENTS.md 同内容）
-    ├── game_master.md                  # 核心 GM 宪章（单文件双语适配，控制在 5KB / 约 2500 字符以内）
+    ├── game_master.md                  # 核心 GM 宪章（单文件双语适配，控制在 6KB / 6144 字节以内）
     ├── llmd.cmd                        # Windows 平台唯一合法 CLI 入口（PowerShell/cmd 均用 .\llmd.cmd）
     ├── llmd                            # macOS/Linux 平台唯一合法 CLI 可执行入口（./llmd）
     ├── image/                          # 视觉媒体目录
-    │   └── map.svg                     # 内核按当前激活存档及其 lang 自动生成的动态地图
+    │   ├── map.svg                     # 当前所在城市的动态局部舆图
+    │   └── world_map.svg               # 五城丝路走廊的世界大地图（含邻接迷雾）
     └── .llmd/                          # 隐藏运行时数据目录（工作区内自包含，宪章严禁 AI 直接读写）
         ├── config.json                 # 全局运行开关与安全护栏配置
         ├── active.json                 # 全局指针：记录当前激活的存档槽位 ID
@@ -103,6 +117,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 ```
 {
   "default_language": "zh",
+  "default_time_format": "shichen",
   "enable_improvise_check": true,
   "enable_sandbox_effects": true,
   "sandbox_daily_caps": {
@@ -120,6 +135,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 ```
 
 * **default\_language**（`"zh"` 或 `"en"`，默认 `"zh"`）：新建存档时的默认游玩语言；局内可随时通过 `lang` 覆写单个存档的语言。  
+* **default\_time\_format**（`"shichen"` / `"clock"` / `"auto"`，默认 `"shichen"`）：新建存档与老档迁移时的默认历法显示格式；局内可随时通过 `timefmt` 覆写。  
 * **enable\_improvise\_check**（布尔值）：开启/关闭 `check` 通用检定与战术智取指令（关闭时 Boss 智取路径同步关闭，自动回退为传统 MUD 硬刚路线）。  
 * **enable\_sandbox\_effects**（布尔值）：开启/关闭 `event-effect` 受控写回指令。因战术劣势挂载已收敛至 `check --target --tactic`，关闭此项进入"硬核纯数值模式"时**不会误关 Boss 智取路线**。  
 * **sandbox\_daily\_caps**（对象）：定位为**单虚拟日防 AI 讨好护栏**（结合免费打盹要求 `food >= 10` 并扣除 10 饱食度的自然节流，避免原地零成本无限刷日），统计口径明确如下：  
@@ -147,10 +163,10 @@ LLMD/                                   # 项目根目录（开发工作区，�
 | 文件路径 | 所属层级 | 核心字段与职责说明 |
 | :---- | :---- | :---- |
 | `game_play/.llmd/active.json` | 全局指针 | `{"active_slot": "xiaoyao"}`。无激活存档时为 `{"active_slot": null}`。日常游玩指令自动读取此指针。 |
-| `game_play/.llmd/saves/{slot}/meta.json` | 存档摘要 | `schema_version`（当前 `"0.5.1"`）、`slot_id`、`player_name`、`lang`（`"zh"` / `"en"`）、`room_id`、`virtual_time`（`{year, month, day, shichen, ke, total_ke}`）、`exp`、`created_at`、`updated_at`。不缓存本地化字符串，`save list` 按各档 `lang` 实时渲染。 |
-| `game_play/.llmd/saves/{slot}/player.json` | 角色模块 | `name`、`room_id`、`attrs`（先天四维 `str/int/con/dex`，总和 80）、`stats`（`hp/hp_max/neili/neili_max/jingli/jingli_max/food`）、`exp`、`potential`、`silver`、`skills`（含 `level` 与熟练度缓存 `progress`）、`enabled`（`force/sword/dodge`）、`jiali`、`equipped_weapon`、`inventory`（支持 `undroppable` 与水壶 `charges`）、`explored_rooms`、`turn_count`（用于触发 `gm_hint`）。 |
+| `game_play/.llmd/saves/{slot}/meta.json` | 存档摘要 | `schema_version`（当前 `"0.6.1"`）、`slot_id`、`player_name`、`lang`（`"zh"` / `"en"`）、`time_format`（`"shichen"` / `"clock"` / `"auto"`，默认继承 `config.default_time_format`）、`region_id`（由 `room_id` 所属区域自动同步）、`room_id`、`virtual_time`（`{year, month, day, shichen, ke, total_ke}`）、`exp`、`created_at`、`updated_at`。不缓存本地化字符串，`save list` 按各档 `lang` 与 `time_format` 实时渲染，并兼容缺省上述新增字段的 `0.5.1` 老档。 |
+| `game_play/.llmd/saves/{slot}/player.json` | 角色模块 | `name`、`room_id`、`attrs`（先天四维 `str/int/con/dex`，总和 80）、`stats`（`hp/hp_max/neili/neili_max/jingli/jingli_max/food`）、`exp`、`potential`、`silver`、`skills`（含 `level` 与熟练度缓存 `progress`）、`enabled`（`force/sword/dodge`）、`jiali`、`equipped_weapon`、`inventory`（支持 `undroppable` 与水壶 `charges`）、`explored_rooms`、`explored_regions`（默认 `["pingan"]`）、`turn_count`（用于触发 `gm_hint`）。 |
 | `game_play/.llmd/saves/{slot}/world.json` | 江湖模块 | `time`（`{year, month, day, shichen, ke, total_ke}`，其中 `total_ke` 为单调递增刻数游标，以元年三月初一子时一刻为 0，开局辰时二刻为 33）、`npcs`（血量/内力/存活/好感度/`respawn_at_ke`/`alerted`/`daily_spar_done`/`daily_gift_done`/`tactical_debuff` 含 `expires_at_ke` 与房间 ID）、`active_combat`（`{npc_id, mode, round, player_busy, npc_busy, enemy_initiative, boss_cleave_used, boss_recover_used, debuff}`；非战斗时 `null`）、`quests`（`active` 数组支持多任务并发，含收件人、地面任务物、`quests_daily_usage`）、`flags`（系统保留键如 `boss_defeated`、`temple_intel_known`、`temple_intel_used` 及 `sb_` 前缀沙盒标记）、`sandbox_daily_usage`（按虚拟日记录的银两、气血/内力绝对值及分 NPC 好感度额度）。 |
-| `game_play/.llmd/saves/{slot}/memories.json` | 纪事模块 | 按实体键分组：`{"player": [...], "npc:xiaoer": [...], "room:inn": [...]}`。每条含 `{time, text, pinned}`；置顶项（每实体最多 2 条）免于 FIFO 淘汰，普通项按 `memory_limit_per_entity` 自动裁剪；支持中英混合存储由 LLM 直译。 |
+| `game_play/.llmd/saves/{slot}/memories.json` | 纪事模块 | 按实体键分组：`{"player": [...], "npc:xiaoer": [...], "room:inn": [...]}`。每条含 `{total_ke, text, pinned}`（展示时按当前 `lang` 与 `time_format` 动态格式化；`0.5.1` 旧条目若仅有 `time` 字符串则直接回退显示）；置顶项（每实体最多 2 条）免于 FIFO 淘汰，普通项按 `memory_limit_per_entity` 自动裁剪；支持中英混合存储由 LLM 直译。 |
 
 # **3.3 多存档生命周期、自动备份与防呆规则**
 
@@ -162,8 +178,9 @@ LLMD/                                   # 项目根目录（开发工作区，�
 * **手动快照（SL 机制）**：`.\llmd.cmd save copy {src_slot} {dst_slot}` 整目录复制槽位快照（含 `lang`）。  
 * **不可逆操作自动静默备份与激活档清理**：  
   * 执行 `save reset --confirm`（保留当前 `slot_id`、`player_name`、`lang` 与原始四维重置回 Day 1 寒舍）或 `save delete {slot} --confirm` 之前，内核**必须自动将该槽位完整备份至 `game_play/.llmd/backups/{slot}_{timestamp}/`**，彻底防止 LLM 误判玩家意图导致永久丢档。  
-  * 执行 `save delete {slot} --confirm` 时，若被删除槽位正是当前 `active.json.active_slot`，内核须同步将 `active.json.active_slot` 置为 `null` 并清理旧的 `game_play/image/map.svg`，杜绝悬空指针与残图。  
-* **未选档防呆与跨档地图同步**：无有效 `active_slot` 时，非 `save` / `guide` 命令返回 `NO_ACTIVE_SAVE` 软错误；每次执行 `save new`、`save load`、`save reset` 或 `lang` 时，内核必须立即按目标存档的 `explored_rooms` 与 `lang` 重绘 `game_play/image/map.svg`。
+  * 执行 `save delete {slot} --confirm` 时，若被删除槽位正是当前 `active.json.active_slot`，内核须同步将 `active.json.active_slot` 置为 `null` 并清理旧的 `game_play/image/map.svg` 与 `game_play/image/world_map.svg`，杜绝悬空指针与残图。  
+* **存档平滑升级 (`0.5.1 → 0.6.1`)**：在统一的 `loadSave()` 中幂等执行迁移——检测到缺失字段或 `schema_version: "0.5.1"` 时，自动补全 `meta.region_id`（由 `room_id` 推导，默认 `"pingan"`）、`meta.time_format`（默认继承 `config.default_time_format`）、`player.explored_regions`（默认 `["pingan"]`），并泛化补齐所有在 `npcs.json` 中新增但 `world.npcs` 尚缺失的 NPC 初始状态，随后将 `schema_version` 升级为 `"0.6.1"`。`persistSave()` 写回时始终以 `roomsById[player.room_id].region_id` 作为 `meta.region_id` 的唯一真源。
+* **未选档防呆与跨档地图同步**：无有效 `active_slot` 时，非 `save` / `guide` 命令返回 `NO_ACTIVE_SAVE` 软错误；每次执行 `save new`、`save load`、`save reset` 或 `lang` 时，内核必须立即按目标存档的 `explored_rooms`、`explored_regions` 与 `lang` 同步重绘 `game_play/image/map.svg` 与 `game_play/image/world_map.svg`。
 
 # **3.4 新游戏冷启动与续玩交互流程**
 
@@ -179,10 +196,11 @@ LLMD/                                   # 项目根目录（开发工作区，�
 
 采用**纯离散虚拟时间驱动**（换算标准：1 时辰 \= 8 刻 \= 2 小时，1 昼夜 \= 12 时辰 \= 96 刻；world.json.time.total\_ke 以元年三月初一子时一刻为 0 单调递增，开局辰时二刻为 33；每日子时一刻 Zi Q1，即 floor(total\_ke / 96\) 跨日时为虚拟日切日点，统一重置每日微任务计数、林教头每日切磋指点、张阿婆每日赠粮、NPC alerted 标记及 `sandbox_daily_usage`）。
 
-* **双语历法与动作耗时**：中文如 `庆历元年 三月初一 辰时二刻`，英文补全刻位 `Year 1, M3 D1 · Chen Q2`（`Q1~Q8` 对应一至八刻）：  
-  * **0 刻**：`save`、`lang`、`look`、`status`、`bag`、`enable`、`jiali`、`guide`、`memory`、`event-effect`。  
+* **双语双历法与动作耗时**：支持 `shichen`（默认，兼容 v0.5.1）、`clock`（24 小时钟点制）与 `auto`（按所在城池 `theme` 自动切换：`wuxia` / `crossroads` 渲染为 `shichen`，`western_fantasy` 渲染为 `clock`），可随时通过 `timefmt` 切换。所有历法均以 `total_ke` 为唯一真理源：设 `ke_of_day = total_ke % 96`，则 `hour = floor(ke_of_day / 4)`、`minute = (ke_of_day % 4) * 15`（简化约定：`total_ke % 96 = 0` 同时对应 `子时一刻` 与 `00:00`，开局 `total_ke = 33` 严格对应 `庆历元年 三月初一 辰时二刻` / `Year 1, M3 D1 · Chen Q2` 与 `新历元年 3月1日 08:15` / `Year 1, Mar 1 · 08:15`；虚拟历每月固定 30 天）。动作耗时划分如下：  
+  * **0 刻**：`save`、`lang`、`world`、`timefmt`、`look`、`status`、`bag`、`enable`、`jiali`、`guide`、`memory`、`event-effect`。  
   * **1 刻**：`go`、`trade`、`talk`、`take`（常规拾取）、`check`（战外）、`exert recover`（战外）、`use`（装备/服药/进食/饮水/灌水）、`fight`（每段交手）。  
   * **2 刻**：`take water_bucket`（客栈打水任务在古井打水，同步耗 15 饱食、10 精力）。  
+  * **城际旅行（`travel`）**：按 `regions.json` 对应路线消耗 `travel_shichen` 时辰（`--carriage` 雇马车则耗时与饱食/精力消耗减半向下取整，并一次性校验扣除 `carriage_silver`，银两不足返回 `INSUFFICIENT_RESOURCE` 且原位不动）。为防止玩家在新城身无分文且低饱食时软锁，`travel` 不因饱食或精力不足而拒绝出发：不足部分在扣除至 `0` 后按每 2 点缺口折算 1 点气血力竭损伤（`floor((food_deficit + jingli_deficit) / 2)`，最低保留 `hp = 1` 绝不致死）并附带 `travel_exhausted` 事件。旅途推进时间正常触发跨日重置与 NPC 刷新，**保留 `+3 内力/时辰` 自然回复，但不触发自然精力回复**；抵达后将目标城写入 `explored_regions`、将 `entry_room` 写入 `explored_rooms`、清除战前 `tactical_debuff`，并同步重绘 `map.svg` 与 `world_map.svg`。  
   * **2 时辰（16 刻）**：`rest` 分级歇息（依据房间能力矩阵 `can_rest` / `rest_cost`）：  
     * **悦来客栈（inn）**：花费 3 两，气血/内力/精力/饱食度 **100% 全满**。  
     * **免费安全点打盹（home / square / dojo / well）**：不花银两，**须满足前置条件 `food >= 10`**（不足返回 `INSUFFICIENT_RESOURCE`，提示喝水或吃干粮，确保节流护栏生效且绝不死档）；消耗 **10 饱食度**，恢复 **30% 气血**，同时正常结算 2 时辰的自然回复（**\+10 精力、+6 内力**，不额外补满内力）。  
@@ -215,7 +233,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 
 战斗采用**持久化策略分段制**：
 
-1. **战斗锁定与放行白名单（active\_combat）**：开战后内核在 `world.json` 持久化 `active_combat`。战斗期间对 `go`、`train`、`rest`、`trade`、`talk`、`take` 返回 `IN_COMBAT` 软错误；**放行白名单**：`fight`、`use`（仅限金创药疗伤）、`check`（仅限战中战术检定 `--target --tactic`）、`look`、`status`、`bag`、`jiali`、`guide`、`save list`、`save copy`、`lang`、`memory add`。  
+1. **战斗锁定与放行白名单（active\_combat）**：开战后内核在 `world.json` 持久化 `active_combat`。战斗期间对 `go`、`travel`、`train`、`rest`、`trade`、`talk`、`take` 返回 `IN_COMBAT` 软错误；**放行白名单**：`fight`、`use`（仅限金创药疗伤）、`check`（仅限战中战术检定 `--target --tactic`）、`look`、`status`、`bag`、`jiali`、`guide`、`world`、`timefmt`、`save list`、`save copy`、`lang`、`memory add`。  
 2. **NPC 交手权限与续战约束**：  
    * 非战斗 NPC（张阿婆、店小二、药铺掌柜）：禁止 `spar` 与 `kill`（返回 `NON_COMBAT_NPC`）。  
    * 林教头：仅允许 `spar`；独眼刀客：仅允许 `kill`。  
@@ -229,8 +247,8 @@ LLMD/                                   # 项目根目录（开发工作区，�
 4. **战中服药与战中受限 `check`**：  
    * 战中调用 `use jinchuang_yao` 立即回血 60，对手趁隙免费抢攻 1 招；**若对手处于 `busy`（`npc_busy > 0`），免受抢攻并将 `npc_busy` 立即减 1**（防止在单次硬直窗口内无限连吃多颗药）。  
    * 战中允许调用 `check --target <npc> --tactic <impaired|unbalanced>`（**战中禁止 `ambush`**，消耗本段出手机会且受每日 `alerted` 限 1 次约束）：成功立刻挂载战术劣势至 `active_combat.debuff`；失败则对手趁隙免费抢攻 1 招（`FUMBLE` 附带对手先手压制）。  
-5. **死斗战败结算（重伤获救）**：`kill` 模式玩家气血归零时，清空 `active_combat`、对手回满、**绝不扣减 `exp` 或武功等级**；玩家被街坊抬回**寒舍（home）**，推进 2 时辰、气血拉回 20%、内力清零、扣除身上 **30% 银两**（向下取整），内核自动写入一条战败纪事。  
-6. **击败 Boss 通关闭环**：击败独眼刀客一次性结算 `+100 exp / +80 potential / +50 银两`，写入 `flags.boss_defeated = true` 与硬事件纪事，Boss 永久退场；战报附带 `demo_cleared` 战绩事件（耗时天数、破关方式、最终有效剑法等级）；镇民对话触发庆贺与送别；**通关后不锁档**，可继续漫游。
+5. **死斗战败结算（重伤获救）**：`kill` 模式玩家气血归零时，清空 `active_combat`、对手回满、**绝不扣减 `exp` 或武功等级**；玩家被抬回当前所在城池在 `regions.json` 中配置的 **`rescue_room`**（如平安镇回 `home` 寒舍、长安回 `ca_pharmacy` 济世堂等），推进 2 时辰、气血拉回 20%、内力清零、扣除身上 **30% 银两**（向下取整），内核自动写入一条战败纪事并重绘局部 `map.svg`。  
+6. **击败 Boss 通关闭环与西行解锁**：击败独眼刀客一次性结算 `+100 exp / +80 potential / +50 银两`，写入 `flags.boss_defeated = true` 与硬事件纪事，Boss 永久退场；战报附带 `demo_cleared` 战绩事件（耗时天数、破关方式、最终有效剑法等级）与 `region_unlocked` 事件（解锁通往长安的西行官道）；镇民对话触发庆贺与指向城西官道（`road` → `travel changan`）的送别指引；**通关后不锁档**，可继续漫游。
 
 # **4.4 双轨指令：通用检定、智取桥接、江湖垃圾话与受控写回**
 
@@ -293,44 +311,199 @@ LLMD/                                   # 项目根目录（开发工作区，�
 | 加力 | *Jiali* (*Neili* infusion) | 对应 `jiali` 出招附带内力 |
 | 银两 | Silver (*taels*) | 货币单位（如 30 taels） |
 
-# **6\. MVP 内容切片设计（新手村闭环与双语锚定表）**
+# **6. 世界架构、五城骨架与内容矩阵（v0.6.1）**
 
-Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学、6 名 NPC、5 类常规物品（+ 任务物件，银两单列为货币字段）、3 个日常微任务验证全部核心机制。
+v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地图架构**：在世界横轴上铺开“东武侠、西玄幻”五城丝路走廊（共 57 房），保留平安镇全部核心机制与 6 名核心 NPC，并为四座新城补齐 22 名内核实体氛围 NPC（其余约 2/3 市井闲人收敛至房间的 `ambient_hints` 字段）。
 
-# **6.1 微型世界地图拓扑与房间能力矩阵（9 房，规整 5x3 网格）**
+## **6.1 世界层拓扑、五城清单、路线矩阵与迷雾规则（`src/data/regions.json`）**
 
 ```text
-                [悦来客栈] (inn)
-                     | (north)
-[城郊破庙] --- [城西官道] --- [青石广场] --- [回春药铺] --- [镇东古井]
- (temple)       (road)        (square)      (pharmacy)       (well)
-                                  |              |
-                              [振远武馆] --- [老柳巷] --- [寒舍]
-                                (dojo)       (alley)      (home)
+[Scarborough] === [King's City] === [Tianyuan City] === [Chang'an] === [Ping'an Town]
+   (x=0,y=0)         (x=1,y=0)          (x=2,y=0)        (x=3,y=0)       (x=4,y=0)
+  西境海港终局         西方王都            东西商埠          中原古都         新手村
 ```
 
-以下矩阵直接落盘为 `src/data/rooms.json` 的核心字段（坐标系向右 +x、向下 +y）：
+| 城池 ID | 中英文名 | 文化基调 (`theme`) | 房名前缀 (`room_prefix`) | 建议有效武功等级 (`level_hint`) | 重伤复活点 (`rescue_room`) | 房间数 | 实体 NPC 数 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `pingan` | 平安镇 / Ping'an Town | `wuxia` | `""`（向后兼容） | `5-20` | `home`（寒舍） | 10 | 6（核心） |
+| `changan` | 长安 / Chang'an | `wuxia` | `ca_` | `18-30` | `ca_pharmacy`（济世堂） | 12 | 5（氛围） |
+| `tianyuan` | 天元城 / Tianyuan City | `crossroads` | `ty_` | `25-35` | `ty_teahouse`（听雨茶楼） | 12 | 6（氛围） |
+| `kings_city` | 君王城 / King's City | `western_fantasy` | `kc_` | `35-50` | `kc_cathedral`（圣光大教堂） | 12 | 5（氛围） |
+| `scarborough` | 斯卡布罗 / Scarborough | `western_fantasy` | `scar_` | `45-60` | `scar_inn`（海鸥旅店） | 11 | 6（氛围） |
+
+*注：`level_hint` 统一定义为**建议有效武功等级**（基本功/2 + 特殊武功），仅作探索建议与 `travel_routes` 提示；v0.6.1 仍保留单门武功 30 级上限（理论有效上限 45 级），武功上限放宽留待 v0.6.2 落地。*
+
+### **双向城际路线矩阵（`regions.json.routes` 单点真理源）**
+
+每条双向走廊在 `regions.json.routes` 中仅定义一次，加载时由 `data.js` 自动反推出城门房间的 `travel_exits`（不在 `rooms.json` 中冗余存储）：
+
+| 双向路段 | 东端城池 / 城门 | 西端城池 / 城门 | 徒步消耗（时辰 / 饱食 / 精力） | 马车 `--carriage`（银两 / 时辰 / 饱食 / 精力） | 通行门槛 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `pingan` ↔ `changan` | `pingan` / `road` | `changan` / `ca_east_gate` | 4 时辰 / 25 / 20 | 8 两 / 2 时辰 / 12 / 10 | 西行需 `boss_defeated`；东返无锁 |
+| `changan` ↔ `tianyuan` | `changan` / `ca_west_gate` | `tianyuan` / `ty_east_gate` | 6 时辰 / 35 / 30 | 15 两 / 3 时辰 / 17 / 15 | 无硬锁（仅提示建议等级） |
+| `tianyuan` ↔ `kings_city` | `tianyuan` / `ty_west_gate` | `kings_city` / `kc_east_gate` | 8 时辰 / 45 / 35 | 22 两 / 4 时辰 / 22 / 17 | 无硬锁（仅提示建议等级） |
+| `kings_city` ↔ `scarborough` | `kings_city` / `kc_west_gate` | `scarborough` / `scar_east_gate` | 6 时辰 / 35 / 30 | 18 两 / 3 时辰 / 17 / 15 | 无硬锁（仅提示建议等级） |
+
+*注：`--carriage` 雇马车规则为耗时与饱食/精力消耗减半（向下取整），并扣除对应 `carriage_silver`；饱食/精力不足时仍可出发（触发 `travel_exhausted` 扣血至最低 1 HP，详见第 4.1 节）。*
+
+### **世界大地图迷雾规则（邻接可见 + 防剧透）**
+
+* 凡存在于 `player.explored_regions` 的城池，以及与任意已探索城池通过 `routes` 直接相邻的城池，在 `world` 指令的 `world_ascii_map`、`world_map.svg` 与 `data.regions` 中显示真实信息；更远未揭示城池统一渲染为 `[?]`，且 `data.regions` **不得暴露未揭示城池的 `id`、`name`、`theme`、`level_hint` 与 `rescue_room`**（防止提前剧透）。
+* 当前所在城池在字符图中以 `[*城名*]` 高亮（SVG 中以朱红边框高亮）。开局位于平安镇时：`[?] === [?] === [?] === [长安] === [*平安镇*]`。
+
+## **6.2 区域层房间矩阵（共 57 房，`src/data/rooms.json`）**
+
+所有房间均包含必填字段 `region_id`，并严格落在 `x ∈ [-2, 2]`（平安镇为 `5×3` 网格 `y ∈ [-1, 1]`，四座大城为 `5×5` 网格 `y ∈ [-2, 2]`；向右 `+x`，向下 `+y`）的规整网格内。`map.js` 采用按当前 `region_id` 过滤房间、动态计算包围盒并从 `exits` 自动推导 `-` / `|` 连线的数据驱动渲染器（平安镇输出 5 行、四座大城输出 9 行）。
+
+### **6.2.1 平安镇（`pingan` · `wuxia` · 10 房，向后兼容）**
+
+```text
+                           [悦来客栈] (inn)
+                                | (north)
+[城西官道] --- [西大街] --- [青石广场] --- [回春药铺] --- [镇东古井]
+ (road)     (west_street)   (square)      (pharmacy)       (well)
+                  |             |              |
+              [城郊破庙]     [振远武馆] --- [老柳巷] --- [寒舍]
+               (temple)       (dojo)        (alley)      (home)
+```
 
 | 房间 ID | 中英文名 | 坐标 | 出口连接 | can_rest / 费用 | can_train | can_refill | 场景特征与环境提示 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `home` | 寒舍 / Humble Cottage | (2, 1) | 西->alley | 是 / 0两（需 food≥10，回30% HP+自然回复） | 是 | 否 | 出生点与死斗重伤复活点；简陋旧屋，安全闭关。 |
-| `alley` | 老柳巷 / Old Willow Alley | (1, 1) | 北->pharmacy，西->dojo，东->home | 否 / - | 否 | 否 | 居民窄巷，街区回环；常驻张阿婆。 |
-| `square` | 青石广场 / Bluestone Square | (0, 0) | 北->inn，东->pharmacy，南->dojo，西->road | 是 / 0两（需 food≥10，回30% HP+自然回复） | 否 | 否 | 小镇中心，石板路与古槐树。 |
-| `inn` | 悦来客栈 / Yuelai Inn | (0, -1) | 南->square | 是 / 3两（全状态100%） | 是 | 是 | 住店全满、闭关、灌水、买干粮、店小二情报与打水微任务。 |
-| `pharmacy` | 回春药铺 / Huichun Apothecary | (1, 0) | 西->square，南->alley，东->well | 否 / - | 否 | 否 | 专卖金创药（好感≥10享8折）、接取送药微任务。 |
-| `well` | 镇东古井 / East Village Well | (2, 0) | 西->pharmacy | 是 / 0两（需 food≥10，回30% HP+自然回复） | 否 | 是 | 免费灌水、打水任务点；井旁有**歪脖子树**，仅保留"挂剑归隐"无风控重开意象（底层 `save reset --confirm`，与麻绳解绑）。 |
-| `dojo` | 振远武馆 / Zhenyuan Martial Hall | (0, 1) | 北->square，东->alley | 是 / 0两（需 food≥10，回30% HP+自然回复） | 是 | 否 | 林教头免费传艺、每日切磋、购买精铁长剑、闭关与偏院打盹。 |
-| `road` | 城西官道 / West Post Road | (-1, 0) | 东->square，西->temple | 否 / - | 否 | 否 | 野外土路，游荡泼皮无赖。 |
-| `temple` | 城郊破庙 / Ruined Temple | (-2, 0) | 东->road | 否 / - | 否 | 否 | 关底场景，`env_hints` 标注倾倒香案、腐朽横梁、昏暗油灯供智取参考，盘踞独眼刀客。 |
+| `home` | 寒舍 / Humble Cottage | (2, 1) | 西->`alley` | 是 / 0两（需 food≥10，回30% HP+自然回复） | 是 | 否 | 出生点与平安镇重伤复活点；简陋旧屋，安全闭关。 |
+| `alley` | 老柳巷 / Old Willow Alley | (1, 1) | 北->`pharmacy`，西->`dojo`，东->`home` | 否 / - | 否 | 否 | 居民窄巷，街区回环；常驻张阿婆。 |
+| `square` | 青石广场 / Bluestone Square | (0, 0) | 北->`inn`，东->`pharmacy`，南->`dojo`，西->`west_street` | 是 / 0两（需 food≥10，回30% HP+自然回复） | 否 | 否 | 小镇中心，石板路与古槐树。 |
+| `inn` | 悦来客栈 / Yuelai Inn | (0, -1) | 南->`square` | 是 / 3两（全状态100%） | 是 | 是 | 住店全满、闭关、灌水、买干粮、店小二情报与打水微任务。 |
+| `pharmacy` | 回春药铺 / Huichun Apothecary | (1, 0) | 西->`square`，南->`alley`，东->`well` | 否 / - | 否 | 否 | 专卖金创药（好感≥10享8折）、接取送药微任务。 |
+| `well` | 镇东古井 / East Village Well | (2, 0) | 西->`pharmacy` | 是 / 0两（需 food≥10，回30% HP+自然回复） | 否 | 是 | 免费灌水、打水任务点；井旁有歪脖子树，保留“挂剑归隐”重开意象（`save reset --confirm`）。 |
+| `dojo` | 振远武馆 / Zhenyuan Martial Hall | (0, 1) | 北->`square`，东->`alley` | 是 / 0两（需 food≥10，回30% HP+自然回复） | 是 | 否 | 林教头免费传艺、每日切磋、购买精铁长剑、闭关与偏院打盹。 |
+| `west_street` | 西大街 / West Street | (-1, 0) | 东->`square`，西->`road`，南->`temple` | 否 / - | 否 | 否 | 石板长街，向西直通官道、南面岔路通往破庙；*闲人*：收摊回家的货郎。 |
+| `road` | 城西官道 / West Post Road | (-2, 0) | 东->`west_street` | 否 / - | 否 | 否 | 野外土路，游荡泼皮无赖；最西端出镇官道起点（`travel changan`）。 |
+| `temple` | 城郊破庙 / Ruined Temple | (-1, 1) | 北->`west_street` | 否 / - | 否 | 否 | 关底场景，`env_hints` 标注倾倒香案、腐朽横梁、昏暗油灯供智取参考，盘踞独眼刀客。 |
 
-## 6.2 玩家初始档案（新存档与 reset 模板）
+### **6.2.2 长安（`changan` · `wuxia` · 12 房 · `5×5`）**
 
-* **初始位置**：`home`（寒舍 / Humble Cottage），`explored_rooms: ["home"]`。
+```text
+                            [终南别院]
+                                |
+             [威远镖局]  -  [醉仙楼]
+                |             |
+[开远西门] - [西市坊]   -  [钟楼广场]  -  [东市坊]   - [长乐东门]
+                |             |              |
+             [长安铁匠铺] - [济世堂]    -  [槐荫古井]
+                                             |
+                                          [青砖暗巷]
+```
+
+| 房间 ID | 中英文名 | 坐标 | 出口 (`exits`) | rest / 费用 | train | refill | `env_hints`（中 / 英）与 `ambient_hints` 街头闲人 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ca_east_gate` | 长乐东门 / Changle East Gate | (2, 0) | W:`ca_east_market` | 否 | 否 | 否 | 青砖城楼、官道石碑、来往车马 / Grey-brick gatehouse, post-road stele, passing carriages；*闲人*：拄戟打盹的东门守城兵。 |
+| `ca_east_market` | 东市坊 / East Market | (1, 0) | W:`ca_square`, E:`ca_east_gate`, S:`ca_well` | 否 | 否 | 否 | 绸缎酒幌、喧闹茶摊、青石长街 / Silk banners, lively tea stalls, bluestone avenue；*闲人*：街头顶碗杂耍艺人、摇扇闲逛的绸缎商。 |
+| `ca_sword_hall` | 终南别院 / Zhongnan Pavilion | (0, -2) | S:`ca_inn` | 否 | 是 | 否 | 苍松翠柏、试剑青石、悬剑匾额 / Ancient pines, sword-testing stone, inscribed plaque；*闲人*：一边扫落叶一边仰望牌匾的剑童。 |
+| `ca_square` | 钟楼广场 / Bell Tower Square | (0, 0) | W:`ca_west_market`, E:`ca_east_market`, N:`ca_inn`, S:`ca_pharmacy` | 是 / 0 | 否 | 否 | 飞檐钟楼、说书茶棚、四通大道 / Upturned-eave bell tower, storytelling awning, four-way plaza；*闲人*：捋须测字的算命先生、抱剑倚柱的歇脚游侠。 |
+| `ca_inn` | 醉仙楼 / Drunken Immortal Inn | (0, -1) | N:`ca_sword_hall`, S:`ca_square`, W:`ca_escort` | 是 / 5 | 是 | 是 | 雕花酒楼、红灯高悬、醇厚酒香 / Carved timber inn, hanging red lanterns, rich wine aroma；*闲人*：嗑瓜子打听长安八卦的老茶客。 |
+| `ca_pharmacy` | 济世堂 / Jishi Medical Hall | (0, 1) | N:`ca_square`, W:`ca_smithy`, E:`ca_well` | 否 | 否 | 否 | 百格药柜、悬壶金匾、浓郁草药香 / Hundred-drawer cabinet, gilded gourd plaque, herbal scent；*闲人*：鼻尖沾着药粉的捣药学徒。 |
+| `ca_west_market` | 西市坊 / West Market | (-1, 0) | W:`ca_west_gate`, E:`ca_square`, N:`ca_escort`, S:`ca_smithy` | 否 | 否 | 否 | 胡商驼队、香料货摊、江湖悬赏榜 / Caravan camels, spice stalls, Jianghu bounty board；*闲人*：盯着悬赏榜啧啧称奇的看榜闲汉。 |
+| `ca_escort` | 威远镖局 / Weiyuan Escort | (-1, -1) | S:`ca_west_market`, E:`ca_inn` | 否 | 是 | 否 | 黑色镖旗、演武木桩、整装镖车 / Black escort banners, sparring posts, loaded wagons；*闲人*：爱拍大腿讲走镖旧事的退役老镖师。 |
+| `ca_smithy` | 长安铁匠铺 / Chang'an Smithy | (-1, 1) | N:`ca_west_market`, E:`ca_pharmacy` | 否 | 否 | 否 | 炽热锻炉、淬火水槽、精钢刀剑架 / Blazing forge, quenching trough, tempered blade racks；*闲人*：满头大汗拉风箱的铁匠学徒。 |
+| `ca_west_gate` | 开远西门 / Kaiyuan West Gate | (-2, 0) | E:`ca_west_market` | 否 | 否 | 否 | 巍峨西门、漫天黄尘、清脆驼铃 / Towering west gate, swirling dust, ringing camel bells；*闲人*：查验西行路引的驿卒。 |
+| `ca_well` | 槐荫古井 / Locust Shade Well | (1, 1) | N:`ca_east_market`, W:`ca_pharmacy`, S:`ca_back_alley` | 是 / 0 | 否 | 是 | 青苔石井、老槐树荫、清冽泉水 / Mossy stone well, old locust shade, cool spring water；*闲人*：井边聊邻里琐事的洗衣妇。 |
+| `ca_back_alley` | 青砖暗巷 / Grey-Brick Alley | (1, 2) | N:`ca_well` | 否 | 否 | 否 | 斑驳高墙、潮湿青砖、昏暗灯笼 / Weathered high walls, damp flagstones, dim swaying lantern；*闲人*：墙角打盹的野猫与穿行短工。 |
+
+### **6.2.3 天元城（`tianyuan` · `crossroads` · 12 房 · `5×5`）**
+
+```text
+                                           [听雨茶楼]
+                                               |
+             [黑麦酒馆]     [万国钱庄]  -  [江南会馆]
+                |              |               |
+[西域关门] - [西坊佣兵街] - [天元集市]  -  [东坊武市] - [中原东门]
+                |              |
+             [炼金工坊]  -  [十字喷泉]
+                |
+            [星火秘术馆]
+```
+
+| 房间 ID | 中英文名 | 坐标 | 出口 (`exits`) | rest / 费用 | train | refill | `env_hints`（中 / 英）与 `ambient_hints` 街头闲人 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ty_east_gate` | 中原东门 / Central Plains Gate | (2, 0) | W:`ty_east_street` | 否 | 否 | 否 | 朱红牌楼、中原商队、关防告示 / Vermilion archway, eastern merchant wagons, border notices；*闲人*：夹着账簿念叨商队数量的东门关防书吏。 |
+| `ty_east_street` | 东坊武市 / East Martial Street | (1, 0) | W:`ty_bazaar`, E:`ty_east_gate`, N:`ty_guildhall` | 否 | 否 | 否 | 兵器货摊、镖车队列、东土游侠 / Weapon stalls, escort carts, wandering eastern swordsmen；*闲人*：提着刀鞘吐槽西方重剑太沉的逛街刀客。 |
+| `ty_teahouse` | 听雨茶楼 / Listening Rain Teahouse | (1, -2) | S:`ty_guildhall` | 是 / 5 | 是 | 是 | 竹帘雅座、清茶袅袅、丝路风闻 / Bamboo-screened booths, fragrant tea steam, Silk Road rumors；*闲人*：认真抄录西方奇闻的游学书生。 |
+| `ty_guildhall` | 江南会馆 / Jiangnan Guildhall | (1, -1) | N:`ty_teahouse`, W:`ty_exchange`, S:`ty_east_street` | 否 | 是 | 否 | 飞檐门楼、青石演武坪、门派名帖 / Sweeping eaves, bluestone courtyard, sect calling cards；*闲人*：勤快扫地、爱炫耀各派高手曾此落脚的会馆杂役。 |
+| `ty_bazaar` | 天元集市 / Tianyuan Grand Bazaar | (0, 0) | W:`ty_west_street`, E:`ty_east_street`, N:`ty_exchange`, S:`ty_fountain` | 是 / 0 | 否 | 否 | 彩布天幕、丝绸与香料、各国商旅 / Colorful canopies, silk and spices, merchants of all lands；*闲人*：高声招揽的香料吆喝客（不交易）、惊叹奇景的东西行脚客。 |
+| `ty_exchange` | 万国钱庄 / Grand Exchange | (0, -1) | E:`ty_guildhall`, S:`ty_bazaar` | 否 | 否 | 否 | 精铁栅栏、算盘与天平、各地汇票 / Iron grilles, abacus and balance scales, regional banknotes；*闲人*：排队核对汇票的南北行商。 |
+| `ty_fountain` | 十字喷泉 / Crossroads Fountain | (0, 1) | N:`ty_bazaar`, W:`ty_alchemy` | 是 / 0 | 否 | 是 | 双狮石雕喷泉、清澈水池、休憩石阶 / Twin-lion stone fountain, clear basin, resting steps；*闲人*：坐在石阶喂鸽子指路的喷泉歇脚客。 |
+| `ty_west_street` | 西坊佣兵街 / Mercenary Street | (-1, 0) | W:`ty_west_gate`, E:`ty_bazaar`, N:`ty_tavern`, S:`ty_alchemy` | 否 | 否 | 否 | 石砌拱廊、锁子甲铺、佣兵委托板 / Stone arcades, mail-armor shop, mercenary contract board；*闲人*：抛接彩球短刀的异域杂耍师、抱臂看锁子甲的挑甲佣兵。 |
+| `ty_tavern` | 黑麦酒馆 / Rye & Ale Tavern | (-1, -1) | S:`ty_west_street` | 是 / 5 | 是 | 是 | 橡木长桌、温暖壁炉、麦酒泡沫 / Oak long tables, crackling hearth, foaming rye ale；*闲人*：哼着走调西域小曲的醉醺醺吟游乐手。 |
+| `ty_alchemy` | 炼金工坊 / Alchemy Workshop | (-1, 1) | N:`ty_west_street`, E:`ty_fountain`, S:`ty_arcane_hall` | 否 | 否 | 否 | 琉璃蒸馏器、发光药瓶、奇异硫磺味 / Glass alembics, glowing phials, faint sulfur scent；*闲人*：捂着鼻子抱怨硫磺味太冲的炼金小学徒。 |
+| `ty_arcane_hall` | 星火秘术馆 / Spark Arcane Hall | (-1, 2) | N:`ty_alchemy` | 否 | 是 | 否 | 刻纹石柱、漂浮烛火、星象挂图 / Runed pillars, floating candlelights, astral charts；*闲人*：抄写符文笔记的魔法学徒。 |
+| `ty_west_gate` | 西域关门 / West Frontier Gate | (-2, 0) | E:`ty_west_street` | 否 | 否 | 否 | 巨石哨塔、西行界碑、大漠长风 / Stone watchtower, western boundary stele, desert wind；*闲人*：牵着骆驼整理水囊的西域商旅。 |
+
+### **6.2.4 君王城（`kings_city` · `western_fantasy` · 12 房 · `5×5`）**
+
+```text
+                           [圣光大教堂]
+                                |
+             [秘法高塔]  -  [白银骑士团]
+                |               |
+[海崖西门] - [秘法街区]  -  [王都广场]   -  [铁匠大街] - [狮心东门]
+                |               |               |
+             [暗影酒馆]  -  [金狮旅店]   -  [锻造行会]
+                                                |
+                                            [王城水泉]
+```
+
+| 房间 ID | 中英文名 | 坐标 | 出口 (`exits`) | rest / 费用 | train | refill | `env_hints`（中 / 英）与 `ambient_hints` 街头闲人 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `kc_east_gate` | 狮心东门 / Lionheart East Gate | (2, 0) | W:`kc_smith_street` | 否 | 否 | 否 | 巨石吊桥、金狮战旗、铁甲城卫 / Stone drawbridge, golden lion banners, mailed gate guards；*闲人*：核对进城马车税单的城门税吏。 |
+| `kc_smith_street` | 铁匠大街 / Steel Street | (1, 0) | W:`kc_royal_square`, E:`kc_east_gate`, S:`kc_smithy` | 否 | 否 | 否 | 铁砧叮当、战马栓桩、重甲军械铺 / Ringing anvils, warhorse posts, heavy armories；*闲人*：拍着战马脖子的牵马马夫、眼巴巴打量重剑铺的见习战士。 |
+| `kc_knight_hall` | 白银骑士团 / Silver Knight Hall | (0, -1) | N:`kc_cathedral`, S:`kc_royal_square`, W:`kc_mage_tower` | 否 | 是 | 否 | 银色盾徽、大理石校场、长剑架 / Silver crest, marble training yard, greatsword racks；*闲人*：一边擦亮银盾一边挺胸讲述骑士荣耀的擦甲侍童。 |
+| `kc_royal_square` | 王都广场 / Royal Square | (0, 0) | W:`kc_arcane_ward`, E:`kc_smith_street`, N:`kc_knight_hall`, S:`kc_inn` | 是 / 0 | 否 | 否 | 鹅卵石大道、王者雕像、皇家赏金榜 / Cobblestone plaza, royal statue, crown bounty board；*闲人*：摇铜铃播报消息的王都传令官、挑剔路脏却爱打听东方传闻的落魄贵族。 |
+| `kc_cathedral` | 圣光大教堂 / Cathedral of Light | (0, -2) | S:`kc_knight_hall` | 是 / 0 | 否 | 否 | 彩绘玻璃窗、圣洁烛光、静谧长椅 / Stained-glass windows, warm candlelight, quiet pews；*闲人*：默默点燃祈祷蜡烛的教区修士。 |
+| `kc_inn` | 金狮旅店 / Golden Lion Inn | (0, 1) | N:`kc_royal_square`, W:`kc_under_tavern`, E:`kc_smithy` | 是 / 8 | 是 | 是 | 鎏金招牌、柔软羽绒床、烤肉香气 / Gilded signboard, feather beds, aroma of roast meat；*闲人*：翘着靴子把抓捕通缉犯经历吹得天花乱坠的赏金猎人。 |
+| `kc_arcane_ward` | 秘法街区 / Arcane Ward | (-1, 0) | W:`kc_west_gate`, E:`kc_royal_square`, N:`kc_mage_tower`, S:`kc_under_tavern` | 否 | 否 | 否 | 悬浮提灯、羊皮卷书摊、水晶饰品 / Floating lanterns, parchment stalls, crystal trinkets；*闲人*：神秘兮兮炫耀魔法传闻（不卖货）的羊皮卷闲汉。 |
+| `kc_mage_tower` | 秘法高塔 / Arcane Spire | (-1, -1) | S:`kc_arcane_ward`, E:`kc_knight_hall` | 否 | 是 | 否 | 螺旋石阶、奥术法阵、浩瀚魔典 / Spiral stone stairs, arcane circle, towering grimoires；*闲人*：抱着厚重魔典气喘吁吁抱怨楼梯太长的守塔法师学徒。 |
+| `kc_under_tavern` | 暗影酒馆 / Shadow Cellar Tavern | (-1, 1) | N:`kc_arcane_ward`, E:`kc_inn` | 否 | 否 | 否 | 地下石窖、低语暗桌、匕首划痕 / Underground cellar, whispered tables, dagger-scarred wood；*闲人*：晃着骨骰哈哈大笑的掷骰闲客。 |
+| `kc_smithy` | 锻造行会 / Blacksmith Guild | (1, 1) | N:`kc_smith_street`, W:`kc_inn`, S:`kc_well` | 否 | 否 | 否 | 秘银熔炉、符文铁砧、大师锻造台 / Mithril furnace, runed anvil, master smithing bench；*闲人*：满脸炭灰讲解秘银锻造火花的看炉铁匠徒弟。 |
+| `kc_well` | 王城水泉 / Royal Cistern | (1, 2) | N:`kc_smithy` | 是 / 0 | 否 | 是 | 石砌蓄水池、雕花出水口、清凉井水 / Stone cistern, carved spouts, cool fresh water；*闲人*：抹汗歇脚闲聊哪家酒馆麦酒最实在的挑水杂役。 |
+| `kc_west_gate` | 海崖西门 / Sea-Cliff Gate | (-2, 0) | E:`kc_arcane_ward` | 否 | 否 | 否 | 咸湿海风、海崖驿道、白石岗楼 / Salty sea breeze, cliffside post road, white-stone guardhouse；*闲人*：裹紧披风提醒西去斯卡布罗常起大雾的海崖门卫兵。 |
+
+### **6.2.5 斯卡布罗（`scarborough` · `western_fantasy` · 11 房 · `5×5`）**
+
+```text
+                                [四季百草铺]
+                                     |
+               [迷雾灯塔]    -  [符文工坊]
+                  |                  |
+[Sea-Worn Ruins]-[海港码头] - [Scarborough Fair] - [海风大街] - [港城东门]
+                  |                  |
+               [礁石暗湾]    -  [海鸥旅店]
+                                     |
+                                [淡水石井]
+```
+*(中文拓扑：`[远古海蚀遗迹]-[海港码头] - [斯卡布罗集市] - [海风大街] - [港城东门]`)*
+
+| 房间 ID | 中英文名 | 坐标 | 出口 (`exits`) | rest / 费用 | train | refill | `env_hints`（中 / 英）与 `ambient_hints` 街头闲人 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `scar_east_gate` | 港城东门 / Harbor East Gate | (2, 0) | W:`scar_main_street` | 否 | 否 | 否 | 海盐风化白石拱门、盘旋海鸥、港城木牌 / Salt-worn white stone arch, circling gulls, harbor signpost；*闲人*：操浓重海滨口音欢迎客人的港城守门人。 |
+| `scar_main_street` | 海风大街 / Sea-Wind Avenue | (1, 0) | W:`scar_fair`, E:`scar_east_gate` | 否 | 否 | 否 | 木瓦街屋、渔网酒桶、悠扬海风钟声 / Timber-roofed houses, fishing nets, chiming sea bells；*闲人*：手指翻飞补渔网聊奇特鱼获的补网老妇。 |
+| `scar_rune_shop` | 符文工坊 / Runesmith Workshop | (0, -1) | N:`scar_herb_shop`, S:`scar_fair`, W:`scar_lighthouse` | 否 | 否 | 否 | 微光符石、刻刀与秘银线、古怪法器 / Glowing runestones, engraving chisels, arcane curios；*闲人*：盯着发光符石直揉眼睛的符文杂工。 |
+| `scar_fair` | 斯卡布罗集市 / Scarborough Fair | (0, 0) | W:`scar_harbor`, E:`scar_main_street`, N:`scar_rune_shop`, S:`scar_inn` | 是 / 0 | 否 | 否 | 满街异域商棚、吟游诗人鲁特琴声、五彩旗帜 / Exotic market stalls, bard's lute music, colorful pennants；*闲人*：拿贝壳吹嘘远古秘宝的吹嘘古董客（不卖货）、兴奋四望的远道赶集客。 |
+| `scar_herb_shop` | 四季百草铺 / Four-Herbs Apothecary | (0, -2) | S:`scar_rune_shop` | 否 | 否 | 否 | 干枯香芹、鼠尾草、迷迭香与百里香、秘药瓶 / Dried parsley, sage, rosemary and thyme, elixir vials；*闲人*：打包干草扎的药铺伙计。 |
+| `scar_inn` | 海鸥旅店 / The Seagull Inn | (0, 1) | N:`scar_fair`, W:`scar_cove`, S:`scar_well` | 是 / 10 | 是 | 是 | 海景木窗、朗姆酒桶、温暖壁炉 / Sea-view timber windows, rum casks, warm hearth；*闲人*：拍木桌高唱海员号子的唱船歌水手。 |
+| `scar_harbor` | 海港码头 / Scarborough Harbor | (-1, 0) | W:`scar_ruins`, E:`scar_fair`, N:`scar_lighthouse`, S:`scar_cove` | 否 | 否 | 否 | 远洋帆船、迷雾防波堤、通往遗迹的木栈道 / Ocean-going vessels, misty breakwater, wooden walkway to ruins；*闲人*：扛货箱喘粗气的码头搬运工、靠木桩看海鸥的望海闲客。 |
+| `scar_lighthouse` | 迷雾灯塔 / Misty Lighthouse | (-1, -1) | S:`scar_harbor`, E:`scar_rune_shop` | 否 | 是 | 否 | 悬崖白塔、旋转魔法灯火、海涛声 / Cliffside white tower, rotating arcane beacon, crashing surf；*闲人*：擦拭铜镜的灯塔见习生。 |
+| `scar_cove` | 礁石暗湾 / Smuggler's Cove | (-1, 1) | N:`scar_harbor`, E:`scar_inn` | 否 | 否 | 否 | 潮汐洞窟、搁浅残船、湿滑黑礁 / Tidal caves, wrecked hull, slick black reefs；*闲人*：提竹篮翻找漂流物提醒涨潮危险的拾荒海客。 |
+| `scar_well` | 淡水石井 / Freshwater Stone Well | (0, 2) | N:`scar_inn` | 是 / 0 | 否 | 是 | 海岸淡水泉眼、木制辘轳、清甜井水 / Coastal freshwater spring, wooden windlass, sweet well water；*闲人*：往水桶灌淡水的打水船员。 |
+| `scar_ruins` | 远古海蚀遗迹 / Sea-Worn Ruins | (-2, 0) | E:`scar_harbor` | 否 | 否 | 否 | 海蚀断柱、潮汐祭坛、残破星图石碑 / Sea-worn columns, tidal altar, shattered star-chart stele；*闲人*：举着火把张望海雾的雇佣向导。 |
+
+## **6.3 玩家初始档案（新存档与 reset 模板）**
+
+* **初始位置**：`home`（寒舍 / Humble Cottage），`explored_rooms: ["home"]`，`explored_regions: ["pingan"]`。
 * **先天四维**：开局 80 点自由分配（每项 10~30，省略则默认 `20, 20, 20, 20`）；默认面板气血 `100/100`、内力 `30/30`、精力 `80/80`、饱食度 `80/100`（若自定义根骨，气血上限与精力上限按 [Formulas_and_Schema.md](./Formulas_and_Schema.md) 公式实时计算）。
 * **初始成长与资产**：`exp: 0`、`potential: 50`、银两 **30 两**（货币字段）；初始背包含干粮 x2、**麻绳 x1**（不可掉落/出售）、**水壶 x1**（不可掉落/出售，盛水 3/3）。
 * **初始武功**：基本内功 5 级、基本剑法 5 级、基本轻功 5 级（未激发特殊武功）。
 
-## 6.3 武学清单（3 基本功 + 3 特殊武功，上限 30 级）
+## **6.4 武学清单（3 基本功 + 3 特殊武功，v0.6.1 保持不变，上限 30 级）**
 
 | 武功 ID | 中文名（默认） | 英文名（Style B） | 类别 | 关联基本功 | 核心效果与解锁招式 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -341,18 +514,49 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 | `qingyun_sword` | 青云剑法 | Azure Cloud Swordplay | 特殊剑法 | `basic_sword` | 需装备剑类武器；15 级解锁绝招 `perform qingyun`（云开雾散 / Parting Clouds，耗 25 内力，1.8 倍伤害并附带 1 招 `busy` 破绽）。 |
 | `caoshangfei_dodge` | 草上飞 | Skimming the Grass (*Caoshangfei*) | 特殊轻功 | `basic_dodge` | 提升闪避与逃跑成功率，并为翻墙、偷袭、身法类 `check` 检定提供有效等级加值。 |
 
-## 6.4 核心 NPC 清单（6 名，含战斗权限、商业分工与好感收益）
+## **6.5 NPC 清单（共 28 名：平安镇 6 名核心 + 新城 22 名核心氛围 NPC）**
+
+### **6.5.1 平安镇核心 NPC（6 名）**
 
 | NPC ID | 中英文名 | 房间 | 战斗权限与战力 | voice 口吻、商业/好感收益与关键交互 |
 | :--- | :--- | :--- | :--- | :--- |
-| `granny_zhang` | 张阿婆 / Granny Zhang | `alley` | 禁战（HP 50） | 慈祥唠叨、操心邻里；派发"寻回针线包"微任务；**好感 ≥10 时每日普通 `talk granny_zhang` 自动免费赠 1 份干粮**（触发 `affinity_perk`，与 `quest` 流程解耦）；通关后送别。 |
-| `xiaoer` | 店小二 / Inn Waiter (*Xiao'er*) | `inn` | 禁战（HP 60） | 市井圆滑、眼观六路；**出售干粮**（含 50% 回收）；派发"客栈打水"微任务；**好感 ≥10 时普通 `talk xiaoer` 透露破庙弱点**（置 `temple_intel_known = true`，首次对 Boss 战术检定一次性享 DC -2）。 |
-| `shopkeeper` | 药铺掌柜 / Apothecary Keeper | `pharmacy` | 禁战（HP 70） | 精明稳重、言辞讲究；**专卖金创药**（含 50% 回收）；派发"药铺送药"微任务；**好感 ≥10 买药享 8 折（4 两）**。 |
+| `granny_zhang` | 张阿婆 / Granny Zhang | `alley` | 禁战（HP 50） | 慈祥唠叨、操心邻里；派发“寻回针线包”微任务；**好感 ≥10 时每日普通 `talk granny_zhang` 自动免费赠 1 份干粮**（触发 `affinity_perk`，与 `quest` 流程解耦）；通关后送别并提示城西官道已通。 |
+| `xiaoer` | 店小二 / Inn Waiter (*Xiao'er*) | `inn` | 禁战（HP 60） | 市井圆滑、眼观六路；**出售干粮**（含 50% 回收）；派发“客栈打水”微任务；**好感 ≥10 时普通 `talk xiaoer` 透露破庙弱点**（置 `temple_intel_known = true`，首次对 Boss 战术检定一次性享 DC -2）。 |
+| `shopkeeper` | 药铺掌柜 / Apothecary Keeper | `pharmacy` | 禁战（HP 70） | 精明稳重、言辞讲究；**专卖金创药**（含 50% 回收）；派发“药铺送药”微任务；**好感 ≥10 买药享 8 折（4 两）**。 |
 | `master_lin` | 林教头 / Instructor Lin | `dojo` | 仅 `spar`（有效 25 级，HP 260，木剑 +4，加力 5） | 严厉沉稳、惜字如金；**出售精铁长剑**（含 50% 回收）；`talk` 免费传三套特殊武功 1 级；每日首次切磋指点（`+25 exp / +35 potential`）。 |
 | `thug` | 泼皮无赖 / Street Ruffian | `road` | `spar` / `kill`（有效 8 级，HP 90，空手） | 嚣张怯懦、见势不妙便求饶；仅 `kill` 击败（HP ≤10% 触发 `npc_beg_mercy` 当即结束战斗或击倒）得 `+40 exp / +50 potential / +5 银两`；离场满 2 时辰（16 刻）或次日刷新。 |
-| `bandit_boss` | 独眼刀客 / One-Eyed Saber Bandit | `temple` | 仅 `kill`（有效 22 级，HP 240，内力 120，鬼头刀 +10，默认加力 10，留蓝底线 25） | 粗鄙暴躁、吃暗亏必骂阵，识破偷袭则冷笑嘲讽；HP <50% 自动重斩一次，HP <35% 概率运功回气一次；支持硬刚与智取双路径；击败一次性结算 `+100 exp / +80 potential / +50 银两` 并永久退场。 |
+| `bandit_boss` | 独眼刀客 / One-Eyed Saber Bandit | `temple` | 仅 `kill`（有效 22 级，HP 240，内力 120，鬼头刀 +10，默认加力 10，留蓝底线 25） | 粗鄙暴躁、吃暗亏必骂阵，识破偷袭则冷笑嘲讽；HP <50% 自动重斩一次，HP <35% 概率运功回气一次；支持硬刚与智取双路径；击败一次性结算 `+100 exp / +80 potential / +50 银两` 并解锁西往长安。 |
 
-## 6.5 核心物品清单（5 类常规物品 + 任务物件；银两为货币字段）
+### **6.5.2 四座新城核心氛围 NPC（22 名 · `src/data/npcs.json`）**
+
+统一模板约定：`"role": "ambient"`、`allowed_modes: []`（执行 `fight` 返回 `NON_COMBAT_NPC`）、`merchant_items: []`（无商店、无任务、仅支持 `look` / `talk` / `memory add` 闲聊）、`effective_level: 0`、`hp_max: 50`、`neili_max: 0`、`weapon_atk: 0`、`default_jiali: 0`、`jiali_reserve_neili: 0`、`respawn_shichen: null`。
+
+| 城池 | 所在房间 | NPC ID | 中英文名 | `voice`（中 / 英） |
+| :--- | :--- | :--- | :--- | :--- |
+| 长安 | `ca_square` | `ca_storyteller` | 茶棚说书人 / Teahouse Storyteller | 摇扇拍木、抑扬顿挫，专讲关中江湖与终南旧闻（只说书闲聊，不卖货）。 / Rhythmic and theatrical; fans himself while spinning tales of Guanzhong Jianghu and Zhongnan legends (chat only, no wares). |
+| 长安 | `ca_inn` | `ca_drunkard` | 醉仙楼酒客 / Boasting Drinker | 满脸通红、大舌头吹牛，逢人便夸当年单挑山贼的威风。 / Flushed and slurring; boasts loudly to anyone nearby about single-handedly routing mountain bandits. |
+| 长安 | `ca_west_market` | `ca_hu_merchant` | 胡商驼夫 / Caravan Drover | 汉话带着胡音、爽朗豪迈，爱聊西行天元城的沙尘与奇货（只闲聊路况，不卖货）。 / Hearty with a Western accent; loves chatting about desert winds and curios on the road to Tianyuan (chat only, does not trade). |
+| 长安 | `ca_west_gate` | `ca_west_sentry` | 西门老卒 / West Gate Veteran | 眯眼望向西边官道，提醒出城去天元城一定要备足干粮。 / Squints down the western post road; reminds travelers heading to Tianyuan to pack plenty of rations. |
+| 长安 | `ca_back_alley` | `ca_alley_beggar` | 暗巷老乞丐 / Alley Beggar | 缩在墙根晒太阳、眼神精明，偶尔吐露几句含糊的江湖暗语。 / Slouched in a sunny corner with sharp eyes; mutters cryptic Jianghu slang now and then. |
+| 天元城 | `ty_teahouse` | `ty_silk_broker` | 丝绸掮客 / Silk Broker | 精明客套、笑眯眯，边品茶边聊长安与君王城的货价差（只谈行情，不卖货）。 / Shrewd and polite; sips tea while comparing silk prices between Chang'an and King's City (chat only, no trade). |
+| 天元城 | `ty_bazaar` | `ty_caravan_guide` | 丝路驼队向导 / Caravan Guide | 嗓音沙哑、见多识广，爱聊大漠风沙与东西方稀奇物产。 / Raspy-voiced and well-traveled; shares tales of desert storms and East-West rarities. |
+| 天元城 | `ty_exchange` | `ty_abacus_clerk` | 钱庄算盘手 / Exchange Clerk | 噼里啪啦拨着算盘，解释各地银两银币在此如何通用折算。 / Clacks an abacus briskly; explains how eastern taels and western silver coins exchange seamlessly here. |
+| 天元城 | `ty_tavern` | `ty_mercenary_boaster` | 吹牛佣兵 / Boastful Mercenary | 拍着黑麦酒杯大笑，吹嘘自己在西边见过巨龙与火球术。 / Slams his ale mug laughing, bragging about seeing dragons and fireballs out west. |
+| 天元城 | `ty_arcane_hall` | `ty_spark_novice` | 秘术见习生 / Arcane Novice | 盯着漂浮烛火出神，兴奋地讨论东方的“内力”和“魔力”是否同源。 / Stares at floating candles, excitedly debating whether eastern Neili and western Mana share one root. |
+| 天元城 | `ty_west_gate` | `ty_west_scout` | 西域斥候 / Frontier Scout | 披着风沙斗篷、干练警觉，提醒西去君王城路途遥远需备车马。 / Cloaked against the sand and alert; warns that King's City lies far west and favors a carriage. |
+| 君王城 | `kc_east_gate` | `kc_gate_halberdier` | 狮心门戟兵 / Lionheart Halberdier | 站姿笔挺、口吻威严，盘问一句来意后便提醒城内禁斗。 / Ramrod-straight and stern; challenges newcomers briefly before warning against brawling inside the walls. |
+| 君王城 | `kc_royal_square` | `kc_bard` | 广场吟游诗人 / Plaza Bard | 拨弄鲁特琴、辞藻华丽，吟唱白银骑士荣耀与王都八卦。 / Plucks a lute with florid verse, singing of Silver Knight glory and royal gossip. |
+| 君王城 | `kc_cathedral` | `kc_quiet_pilgrim` | 祈祷朝圣者 / Quiet Pilgrim | 语调轻柔虔诚，感叹圣光大教堂的彩绘玻璃能抚平旅途疲惫。 / Soft-spoken and devout; remarks how the stained glass soothes a traveler's weariness. |
+| 君王城 | `kc_inn` | `kc_gossip_squire` | 休假骑士侍从 / Off-Duty Squire | 边啃烤肉边眉飞色舞，热衷八卦骑士团比武与秘法高塔怪事。 / Chewing roast meat excitedly; loves gossiping about knightly tourneys and oddities at the Arcane Spire. |
+| 君王城 | `kc_under_tavern` | `kc_hooded_drinker` | 兜帽酒客 / Hooded Drinker | 压低帽檐、声音沙哑，在阴影里低声聊着暗巷与黑市的风声。 / Hood pulled low, raspy voice; murmurs rumors of dark alleys and black-market whispers. |
+| 斯卡布罗 | `scar_fair` | `scar_fair_bard` | 集市琴师 / Fairground Minstrel | 语气温和带点谜语味，常哼唱关于香芹、鼠尾草、迷迭香与百里香的古谣。 / Gentle and riddling; hums old ballads of parsley, sage, rosemary, and thyme. |
+| 斯卡布罗 | `scar_herb_shop` | `scar_herb_sorter` | 晒草学徒 / Herb-Sorting Apprentice | 满身清香、细声细气，如数家珍地介绍店里晒干的四种招牌香草（只闲聊，不卖货）。 / Fragrant and soft-spoken; proudly describes the shop's four signature dried herbs (chat only, does not sell). |
+| 斯卡布罗 | `scar_inn` | `scar_old_sailor` | 老水手 / Old Sailor | 叼着烟斗、嗓门粗哑，逢人便吹嘘迷雾海的幽灵船与海怪。 / Pipe clenched in teeth, gruff voice; spins tall tales of ghost ships and sea monsters in the mist. |
+| 斯卡布罗 | `scar_harbor` | `scar_fisherman` | 码头渔夫 / Harbor Fisherman | 朴实健谈，晒着渔网闲聊潮汐变化与海蚀遗迹传来的怪声。 / Plainspoken and chatty; mends nets while talking of shifting tides and strange echoes from the ruins. |
+| 斯卡布罗 | `scar_lighthouse` | `scar_lamp_keeper` | 添油灯塔仆役 / Lighthouse Keeper | 说话慢悠悠，守着旋转魔法灯火讲起海雾最浓时的奇景。 / Unhurried and calm; tends the rotating arcane beacon and recalls sights seen in the thickest sea fog. |
+| 斯卡布罗 | `scar_ruins` | `scar_ruin_scholar` | 拓碑老学者 / Relic Scholar | 戴着单边镜临摹残破星图，喃喃自语这处海蚀遗迹绝非寻常建筑。 / Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework. |
+
+## **6.6 核心物品清单（5 类常规物品 + 任务物件；银两为货币字段）**
 
 | 物品 ID | 中英文名 | 类型与售卖点 | 价格（银两） | 效果说明 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -360,13 +564,13 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 | `jinchuang_yao` | 金创药 / *Jinchuang* Healing Powder | 消耗品 · 回春药铺出售 | 5（好感≥10 折后 4；卖 2） | 立即恢复 60 气血（战中服用对手抢攻 1 招；对手 `npc_busy > 0` 时免伤并将 `npc_busy` 减 1）。 |
 | `ration` | 干粮 / Travel Rations | 消耗品 · 悦来客栈出售 | 2（卖 1） | 恢复 40 点饱食度与 20 点精力。 |
 | `hemp_rope` | 麻绳 / Hemp Rope | 初始道具（不可掉落/出售） | - | 专用于破庙爬横梁、设绊马索等沙盒与智取 `check` 检定（与歪脖子树彻底解绑）。 |
-| `water_flask` | 水壶 / Water Flask | 初始道具（不可掉落/出售） | - | 盛水容量 3/3。`use water_flask` 每口恢复 **7 点饱食度（仅当当前饱食度 <21 时生效，最高把饱食度补至 21）+ 5 点精力**；在 `well` 或 `inn` 执行 `use water_flask --refill` 免费灌满。 |
+| `water_flask` | 水壶 / Water Flask | 初始道具（不可掉落/出售） | - | 盛水容量 3/3。`use water_flask` 每口恢复 **7 点饱食度（仅当当前饱食度 <21 时生效，最高把饱食度补至 21）+ 5 点精力**；在所有 `can_refill: true` 房间执行 `use water_flask --refill` 免费灌满。 |
 
-*角色货币字段*：**银两（silver / Silver *taels*）**，记录于 `player.json.silver`，用于交易、客栈歇息（3 两）、战败搜刮（30%）与沙盒支出，不占背包物品类目。
+*角色货币字段*：**银两 / 银币（`silver`）**，记录于 `player.json.silver`，在 `wuxia` / `crossroads` 区域演绎为“银两 / Silver *taels*”，在 `western_fantasy` 区域演绎为“银币 / Silver *coins*”，不占背包物品类目。
 
 微任务临时物件（不可交易）：`sewing_kit`（针线包 / Sewing Kit）、`herb_parcel`（草药包 / Herb Parcel）、`water_bucket`（井水桶 / Bucket of Well Water）。
 
-## 6.6 日常微任务清单（src/data/quests.json，每日子时一刻重置）
+## **6.7 日常微任务清单（`src/data/quests.json`，每日子时一刻重置）**
 
 * **并发、计次与跨日规则**：玩家可同时持有多个不同 `quest_id` 的微任务（同一 `quest_id` 同时限 1 项）；每日限次统一在**交付完成时**累加；跨子时一刻保留进行中的任务与任务物件，次日交付计入次日额度。
 * **交付冲突优先级**：`talk <npc> quest [quest_id]` 支持可选 `[quest_id]` 精准指定；省略时固定**优先交付已满足条件的任务**（若同 NPC 同时有两条可交，一次按顺序结算一条并提示尚有另一项待交），无可交项时再尝试接取新任务。
@@ -379,16 +583,19 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 
 # 7. CLI 指令集、JSON 信封与枚举契约
 
-## 7.1 核心子命令清单（共 20 个顶层子命令，按 5 组归类）
+## 7.1 核心子命令清单（共 23 个顶层子命令，按 5 组归类）
 
 所有子命令均支持 `--help` 自解释参数（Windows 用 `.\llmd.cmd`，macOS/Linux 用 `./llmd`；`debug_mode: true` 下均支持附加 `--seed <n>`）：
 
 | 分组 | 子命令 | 典型调用示例 | 核心职责 |
 | :--- | :--- | :--- | :--- |
-| **存档与语言 (2)** | `save` | `.\llmd.cmd save {list/new/load/copy/delete/reset} ...` | 列出存档、新建档（`[slot_id] --name "<名号>" [--attrs str,int,con,dex] [--lang zh/en] [--stdin]`）、读档、SL 备份、删档（删激活档同步置空 `active_slot` 与舆图）与原地重置（`reset/delete` 前自动静默备份至 `.llmd/backups/`）。 |
-| | `lang` | `.\llmd.cmd lang {zh/en}` | 实时切换当前存档语言，更新 `meta.json` 并重绘 `map.svg` 与 `ascii_map`。 |
-| **感知与移动 (4)** | `look` | `.\llmd.cmd look [target_id]` | 查看房间环境、出口、在场 NPC/地面物品（含 `well` 处激活 `fetch_water` 时动态露出的 `water_bucket`）或细看目标。 |
-| | `go` | `.\llmd.cmd go {north/south/east/west}` | 移动至相邻房间，推进 1 刻、耗 1 饱食/1 精力，重绘 `map.svg` 并注入记忆。 |
+| **存档、语言与历法 (3)** | `save` | `.\llmd.cmd save {list/new/load/copy/delete/reset} ...` | 列出存档、新建档（`[slot_id] --name "<名号>" [--attrs str,int,con,dex] [--lang zh/en] [--stdin]`）、读档、SL 备份、删档（删激活档同步置空 `active_slot` 与舆图）与原地重置（`reset/delete` 前自动静默备份至 `.llmd/backups/`）。 |
+| | `lang` | `.\llmd.cmd lang {zh/en}` | 实时切换当前存档语言，更新 `meta.json` 并重绘 `map.svg`、`world_map.svg` 与 `ascii_map`。 |
+| | `timefmt` | `.\llmd.cmd timefmt {shichen/clock/auto}` | 0 刻、战中放行。实时切换当前存档历法显示格式并写入 `meta.json.time_format`。 |
+| **感知与移动 (6)** | `look` | `.\llmd.cmd look [target_id]` | 查看房间环境、出口、在场 NPC/地面物品（含 `well` 处激活 `fetch_water` 时动态露出的 `water_bucket`）与 `ambient_hints` 闲人提示，或细看目标。 |
+| | `go` | `.\llmd.cmd go {north/south/east/west}` | 移动至相邻房间，推进 1 刻、耗 1 饱食/1 精力，重绘 `map.svg` 并注入记忆；若在城门向外方向无路可走且存在城际路线，`NO_EXIT` 的 `usage_hint` 提示使用 `travel {region_id}`。 |
+| | `world` | `.\llmd.cmd world` | 0 刻、战中放行。返回已揭示城池列表（含邻接迷雾脱敏）与 `world_ascii_map`，并刷新 `game_play/image/world_map.svg`（不覆盖局部 `map.svg`）。 |
+| | `travel` | `.\llmd.cmd travel {region_id} [--carriage]` | 仅在含对应出城路线的城门/官道执行；校验 `unlock_flag` 与（若乘马车）银两；饱食/精力不足时仍可出发并扣血至最低 1 HP（触发 `travel_exhausted`）；抵达后更新 `explored_regions` / `explored_rooms`、清战前 debuff 并重绘双图。 |
 | | `status` | `.\llmd.cmd status` | 查看四维、动态状态、武功与熟练度进度、激发、加力、进行中任务（含 `action_room`/`item_id`/`desc`）及玩家记忆（数据挂载于顶层 `data`）。 |
 | | `bag` | `.\llmd.cmd bag` | 查看银两、已装备武器、常规物品、水壶剩余口数与任务物件（数据挂载于顶层 `data`）。 |
 | **养成与配置 (5)** | `train` | `.\llmd.cmd train {meditate/practice} [--skill {id}] [--shichen {1~6}]` | 在 `can_train` 房间打坐（上限或当前内力未满均可，每完成 1 时辰回满当前内力）或耗潜能练功，保留中断熟练度。 |
@@ -417,6 +624,7 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
   "lang": "zh",
   "hud": {
     "player_name": "沈浪",
+    "region_name": "平安镇",
     "room_name": "寒舍",
     "time": "庆历元年 三月初一 辰时二刻",
     "hp": "100/100",
@@ -434,10 +642,14 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
     }
   ],
   "context": {
+    "region_id": "pingan",
+    "region_theme": "wuxia",
     "room_id": "home",
     "exits": ["west"],
+    "travel_routes": [],
     "npcs": [],
     "items": [],
+    "ambient_hints": [],
     "active_combat": null,
     "memories": ["[三月初一 午时] 曾赏给店小二二两碎银，他对你颇为殷勤。"],
     "image_ref": "./image/map.svg",
@@ -452,24 +664,26 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 * **data**：顶层可选载荷字段，专用于承载 `save list`、`status`、`bag`、`trade list`、`guide {topic}`、`look {target_id}` 等查询类命令的结构化数据；非查询命令返回 `null`。  
 * **无激活存档约定**：当 `active_slot` 为 `null`（例如冷启动调用 `save list` 或 `guide`）时，`hud` 与 `context` 均为 `null`，`lang` 回退为 `config.default_language`。  
 * **gm\_hint**：平时为 `null`，每隔 `gm_hint_interval` 轮或在开战/切语节点由内核注入一行极简宪章提醒，防止长会话上下文压缩导致 GM 风格漂移。  
-* **context.ascii\_map**：采用 **5 行带 `|` 纵向连线**的紧凑字符地图，清晰区分纵横通路（避免将镇东古井与寒舍误看作南北连通），按当前 `lang` 与 `explored_rooms` 实时生成，供不支持本地 SVG 渲染的 CLI 客户端（如 Codex CLI、OpenCode）直接内联展示。
+* **context.ascii\_map**：数据驱动渲染的 **5 行带 `|` 纵向连线**紧凑字符地图（按当前 `region_id` 过滤房间、根据 `exits` 自动推导连线），按当前 `lang` 与 `explored_rooms` 实时生成，供不支持本地 SVG 渲染的 CLI 客户端直接内联展示。中文版宽度严格不超过 72 列（80 列终端零折行），英文版保证严格 5 行网格。
+* **context.travel\_routes & context.ambient\_hints**：非城门房间 `travel_routes` 为 `[]`；城门房间列出可出发的目标城 ID、名称、建议等级、是否解锁、徒步与马车消耗。`ambient_hints` 为当前语言下的街头闲人氛围提示数组（未配置时为 `[]`）。
 * **context.items（动态任务物件提示）**：当 `fetch_water` 处于激活状态、玩家位于 `well` 且背包尚无 `water_bucket` 时，`context.items` 与 `look` 自动露出 `{ id: "water_bucket", name, action_hint: "take water_bucket" }`，执行 `take water_bucket` 后自动移除。
 
 # **7.3 统一错误码与事件类型枚举表**
 
-## **错误码枚举（ok: false，退出码一律为 0）**
+## **错误码枚举（ok: false，退出码一律为 0，共 27 个）**
 
 | 错误码 (error.code) | 触发条件 |
 | :---- | :---- |
 | `NO_ACTIVE_SAVE` | 无激活存档时调用游玩命令 |
 | `SAVE_NOT_FOUND` / `SAVE_ALREADY_EXISTS` | 读档/复制/删档目标不存在，或新建槽位重名 |
-| `INVALID_ARGS` / `INVALID_LANG` / `INVALID_ATTRS` | 缺少必填参数、含路径穿越字符（`/` `\` `..`）、战中传入 `ambush`、不支持语言代码、四维配点超限或总和非 80 |
+| `INVALID_ARGS` / `INVALID_LANG` / `INVALID_ATTRS` / `INVALID_TIME_FORMAT` | 缺少必填参数、含路径穿越字符（`/` `\` `..`）、战中传入 `ambush`、不支持语言代码、四维配点超限或总和非 80、无效 `timefmt` 值或不存在的 `region_id`（错误提示不泄露未揭示城池 ID） |
 | `IN_COMBAT` / `NOT_IN_COMBAT` | 战斗中调用非白名单命令，或在非战斗状态调用战中限定动作 |
 | `NON_COMBAT_NPC` / `COMBAT_MODE_FORBIDDEN` | 攻击非战斗 NPC、对非死斗 NPC 使用战术 `check`、对林教头死斗、对 Boss 切磋或战中切换模式 |
-| `NO_EXIT` / `ENTITY_NOT_FOUND` | 移动方向无路，或目标 NPC / 物品不在当前房间或背包 |
+| `NO_EXIT` / `ENTITY_NOT_FOUND` | 移动方向无路（若在城门且有出城路线则 `usage_hint` 提示 `travel`），或目标 NPC / 物品不在当前房间或背包 |
+| `REGION_LOCKED` / `NO_TRAVEL_ROUTE` / `ALREADY_IN_REGION` | 目标路线存在未满足的 `unlock_flag`、当前房间非对应城门或无直达路线、试图 `travel` 至当前所在城池 |
 | `ACTION_FORBIDDEN_IN_ROOM` | 在不满足 `can_rest` / `can_train` / `can_refill` 的房间执行对应指令 |
 | `SKILL_REQUIREMENT_UNMET` | 未激发 `tuna_force` 调用 `exert`、未装备剑施展青云剑法、等级未达绝招门槛或超 `max_level` |
-| `INSUFFICIENT_RESOURCE` | 银两、内力、精力、饱食度（含免费打盹 `food < 10`）、潜能或水壶水量不足 |
+| `INSUFFICIENT_RESOURCE` | 银两（含 `--carriage` 雇车费）、内力、精力、饱食度（含免费打盹 `food < 10`）、潜能或水壶水量不足 |
 | `ITEM_UNDROPPABLE` | 尝试出售或丢弃不可掉落道具（麻绳、水壶、任务物件） |
 | `TARGET_ALREADY_ALERTED` | 当日已对该目标发动过战术 `check`，禁止二次偷袭 |
 | `FEATURE_DISABLED` / `SANDBOX_CAP_EXCEEDED` | 对应 `config.json` 开关关闭，或 `event-effect` 超出当日上限 |
@@ -477,7 +691,7 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 | `QUEST_LIMIT_REACHED` / `QUEST_NOT_ACTIVE` | 微任务达到当日上限、同 `quest_id` 重复接取，或未接任务直接执行 `take water_bucket` |
 | `PIN_LIMIT_EXCEEDED` | 单个实体置顶纪事已达 `max_pinned_memories_per_entity` 上限 |
 
-## **事件类型枚举（events\[\].type）**
+## **事件类型枚举（events\[\].type，共 25 个）**
 
 | 事件类型 | 触发场景与 GM 演绎指引 |
 | :---- | :---- |
@@ -487,8 +701,10 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 | `combat_boss_skill` | 独眼刀客触发重斩或运功回气 |
 | `ambush_triggered` / `ambush_spotted` | 开战首段战术劣势生效 / 识破偷袭，**强制对手按 `voice` 飙 1\~2 句江湖垃圾话** |
 | `npc_beg_mercy` | 泼皮无赖 `kill` 血量 ≤10% 讨饶认输、当即结束战斗并结算奖励 |
-| `player_defeated_rescued` | 死斗归零重伤抬回寒舍、扣 30% 银两并自动写入战败纪事 |
-| `demo_cleared` | 击败独眼刀客一次性结算、统计天数/方式/剑法等级，演绎卷尾语 |
+| `player_defeated_rescued` | 死斗归零重伤抬回当前城池 `rescue_room`、扣 30% 银两并自动写入战败纪事 |
+| `demo_cleared` / `region_unlocked` | 击败独眼刀客一次性结算、统计天数/方式/剑法等级，并解锁西往长安的官道 |
+| `region_traveled` / `region_discovered` / `travel_exhausted` | 城际旅行完成、首次踏入新城镇、饱食/精力不足强行赶路触发力竭扣血（最低保留 1 HP） |
+| `timefmt_changed` | 历法格式切换成功 |
 | `check_result` / `debuff_applied` / `debuff_expired` | 检定四档结果、战术劣势直挂成功、离场或超 2 刻自动失效 |
 | `quest_accepted` / `quest_completed` / `affinity_perk` | 微任务接交、药铺 8 折、张阿婆赠粮、店小二透露破庙弱点 |
 | `save_reset_complete` | 歪脖子树挂剑归隐重开（已完成静默备份） |
@@ -498,17 +714,17 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 # **8.1 多客户端入口与模块化 GM 宪章**
 
 * **多客户端自动加载入口（game\_play/AGENTS.md、CLAUDE.md、GEMINI.md）**：放置三份内容完全一致的 3 行入口文件，覆盖主流 Coding Agent 自动加载约定，要求开局必读 `game_master.md` 且严禁窥探脚本源码、`.llmd/` 与 `../`。  
-* **核心宪章（game\_play/game\_master.md，控制在 5KB / 约 2500 字符以内）**：采用清晰 5 大板块结构：  
+* **核心宪章（game\_play/game\_master.md，控制在 6KB / 6144 字节以内）**：采用清晰 5 大板块结构：  
   1. **绝对红线与安全传参**：唯一入口 `.\llmd.cmd` / `./llmd`，严禁读写 `.llmd/` 与上级目录，严格遵守软错误纪律；长文本优先使用全角引号或 `--stdin`（配合 PowerShell 单引号 here-string / Bash heredoc）。  
   2. **开局、配点、读档与挂剑重开**：开局先 `save list`，引导留名号与可选四维配点，歪脖子树仅以"挂剑归隐"触发 `save reset --confirm`。  
-  3. **语言跟随与 Wuxiaworld 译风**：严格跟随 JSON `"lang"` 与英文锚定词表。  
+  3. **语言跟随、区域文风与单货币异名**：严格跟随 JSON `"lang"` 与 `context.region_theme` 自动切换叙事笔法——`wuxia` 保持克制白描武侠风（英文用 Wuxiaworld 拼音风），`crossroads` 呈现丝路东西交汇感，`western_fantasy` 切换为冷峻剑与魔法奇幻风；`silver` 在 `wuxia`/`crossroads` 称“银两 / Silver taels”，在 `western_fantasy` 称“银币 / Silver coins”；明确氛围 NPC（`role: "ambient"`）与 `ambient_hints` 闲人仅作市井点缀、不提供交易或任务。  
   4. **GM 姿态、经典 MUD 排版与防漂移**：冷峻天道、遵循 `gm_hint`、固定顶部单行 HUD（含精力/饱食）、白描正文、禁 1/2/3 菜单、支持 `ambush_triggered`/`ambush_spotted` 江湖骂阵、默认以代码块原样输出 `context.ascii_map`。  
-  5. **20 子命令速查表与按需 guide**：补齐 `train --skill`、`fight --mode` 等必填参数提示，按需读取 `guide combat / sandbox / memory`。
+  5. **23 子命令速查表与按需 guide**：补齐 `world`、`travel {region_id} [--carriage]`、`timefmt {shichen|clock|auto}` 及 `train --skill`、`fight --mode` 等必填参数提示，按需读取 `guide combat / sandbox / memory`。
 
-# **8.2 视觉媒体双轨呈现（ascii\_map 默认 \+ map.svg 可选）**
+# **8.2 视觉媒体双轨呈现（ascii\_map 默认 \+ map.svg / world\_map.svg）**
 
-* 每次移动、开档、读档、重置或切语，内核同步刷新 `game_play/image/map.svg`（宣纸水墨 5x3 布局，朱红当前位置，虚线"？"迷雾，英文长名自动折行）并在 JSON 中提供 5 行带纵向连线的 `context.ascii_map`。  
-* **默认展示策略**：`game_master.md` 默认一律以代码块原样输出 `context.ascii_map`，确保在 OpenCode、Codex CLI 等所有客户端均稳定显示且不裂图；仅当玩家明确要求查看矢量图时，可提示在编辑器中打开 `./image/map.svg`。
+* 每次移动、城际旅行、开档、读档、重置或切语，内核采用**数据驱动渲染器**按当前 `region_id` 过滤房间并从 `exits` 推导连线，同步刷新局部 `game_play/image/map.svg` 与世界 `game_play/image/world_map.svg`（`world` 指令仅刷新 `world_map.svg` 而不覆盖 `map.svg`；删去当前激活档时同步清理两张 SVG）。  
+* **默认展示策略**：`game_master.md` 默认一律以代码块原样输出 `context.ascii_map`（中文不超过 72 列确保 80 列终端零折行；英文保证严格 5 行），确保在所有 CLI 客户端稳定显示；仅当玩家明确要求查看矢量图时，可提示在编辑器中打开 `./image/map.svg` 或 `./image/world_map.svg`。
 
 # **9\. 验收清单与后续演进方向**
 
@@ -526,11 +742,17 @@ Demo 以一座精简的江南小镇为舞台，通过 9 个房间、3 套武学�
 10. **置顶记忆、跨会话继承与 `gm_hint` 防漂移验收**：测试 `memory add --pin`（超 2 条返回 `PIN_LIMIT_EXCEEDED`）在 FIFO 淘汰中常驻；跨会话与多档切换无串档；长对话触发 `gm_hint` 提醒。  
 11. **双语切换、刻位精度与跨语记忆验收**：中文存档切英文验证 `Q1~Q8` 刻位、`save list` 实时渲染、`map.svg`/`ascii_map` 同步切换与 Wuxiaworld 译风直译旧记忆。
 
-# **9.2 v0.6+ 演进预留**
+12. **v0.6.1 存档平滑迁移与平安镇出镇门槛（T12）**：在 `loadSave()` 中幂等迁移 `0.5.1` 旧档，自动补全 `region_id`、`time_format`、`explored_regions` 及所有新增模板 NPC 状态并升级为 `0.6.1`（`save list` 兼容旧档摘要）；未击败独眼刀客在 `road` 执行 `travel changan` 返回 `REGION_LOCKED`；击败 Boss 触发 `region_unlocked` 后，`travel changan` 与 `--carriage` 正常通行，长安以西 3 条路线无硬锁直达斯卡布罗；无效 `region_id` 返回 `INVALID_ARGS` 且不泄露未揭示城名。
+13. **v0.6.1 双层舆图、邻接迷雾、全图对称性与氛围分层验收（T13）**：验证 `world` 仅在 `world_ascii_map`、`world_map.svg` 与 `data.regions` 中暴露已探索城池及其紧邻城池，`world_map.svg` 与局部 `map.svg` 互不覆盖且随 `save`/`lang` 同步刷新或清理；自动化脚本校验全图 57 个房间所有 `exits` 100% 双向对称、同城坐标无重叠、各城 `ascii_map` 均稳定为 5 行（中文 ≤72 列）；校验 22 名新城氛围 NPC 均支持 `look`/`talk` 且 `fight` 返回 `NON_COMBAT_NPC`，各新房间 `ambient_hints` 中英完备。
+14. **v0.6.1 跨城资源校验、防软锁与异地重伤复活（T14）**：验证 `--carriage` 银两不足返回 `INSUFFICIENT_RESOURCE` 且原位不动；验证饱食/精力不足时 `travel` 仍可出发并触发 `travel_exhausted`（最低保留 1 HP，绝不软锁）；验证 `travel` 期间跨日重置生效、保留 `+3 内力/时辰` 但不白嫖自然精力回复，抵达后记录 `entry_room` 并清除战前 debuff；通过状态注入/单元测试验证在长安、天元城、君王城、斯卡布罗死斗战败分别抬回各自 `rescue_room`。
+15. **v0.6.1 双历法实时切换、纪事动态格式化与零回归（T15）**：测试 `timefmt clock` / `shichen` / `auto` 在中英文下的输出格式，校验 `total_ke = 33` 严格对应 `辰时二刻` / `08:15`，跨 `total_ke = 96` 时两种历法日期同步进位；校验新写入纪事按当前语言与历法动态渲染而老条目平滑回退；`acceptance.test.js` 全部 T1～T11 用例 100% 保持零行为回归（`stage1.test.js` 静态数量断言同步更新为 57 房 / 28 NPC / 23 命令 / 27 错误码 / 25 事件类型）。
 
-* **单目录硬隔离分发版**：将 `src/`（含 `src/data/`）编译打包为独立二进制替换 `llmd.cmd` / `llmd`，`game_play/` 成为完全独立的绿色分发包。  
-* **多区域与门派体系**：扩展多城镇、门派拜师与阵营声望；数据量增长后在不改 CLI 协议的前提下将 `.llmd/saves/` 平滑迁移至 SQLite。  
-* **动态世界事件**：基于虚拟历法引入押镖、擂台、夜袭等周期性江湖事件。
+# **9.2 v0.6.2+ 演进路线**
+
+* **v0.6.2**：`skills.json` 泛化（`tradition`、`scaling_attr`、数据驱动 `exert`/`perform`）、放宽 30 级武功上限、长安武林门派与剧情/功能 NPC 落地。
+* **v0.6.3**：天元城东西两区功能 NPC 填充、引入 `basic_magic` 与首批西方入门斗气/法术、魔武混搭构筑闭环。
+* **v0.6.4**：`travel` 官道随机遭遇、区域化 `guides.json`、Lv 15~40 蒙特卡洛数值校准与 `docs/` 同步；中长期支持单目录绿色编译分发与 SQLite 迁移。
+* **v0.7.1 / v0.7.2**：君王城（西方王都）与斯卡布罗（西境海港与终局遗迹）剧情、势力与 Boss 内容填充。
 
 ## **相关附属文档**
 

@@ -87,9 +87,9 @@ test("Dual-track map: 5-line ascii_map with vertical connectors and no well-home
   assert.equal(lines.length, 5);
   assert.ok(lines[4].includes("[*寒舍*]"));
   assert.ok(lines[2].includes("[?]"));
-  // Line 3 must have exactly two '|' connectors (x=0 and x=1), NOT under well (x=2)
+  // Line 3 must have exactly three '|' connectors (x=-1, x=0 and x=1), NOT under well (x=2)
   const barCount = (lines[3].match(/\|/g) || []).length;
-  assert.equal(barCount, 2);
+  assert.equal(barCount, 3);
 
   const svgEn = renderSvgMap(worldData, explored, "pharmacy", "en");
   assert.ok(svgEn.includes("Jianghu Map"));

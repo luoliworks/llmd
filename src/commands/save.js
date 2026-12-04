@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
-import { removeMapSvg, writeMapSvg } from "../map.js";
+import { removeMapSvg, removeWorldMapSvg, writeMapSvg, writeWorldMapSvg } from "../map.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import {
   backupSaveSlot,
@@ -48,28 +48,34 @@ function parseAttrs(rawAttrs) {
   return { str: nums[0], int: nums[1], con: nums[2], dex: nums[3] };
 }
 
-function getActiveSaveIfPresent() {
+function getActiveSaveIfPresent({ worldData = null, config = null } = {}) {
   const activeSlot = readActiveSlot();
   if (!activeSlot || !saveExists(activeSlot)) {
     return { activeSlot: null, save: null };
   }
-  return { activeSlot, save: loadSave(activeSlot) };
+  return { activeSlot, save: loadSave(activeSlot, { worldData, config }) };
 }
 
 function handleSaveList({ config, worldData }) {
-  const { activeSlot, save } = getActiveSaveIfPresent();
+  const { activeSlot, save } = getActiveSaveIfPresent({ worldData, config });
   const ids = listSaveSlotIds();
   const saves = ids.map((id) => {
-    const s = loadSave(id);
+    const s = loadSave(id, { worldData, config });
     const slotLang = s.meta.lang === "en" ? "en" : "zh";
     const room = worldData.roomsById[s.meta.room_id];
+    const regionId = room?.region_id ?? s.meta.region_id ?? "pingan";
+    const region = worldData.regionsById?.[regionId];
+    const timeFormat = s.meta.time_format ?? config.default_time_format ?? "shichen";
+    const regionTheme = region?.theme ?? "wuxia";
     return {
       slot_id: s.meta.slot_id,
       player_name: s.meta.player_name,
       lang: slotLang,
+      region_id: regionId,
+      region_name: region ? (region.name[slotLang] ?? region.name.zh) : regionId,
       room_id: s.meta.room_id,
       room_name: room ? (room.name[slotLang] ?? room.name.zh) : s.meta.room_id,
-      time: formatVirtualTime(s.meta.virtual_time, slotLang),
+      time: formatVirtualTime(s.meta.virtual_time, slotLang, timeFormat, regionTheme),
       exp: s.meta.exp,
       updated_at: s.meta.updated_at,
       is_active: id === activeSlot,
@@ -119,10 +125,12 @@ function handleSaveNew({ args, flags, config, worldData }) {
   }
 
   const attrs = parseAttrs(flags.attrs);
-  const save = createInitialSave({ slotId, playerName, attrs, lang, worldData });
-  persistSave(slotId, save, ["meta", "player", "world", "memories"]);
+  const timeFormat = config.default_time_format ?? "shichen";
+  const save = createInitialSave({ slotId, playerName, attrs, lang, timeFormat, worldData });
+  persistSave(slotId, save, ["meta", "player", "world", "memories"], worldData);
   writeActiveSlot(slotId);
   writeMapSvg(worldData, save.player.explored_rooms, save.player.room_id, lang);
+  writeWorldMapSvg(worldData, save.player.explored_regions, save.meta.region_id, lang);
 
   return buildSuccessEnvelope({
     activeSlot: slotId,
@@ -135,10 +143,12 @@ function handleSaveNew({ args, flags, config, worldData }) {
 
 function handleSaveLoad({ args, config, worldData }) {
   const slotId = validateSlotId(args[1], { allowAutoGenerate: false });
-  const save = loadSave(slotId);
+  const save = loadSave(slotId, { worldData, config });
   const lang = save.meta.lang === "en" ? "en" : "zh";
+  const regionId = worldData.roomsById[save.player.room_id]?.region_id ?? save.meta.region_id ?? "pingan";
   writeActiveSlot(slotId);
   writeMapSvg(worldData, save.player.explored_rooms, save.player.room_id, lang);
+  writeWorldMapSvg(worldData, save.player.explored_regions, regionId, lang);
 
   return buildSuccessEnvelope({
     activeSlot: slotId,
@@ -152,7 +162,7 @@ function handleSaveLoad({ args, config, worldData }) {
 function handleSaveCopy({ args, config, worldData }) {
   const srcSlot = validateSlotId(args[1], { allowAutoGenerate: false });
   const dstSlot = validateSlotId(args[2], { allowAutoGenerate: false });
-  const srcSave = loadSave(srcSlot);
+  const srcSave = loadSave(srcSlot, { worldData, config });
 
   if (saveExists(dstSlot)) {
     throw new SoftError(
@@ -165,9 +175,9 @@ function handleSaveCopy({ args, config, worldData }) {
   const cloned = structuredClone(srcSave);
   cloned.meta.slot_id = dstSlot;
   cloned.meta.created_at = new Date().toISOString();
-  persistSave(dstSlot, cloned, ["meta", "player", "world", "memories"]);
+  persistSave(dstSlot, cloned, ["meta", "player", "world", "memories"], worldData);
 
-  const { activeSlot, save: activeSave } = getActiveSaveIfPresent();
+  const { activeSlot, save: activeSave } = getActiveSaveIfPresent({ worldData, config });
   const lang = activeSave ? activeSave.meta.lang : (config.default_language === "en" ? "en" : "zh");
   return buildSuccessEnvelope({
     activeSlot,
@@ -206,9 +216,10 @@ function handleSaveDelete({ args, flags, config, worldData }) {
   if (activeSlot === slotId) {
     writeActiveSlot(null);
     removeMapSvg();
+    removeWorldMapSvg();
     activeSlot = null;
   } else if (activeSlot && saveExists(activeSlot)) {
-    activeSave = loadSave(activeSlot);
+    activeSave = loadSave(activeSlot, { worldData, config });
   } else {
     activeSlot = null;
   }
@@ -224,7 +235,7 @@ function handleSaveDelete({ args, flags, config, worldData }) {
 }
 
 function handleSaveReset({ flags, config, worldData }) {
-  const { activeSlot, save } = getActiveSaveIfPresent();
+  const { activeSlot, save } = getActiveSaveIfPresent({ worldData, config });
   if (!activeSlot || !save) {
     throw new SoftError(
       ERROR_CODES.NO_ACTIVE_SAVE,
@@ -247,10 +258,12 @@ function handleSaveReset({ flags, config, worldData }) {
     playerName: save.player.name,
     attrs: save.player.attrs,
     lang,
+    timeFormat: config.default_time_format ?? "shichen",
     worldData,
   });
-  persistSave(activeSlot, resetSave, ["meta", "player", "world", "memories"]);
+  persistSave(activeSlot, resetSave, ["meta", "player", "world", "memories"], worldData);
   writeMapSvg(worldData, resetSave.player.explored_rooms, resetSave.player.room_id, lang);
+  writeWorldMapSvg(worldData, resetSave.player.explored_regions, resetSave.meta.region_id, lang);
 
   return buildSuccessEnvelope({
     activeSlot,
@@ -268,7 +281,7 @@ function handleSaveReset({ flags, config, worldData }) {
 
 export function handleSave({ args, flags, config, worldData }) {
   const sub = args[0];
-  const { save: activeSave } = getActiveSaveIfPresent();
+  const { save: activeSave } = getActiveSaveIfPresent({ worldData, config });
   if (activeSave?.world?.active_combat && sub !== "list" && sub !== "copy") {
     throw new SoftError(
       ERROR_CODES.IN_COMBAT,
