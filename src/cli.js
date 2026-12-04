@@ -65,8 +65,8 @@ export const COMMANDS = Object.freeze({
   },
   enable: {
     group: "cultivation",
-    usage: "enable <force|sword|dodge> <skill_id|none>",
-    description: "Enable or clear a special martial art in a slot; clamps jiali on force change.",
+    usage: "enable <force|sword|dodge|magic> <skill_id|none>",
+    description: "Enable or clear a special martial art or spell in a slot; clamps jiali on force change.",
     options: [],
   },
   jiali: {

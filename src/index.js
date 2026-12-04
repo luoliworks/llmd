@@ -27,7 +27,7 @@ import { loadSave, readActiveSlot, saveExists } from "./storage.js";
 function buildHelpData(command) {
   if (!command) {
     return {
-      overview: "LLMD CLI v0.6.2 (23 subcommands)",
+      overview: "LLMD CLI v0.6.3 (23 subcommands)",
       commands: Object.entries(COMMANDS).map(([name, meta]) => ({
         name,
         group: meta.group,

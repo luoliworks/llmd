@@ -225,5 +225,119 @@
       "zh": "盛满槐荫古井清泉的木桶，正待提回醉仙楼酿茶煮酒。",
       "en": "A wooden bucket of cool spring water from Locust Shade Well for Drunken Immortal Inn."
     }
+  },
+  {
+    "id": "oak_staff",
+    "name": { "zh": "星火法杖", "en": "Spark Oak Staff" },
+    "type": "weapon",
+    "weapon_type": "staff",
+    "atk": 18,
+    "price": 40,
+    "sell_price": 20,
+    "shop_npc": "ty_merc_captain",
+    "undroppable": false,
+    "is_quest_item": false,
+    "effects": { "atk": 18 },
+    "desc": {
+      "zh": "镶嵌微光火晶的橡木法杖（攻击力 +18），施展星火术等魔法的必备法器。",
+      "en": "An oak staff set with a glowing ember crystal (+18 ATK), required to channel Spark Bolt."
+    }
+  },
+  {
+    "id": "knight_greatsword",
+    "name": { "zh": "骑士大剑", "en": "Knight Greatsword" },
+    "type": "weapon",
+    "weapon_type": "sword",
+    "atk": 28,
+    "price": 80,
+    "sell_price": 40,
+    "shop_npc": "ty_merc_captain",
+    "undroppable": false,
+    "is_quest_item": false,
+    "effects": { "atk": 28 },
+    "desc": {
+      "zh": "西方骑士团制式双手精钢大剑（攻击力 +28），兼顾东西方剑法。",
+      "en": "A heavy western knight's greatsword (+28 ATK), compatible with eastern and western sword arts."
+    }
+  },
+  {
+    "id": "arcane_elixir",
+    "name": { "zh": "星辉秘药", "en": "Arcane Elixir" },
+    "type": "consumable",
+    "price": 18,
+    "sell_price": 9,
+    "shop_npc": "ty_alchemist",
+    "undroppable": false,
+    "is_quest_item": false,
+    "usable_in_combat": true,
+    "effects": { "hp": 160 },
+    "desc": {
+      "zh": "天元炼金工坊调制的微光秘药，战中可用，立即恢复 160 点气血。",
+      "en": "A glowing alchemical draught from Tianyuan Alchemy Workshop; usable in combat to restore 160 HP."
+    }
+  },
+  {
+    "id": "spiced_tea",
+    "name": { "zh": "西域香茶", "en": "Spiced Caravan Tea" },
+    "type": "consumable",
+    "price": 6,
+    "sell_price": 3,
+    "shop_npc": "ty_tea_host",
+    "undroppable": false,
+    "is_quest_item": false,
+    "usable_in_combat": false,
+    "effects": { "food": 45, "jingli": 55 },
+    "desc": {
+      "zh": "融汇西域香料的听雨茶楼招牌热茶，恢复 45 点饱食度与 55 点精力。",
+      "en": "Aromatic Silk Road spiced tea restoring 45 Food and 55 Jingli."
+    }
+  },
+  {
+    "id": "guild_seal",
+    "name": { "zh": "会馆印信", "en": "Guildhall Seal" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "江南会馆的青玉印信，刻着“四海同盟”四字。",
+      "en": "A green-jade seal belonging to Jiangnan Guildhall."
+    }
+  },
+  {
+    "id": "alchemy_vial",
+    "name": { "zh": "秘药琉璃瓶", "en": "Alchemy Vial" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "炼金工坊封装严密的琉璃药瓶，须亲手交予收件导师。",
+      "en": "A sealed glass vial from the Alchemy Workshop awaiting delivery."
+    }
+  },
+  {
+    "id": "fountain_jar",
+    "name": { "zh": "喷泉净水罐", "en": "Fountain Water Jar" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "盛满十字喷泉清水的陶罐，正待送回听雨茶楼煮茶。",
+      "en": "An earthen jar filled with clear water from Crossroads Fountain for the teahouse."
+    }
   }
 ]

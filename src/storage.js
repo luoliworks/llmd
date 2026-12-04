@@ -151,8 +151,13 @@ export function migrateSaveIfNeeded(slotId, save, { worldData = null, config = n
     }
   }
 
-  if (save.meta.schema_version !== "0.6.2") {
-    save.meta.schema_version = "0.6.2";
+  if (save.player?.enabled && save.player.enabled.magic === undefined) {
+    save.player.enabled.magic = null;
+    playerDirty = true;
+  }
+
+  if (save.meta.schema_version !== "0.6.3") {
+    save.meta.schema_version = "0.6.3";
     metaDirty = true;
   }
 
@@ -164,6 +169,9 @@ export function migrateSaveIfNeeded(slotId, save, { worldData = null, config = n
     "changan_intel_known",
     "changan_intel_used",
     "changan_crisis_cleared",
+    "tianyuan_intel_known",
+    "tianyuan_intel_used",
+    "tianyuan_crisis_cleared",
   ]) {
     if (save.world.flags[flagKey] === undefined) {
       save.world.flags[flagKey] = false;
@@ -272,6 +280,7 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
       force: null,
       sword: null,
       dodge: null,
+      magic: null,
     },
     jiali: 0,
     equipped_weapon: null,
@@ -301,12 +310,15 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
       changan_intel_known: false,
       changan_intel_used: false,
       changan_crisis_cleared: false,
+      tianyuan_intel_known: false,
+      tianyuan_intel_used: false,
+      tianyuan_crisis_cleared: false,
     },
     sandbox_daily_usage: createEmptySandboxUsage(Math.floor(initialTime.total_ke / 96)),
   };
 
   const meta = {
-    schema_version: "0.6.2",
+    schema_version: "0.6.3",
     slot_id: slotId,
     player_name: playerName,
     lang,

@@ -48,9 +48,9 @@ test.beforeEach(() => {
 
 test("T16: Data-driven skills schema, Lv 60 cap lift, and Zhongnan exert/perform", () => {
   const worldData = loadWorldData();
-  assert.equal(worldData.skills.length, 9);
+  assert.ok(worldData.skills.length >= 9);
   for (const sk of worldData.skills) {
-    assert.equal(sk.tradition, "wuxia");
+    assert.ok(sk.tradition === "wuxia" || sk.tradition === "western");
     assert.ok(sk.scaling_attr);
   }
   assert.equal(calcMaxSkillLevel(1250), 30);

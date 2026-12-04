@@ -11,6 +11,9 @@ const RESERVED_FLAGS = new Set([
   "changan_intel_known",
   "changan_intel_used",
   "changan_crisis_cleared",
+  "tianyuan_intel_known",
+  "tianyuan_intel_used",
+  "tianyuan_crisis_cleared",
 ]);
 
 function parseIntArg(raw, name) {

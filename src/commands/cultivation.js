@@ -11,7 +11,7 @@ import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
 
-const VALID_SLOTS = new Set(["force", "sword", "dodge"]);
+const VALID_SLOTS = new Set(["force", "sword", "dodge", "magic"]);
 
 export function handleEnable({ args, save, worldData, config, activeSlot }) {
   if (save.world.active_combat) {
@@ -28,7 +28,7 @@ export function handleEnable({ args, save, worldData, config, activeSlot }) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       "Invalid arguments for 'enable'.",
-      "Use: enable <force|sword|dodge> <skill_id|none>"
+      "Use: enable <force|sword|dodge|magic> <skill_id|none>"
     );
   }
 
@@ -41,7 +41,7 @@ export function handleEnable({ args, save, worldData, config, activeSlot }) {
       throw new SoftError(
         ERROR_CODES.INVALID_ARGS,
         `Skill '${skillArg}' is not a valid special skill for slot '${slot}'.`,
-        "Use: enable <force|sword|dodge> <skill_id|none>"
+        "Use: enable <force|sword|dodge|magic> <skill_id|none>"
       );
     }
     const owned = player.skills?.[skillArg];

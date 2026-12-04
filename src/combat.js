@@ -15,12 +15,33 @@ export function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
 }
 
-export function getPlayerCombatStats(player) {
-  const hasSword = player.equipped_weapon === "iron_sword";
-  const atkEff = hasSword
-    ? calcEffectiveLevel(player, "sword")
-    : Math.floor((player.skills?.basic_sword?.level ?? 0) / 2);
-  const weaponAtk = hasSword ? 12 : 0;
+export function getActiveAttackProfile(player, worldData = null) {
+  const weaponTpl = player.equipped_weapon ? worldData?.itemsById?.[player.equipped_weapon] : null;
+  const weaponAtk = weaponTpl?.atk ?? (player.equipped_weapon === "iron_sword" ? 12 : 0);
+  const weaponType = weaponTpl?.weapon_type ?? (player.equipped_weapon === "iron_sword" ? "sword" : null);
+
+  let atkSlot = "sword";
+  let atkEff = Math.floor((player.skills?.basic_sword?.level ?? 0) / 2);
+  let atkSkillTpl = null;
+
+  if (weaponType === "staff") {
+    atkSlot = "magic";
+    atkEff = calcEffectiveLevel(player, "magic");
+    atkSkillTpl = player.enabled?.magic ? worldData?.skillsById?.[player.enabled.magic] : null;
+  } else if (weaponType === "sword") {
+    atkSlot = "sword";
+    atkEff = calcEffectiveLevel(player, "sword");
+    atkSkillTpl = player.enabled?.sword ? worldData?.skillsById?.[player.enabled.sword] : null;
+  } else if (player.enabled?.magic && !player.enabled?.sword) {
+    atkSlot = "magic";
+    atkEff = Math.floor((player.skills?.basic_magic?.level ?? 0) / 2);
+  }
+
+  return { atkSlot, atkEff, weaponAtk, atkSkillTpl };
+}
+
+export function getPlayerCombatStats(player, worldData = null) {
+  const { atkEff, weaponAtk } = getActiveAttackProfile(player, worldData);
   const dodgeEff = calcEffectiveLevel(player, "dodge");
   return { atkEff, weaponAtk, dodgeEff };
 }
@@ -63,12 +84,11 @@ export function resolvePlayerStrike({
   isPerform = false,
   worldData = null,
 }) {
-  const { atkEff, weaponAtk } = getPlayerCombatStats(player);
+  const { atkEff, weaponAtk, atkSkillTpl } = getActiveAttackProfile(player, worldData);
   const { eff: npcEff } = getNpcCombatStats(npcTpl, activeCombat);
   const stanceMod = STANCE_MODS[stance] ?? STANCE_MODS.normal;
 
-  const swordTpl = worldData?.skillsById?.[player.enabled?.sword];
-  const performCfg = isPerform ? swordTpl?.perform : null;
+  const performCfg = isPerform ? atkSkillTpl?.perform : null;
   const performCost = performCfg?.neili_cost ?? 25;
   const performMult = performCfg?.dmg_multiplier ?? 1.8;
   const performBusy = performCfg?.busy_rounds ?? 1;
@@ -95,7 +115,7 @@ export function resolvePlayerStrike({
   let damage = 0;
 
   if (hit) {
-    const scaleAttr = swordTpl?.scaling_attr ?? "str";
+    const scaleAttr = atkSkillTpl?.scaling_attr ?? "str";
     const attrVal = player.attrs?.[scaleAttr] ?? player.attrs.str;
     const baseDmg =
       4 +

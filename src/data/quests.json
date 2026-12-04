@@ -84,5 +84,48 @@
       "zh": "替醉仙楼掌柜赴槐荫古井汲取泉水（take spring_bucket，耗 15 饱食、10 精力、推 2 刻）并提回醉仙楼。",
       "en": "Draw spring water at Locust Shade Well (take spring_bucket; costs 15 Food, 10 Jingli, 2 Ke) and bring it back to Drunken Immortal Inn."
     }
+  },
+  {
+    "id": "ty_lost_seal",
+    "name": { "zh": "寻回印信", "en": "Lost Guildhall Seal" },
+    "giver": "ty_guild_elder",
+    "type": "find_item",
+    "item_id": "guild_seal",
+    "spawn_rooms": ["ty_bazaar", "ty_east_street", "ty_fountain"],
+    "daily_limit": 2,
+    "rewards": { "exp": 50, "potential": 65, "silver": 10 },
+    "desc": {
+      "zh": "替江南会馆沈青崖寻回遗落在天元集市、东坊武市或十字喷泉的会馆印信。",
+      "en": "Recover Elder Shen's guildhall seal from Tianyuan Grand Bazaar, East Martial Street, or Crossroads Fountain."
+    }
+  },
+  {
+    "id": "ty_deliver_vial",
+    "name": { "zh": "递送秘药瓶", "en": "Deliver Alchemy Vial" },
+    "giver": "ty_alchemist",
+    "type": "deliver_item",
+    "item_id": "alchemy_vial",
+    "possible_recipients": ["ty_archmage_lin", "ty_merc_captain"],
+    "daily_limit": 3,
+    "rewards": { "exp": 45, "potential": 60, "silver": 9 },
+    "desc": {
+      "zh": "替炼金师巴尔将秘药琉璃瓶送交指定导师（星火导师艾琳或佣兵教官罗兰）。",
+      "en": "Deliver an alchemy vial from Alchemist Bal to the designated mentor (Magister Aylin or Captain Roland)."
+    }
+  },
+  {
+    "id": "ty_brew_tea",
+    "name": { "zh": "喷泉取水", "en": "Draw Fountain Water" },
+    "giver": "ty_tea_host",
+    "type": "fetch_action",
+    "item_id": "fountain_jar",
+    "action_room": "ty_fountain",
+    "action_cost": { "ke": 2, "food": 15, "jingli": 10 },
+    "daily_limit": 3,
+    "rewards": { "exp": 45, "potential": 55, "silver": 9 },
+    "desc": {
+      "zh": "替听雨茶楼掌柜赴十字喷泉取水（take fountain_jar，耗 15 饱食、10 精力、推 2 刻）并送回茶楼。",
+      "en": "Draw clear water at Crossroads Fountain (take fountain_jar; costs 15 Food, 10 Jingli, 2 Ke) and bring it back to the teahouse."
+    }
   }
 ]

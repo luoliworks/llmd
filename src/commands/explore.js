@@ -271,6 +271,7 @@ export function handleStatus({ save, worldData, activeSlot }) {
         force: calcEffectiveLevel(player, "force"),
         sword: calcEffectiveLevel(player, "sword"),
         dodge: calcEffectiveLevel(player, "dodge"),
+        magic: calcEffectiveLevel(player, "magic"),
       },
       skills,
       active_quests: activeQuests,

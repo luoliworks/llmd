@@ -858,5 +858,162 @@
     },
     "rewards": { "exp": 220, "potential": 180, "silver": 120 },
     "respawn_shichen": null
+  },
+  {
+    "id": "ty_tea_host",
+    "name": { "zh": "听雨掌柜", "en": "Teahouse Proprietor" },
+    "room_id": "ty_teahouse",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 60,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["ration", "hubing", "spiced_tea"],
+    "voice": {
+      "zh": "温文尔雅、茶香绕袖，最懂丝路往来客商的口味",
+      "en": "Refined and welcoming; knows the tastes of travelers from both ends of the Silk Road"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_guild_elder",
+    "name": { "zh": "沈青崖", "en": "Elder Shen Qingya" },
+    "room_id": "ty_guildhall",
+    "allowed_modes": ["spar"],
+    "effective_level": 38,
+    "hp_max": 420,
+    "neili_max": 220,
+    "weapon_atk": 18,
+    "default_jiali": 12,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "daily_spar_rewards": { "exp": 55, "potential": 70 },
+    "voice": {
+      "zh": "气度雍容、剑意内敛，喜与各方高手切磋印证",
+      "en": "Composed and dignified; welcomes sparring bouts to exchange East-West martial insights"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_archmage_lin",
+    "name": { "zh": "星火导师艾琳", "en": "Magister Aylin" },
+    "room_id": "ty_arcane_hall",
+    "allowed_modes": ["spar"],
+    "effective_level": 36,
+    "hp_max": 360,
+    "neili_max": 260,
+    "weapon_atk": 16,
+    "default_jiali": 12,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "teaches_skills": ["basic_magic", "spark_bolt"],
+    "daily_spar_rewards": { "exp": 55, "potential": 70 },
+    "voice": {
+      "zh": "目光清亮、言辞严谨，常将东方的“气”与西方的“奥术魔力”相互参详",
+      "en": "Sharp-eyed and scholarly; delights in comparing eastern Qi with western arcane mana"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_merc_captain",
+    "name": { "zh": "佣兵教官罗兰", "en": "Captain Roland" },
+    "room_id": "ty_west_street",
+    "allowed_modes": ["spar"],
+    "effective_level": 36,
+    "hp_max": 400,
+    "neili_max": 180,
+    "weapon_atk": 18,
+    "default_jiali": 12,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["oak_staff", "knight_greatsword"],
+    "teaches_skills": ["knight_aura", "crusader_blade", "windstep_dodge"],
+    "daily_spar_rewards": { "exp": 50, "potential": 65 },
+    "voice": {
+      "zh": "甲胄齐整、言简意赅，乐于向远来侠客传授西方骑士斗气与重剑之术",
+      "en": "Armored and crisp-spoken; gladly trains travelers in western Knight's Aura and greatsword forms"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_alchemist",
+    "name": { "zh": "炼金师巴尔", "en": "Alchemist Bal" },
+    "room_id": "ty_alchemy",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 70,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["yulu_wan", "arcane_elixir"],
+    "affinity_perk": {
+      "threshold": 10,
+      "type": "discount",
+      "rate": 0.8
+    },
+    "voice": {
+      "zh": "满袖琉璃粉尘、性情古怪热忱，对帮他跑腿的熟客格外大方",
+      "en": "Dusty with alembic powder and eccentric; generous with discounts to reliable regulars"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_tavern_keeper",
+    "name": { "zh": "黑麦老板娘", "en": "Rye Tavern Matron" },
+    "room_id": "ty_tavern",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 60,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["hubing", "spiced_tea"],
+    "affinity_perk": {
+      "threshold": 10,
+      "type": "intel",
+      "perk_name": "tianyuan_intel",
+      "flag": "tianyuan_intel_known",
+      "dc_bonus": -2
+    },
+    "voice": {
+      "zh": "爽朗泼辣、手脚麻利，最清楚西域关门外那名魔剑客的底细",
+      "en": "Brisk and sharp-tongued; knows all the weaknesses of the Spellblade lurking at the West Frontier Gate"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ty_sand_warlord",
+    "name": { "zh": "大漠魔剑客卡里姆", "en": "Desert Spellblade Karim" },
+    "room_id": "ty_west_gate",
+    "allowed_modes": ["kill"],
+    "effective_level": 40,
+    "hp_max": 480,
+    "neili_max": 240,
+    "weapon_atk": 20,
+    "default_jiali": 16,
+    "jiali_reserve_neili": 40,
+    "intel_flag": "tianyuan_intel_known",
+    "intel_used_flag": "tianyuan_intel_used",
+    "defeat_flag": "tianyuan_crisis_cleared",
+    "merchant_items": [],
+    "boss_skills": {
+      "cleave": { "hp_ratio_below": 0.5, "neili_cost": 35, "dmg_multiplier": 1.5, "max_uses": 1 },
+      "recover": { "hp_ratio_below": 0.35, "chance": 0.5, "neili_cost": 30, "heal_hp": 75, "max_uses": 1 }
+    },
+    "voice": {
+      "zh": "沙暴斗篷下剑气与火光交织，傲慢冷冽，最恨他人以阴谋暗算",
+      "en": "Cloaked in desert sand with blade and spark alike; proud, icy, and furious when outsmarted"
+    },
+    "rewards": { "exp": 320, "potential": 260, "silver": 180 },
+    "respawn_shichen": null
   }
 ]

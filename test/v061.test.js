@@ -94,7 +94,7 @@ test("T12: 0.5.1->0.6.1 save migration, boss_defeated lock, and 5-city travel", 
   const migratedMeta = readSlotJson("t12", "meta");
   const migratedPlayer = readSlotJson("t12", "player");
   const migratedWorld = readSlotJson("t12", "world");
-  assert.equal(migratedMeta.schema_version, "0.6.2");
+  assert.equal(migratedMeta.schema_version, "0.6.3");
   assert.equal(migratedMeta.region_id, "pingan");
   assert.equal(migratedMeta.time_format, "shichen");
   assert.deepEqual(migratedPlayer.explored_regions, ["pingan"]);

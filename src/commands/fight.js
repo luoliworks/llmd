@@ -1,5 +1,6 @@
 import {
   calcFleeRate,
+  getActiveAttackProfile,
   grantMasterLinDailySpar,
   handlePlayerDefeatedRescued,
   resolveNpcStrike,
@@ -187,21 +188,21 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
   // Action pre-checks before mutating combat state
   const activeForceTpl = player.enabled?.force ? worldData.skillsById[player.enabled.force] : null;
   const activeExertCfg = activeForceTpl?.exert?.recover ?? null;
-  const activeSwordTpl = player.enabled?.sword ? worldData.skillsById[player.enabled.sword] : null;
-  const activePerformCfg = activeSwordTpl?.perform ?? null;
+  const { atkSkillTpl } = getActiveAttackProfile(player, worldData);
+  const activePerformCfg = atkSkillTpl?.perform ?? null;
 
   if (action === "perform") {
-    const swordLvl = activeSwordTpl ? (player.skills?.[activeSwordTpl.id]?.level ?? 0) : 0;
+    const atkLvl = atkSkillTpl ? (player.skills?.[atkSkillTpl.id]?.level ?? 0) : 0;
     const weaponTpl = player.equipped_weapon ? worldData.itemsById[player.equipped_weapon] : null;
-    const reqWeaponType = activeSwordTpl?.requires_weapon_type;
+    const reqWeaponType = atkSkillTpl?.requires_weapon_type;
     const weaponOk = !reqWeaponType || weaponTpl?.weapon_type === reqWeaponType;
-    if (!activePerformCfg || !weaponOk || swordLvl < activePerformCfg.unlock_level) {
+    if (!activePerformCfg || !weaponOk || atkLvl < activePerformCfg.unlock_level) {
       throw new SoftError(
         ERROR_CODES.SKILL_REQUIREMENT_UNMET,
         activePerformCfg
-          ? `${activePerformCfg.name.en} (perform) requires ${activeSwordTpl.id} enabled (level >= ${activePerformCfg.unlock_level})${reqWeaponType ? ` and a ${reqWeaponType} equipped` : ""}.`
-          : "No special attack (perform) available for your currently enabled martial art.",
-        "Equip the matching weapon, enable a sword art, and reach its unlock level."
+          ? `${activePerformCfg.name.en} (perform) requires ${atkSkillTpl.id} enabled (level >= ${activePerformCfg.unlock_level})${reqWeaponType ? ` and a ${reqWeaponType} equipped` : ""}.`
+          : "No special attack (perform) available for your currently equipped weapon and enabled skill.",
+        "Equip the matching weapon (sword or staff), enable a martial art/spell, and reach its unlock level."
       );
     }
     if (player.stats.neili < activePerformCfg.neili_cost) {

@@ -193,5 +193,120 @@
       "zh": "终南别院中阶轻功身法，上限 60 级，显著提升闪避、逃跑率与身法检定表现。",
       "en": "Zhongnan Pavilion's intermediate Qinggong (up to level 60), boosting evasion, flee rate, and Dexterity checks."
     }
+  },
+  {
+    "id": "basic_magic",
+    "name": { "zh": "基础冥想术", "en": "Basic Arcana" },
+    "tradition": "western",
+    "category": "basic",
+    "slot": "magic",
+    "base_skill": null,
+    "attr": "int",
+    "scaling_attr": "int",
+    "max_level": 60,
+    "requires_weapon_type": null,
+    "meditate_gain": null,
+    "exert": null,
+    "perform": null,
+    "desc": {
+      "zh": "西方奥术入门冥想法门，以悟性驾驭魔力，提升法杖施法威力并制约特殊魔法上限。",
+      "en": "Foundational western arcane meditation governed by Intelligence; empowers staff spellcasting and caps special magic."
+    }
+  },
+  {
+    "id": "knight_aura",
+    "name": { "zh": "骑士斗气", "en": "Knight's Aura" },
+    "tradition": "western",
+    "category": "special",
+    "slot": "force",
+    "base_skill": "basic_force",
+    "attr": "con",
+    "scaling_attr": "con",
+    "max_level": 60,
+    "requires_weapon_type": null,
+    "meditate_gain": { "base": 14, "con_div": 8 },
+    "exert": {
+      "recover": { "neili_cost": 22, "heal_hp": 70 }
+    },
+    "unlocks_exert": "recover",
+    "perform": null,
+    "desc": {
+      "zh": "西方骑士团锤炼体魄的斗气法门（可与东方剑法/轻功混搭），打坐增益 14 + floor(根骨/8)，解锁 exert recover（耗 22 内力回 70 气血）。",
+      "en": "Western knightly aura art (compatible with eastern martial arts); meditation gains 14 + floor(CON/8) and exert recover heals 70 HP for 22 Neili."
+    }
+  },
+  {
+    "id": "spark_bolt",
+    "name": { "zh": "星火术", "en": "Spark Bolt" },
+    "tradition": "western",
+    "category": "special",
+    "slot": "magic",
+    "base_skill": "basic_magic",
+    "attr": "int",
+    "scaling_attr": "int",
+    "max_level": 60,
+    "requires_weapon_type": "staff",
+    "meditate_gain": null,
+    "exert": null,
+    "unlocks_exert": null,
+    "perform": {
+      "id": "arcane_flare",
+      "name": { "zh": "星火燎原", "en": "Arcane Flare" },
+      "unlock_level": 15,
+      "neili_cost": 30,
+      "dmg_multiplier": 2.1,
+      "busy_rounds": 1
+    },
+    "desc": {
+      "zh": "天元星火秘术馆入门塑能魔法，需持法杖并按悟性结算伤害；15 级解锁「星火燎原」（耗 30 内力，2.1 倍伤害 + 1 招 busy）。",
+      "en": "Spark Arcane Hall evocation spell (requires a staff, scales with Intelligence); unlocks Arcane Flare at level 15 (30 Neili, 2.1x damage, 1 busy)."
+    }
+  },
+  {
+    "id": "crusader_blade",
+    "name": { "zh": "十字斩剑术", "en": "Cross-Slash Blade" },
+    "tradition": "western",
+    "category": "special",
+    "slot": "sword",
+    "base_skill": "basic_sword",
+    "attr": "str",
+    "scaling_attr": "str",
+    "max_level": 60,
+    "requires_weapon_type": "sword",
+    "meditate_gain": null,
+    "exert": null,
+    "unlocks_exert": null,
+    "perform": {
+      "id": "cross_slash",
+      "name": { "zh": "十字裂空斩", "en": "Cross-Slash Cleave" },
+      "unlock_level": 18,
+      "neili_cost": 32,
+      "dmg_multiplier": 1.95,
+      "busy_rounds": 1
+    },
+    "desc": {
+      "zh": "西方重剑佣兵剑术，需装备剑类武器；18 级解锁「十字裂空斩」（耗 32 内力，1.95 倍伤害 + 1 招 busy）。",
+      "en": "Western mercenary greatsword art (requires a sword); unlocks Cross-Slash Cleave at level 18 (32 Neili, 1.95x damage, 1 busy)."
+    }
+  },
+  {
+    "id": "windstep_dodge",
+    "name": { "zh": "疾风步", "en": "Zephyr Step" },
+    "tradition": "western",
+    "category": "special",
+    "slot": "dodge",
+    "base_skill": "basic_dodge",
+    "attr": "dex",
+    "scaling_attr": "dex",
+    "max_level": 60,
+    "requires_weapon_type": null,
+    "meditate_gain": null,
+    "exert": null,
+    "unlocks_exert": null,
+    "perform": null,
+    "desc": {
+      "zh": "西方斥候与魔剑客惯用的迅捷身法，上限 60 级，显著提升闪避与逃跑成功率。",
+      "en": "Swift western skirmisher footwork (up to level 60) that boosts evasion and flee rate."
+    }
   }
 ]
