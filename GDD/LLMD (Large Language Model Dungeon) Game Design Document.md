@@ -2,7 +2,7 @@
 
 **文档版本**：v0.6.1（两层地图架构、五城骨架与双历法规格版）  
 **更新日期**：2026-12-03  
-文档状态：v0.5.1 已落地实现；v0.6.1 增量规格待实施  
+文档状态：已落地实现（v0.6.1 内核与全部 38 条自动化/验收测试通过，持续演进维护）  
 核心定位：基于 BYO-Agent（自带现成 AI Agent 作为交互运行时）与极简确定性 CLI 内核的单机文字 RPG（中文默认，支持无缝切换英文，东武侠西玄幻双文化走廊）
 
 # **1\. 项目概述与核心设计哲学**
@@ -34,7 +34,7 @@ LLMD（Large Language Model Dungeon）是一款单机武侠文字 RPG，旨在�
 # **1.4 v0.6.1 版本目标、工程红线与演进路线**
 
 * **v0.6.1 核心目标**：
-  1. **两层地图架构**：新增 `src/data/regions.json`，将现有平安镇 9 房无缝归入 `pingan` 区域，并在世界横轴上铺开“东武侠、西玄幻”的五城丝路走廊（平安镇、长安、天元城、君王城、斯卡布罗）。
+  1. **两层地图架构**：新增 `src/data/regions.json`，将现有平安镇（扩展至 10 房，新增西大街）无缝归入 `pingan` 区域，并在世界横轴上铺开“东武侠、西玄幻”的五城丝路走廊（平安镇、长安、天元城、君王城、斯卡布罗）。
   2. **四座新城骨架与轻重分层氛围设计**：补齐 47 个新房间（连同平安镇 10 房共 57 房）的坐标、双向出口、能力矩阵、双语 `env_hints` 与 `ambient_hints`；同时在 `src/data/npcs.json` 中投放 **22 名核心市井氛围 NPC**（总计 28 名 NPC），其余约 2/3 的街头闲人作为房间的 `ambient_hints` 供 GM 渲染，兼顾交互质感与零冗余存档状态。
   3. **城际交互、双历法与数据驱动舆图**：新增 `world`、`travel`、`timefmt` 三条顶层 CLI 子命令（20 → 23 条），将 `map.js` 改造为按 `region_id` 过滤的数据驱动渲染器并拆分 `world_map.svg`，实现 `0.5.1 → 0.6.1` 存档平滑迁移与跨城就近复活。
 * **v0.6.1 严格工程红线（非目标）**：
@@ -276,7 +276,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 # **4.5 长线江湖记忆架构（硬数值 \+ 软纪事 \+ 置顶机制）**
 
 * **写入与置顶**：`.\llmd.cmd memory add --target <id> [--pin] [--stdin] "<一句话纪事>"`。单条中文不超过 30 字（英文不超过 20 词），严禁流水账；`--pin` 标记的置顶纪事（每实体最多 2 条）免于 FIFO 淘汰，专用于"结仇、诺言、外号"等关键事实。  
-* **硬事件内核自动记录**：首次向林教头拜师学艺、死斗战败抬回寒舍、击败独眼刀客三类里程碑事件，由内核自动写入 `memories.json`，不完全依赖 AI 自觉。  
+* **硬事件内核自动记录**：首次向林教头拜师学艺、死斗战败抬回当前城池复活点（`rescue_room`）、击败独眼刀客三类里程碑事件，由内核自动写入 `memories.json`，不完全依赖 AI 自觉。  
 * **自动注入与跨语兼容**：`go`、`look`、`talk`、`fight`、`status`、`save load` 自动将关联实体纪事注入 `context.memories`，支持中英混合存储并由 LLM 以当前存档语言自然演绎。
 
 # **5\. 双语本地化架构（中文默认 / 英文支持）**
@@ -664,7 +664,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 * **data**：顶层可选载荷字段，专用于承载 `save list`、`status`、`bag`、`trade list`、`guide {topic}`、`look {target_id}` 等查询类命令的结构化数据；非查询命令返回 `null`。  
 * **无激活存档约定**：当 `active_slot` 为 `null`（例如冷启动调用 `save list` 或 `guide`）时，`hud` 与 `context` 均为 `null`，`lang` 回退为 `config.default_language`。  
 * **gm\_hint**：平时为 `null`，每隔 `gm_hint_interval` 轮或在开战/切语节点由内核注入一行极简宪章提醒，防止长会话上下文压缩导致 GM 风格漂移。  
-* **context.ascii\_map**：数据驱动渲染的 **5 行带 `|` 纵向连线**紧凑字符地图（按当前 `region_id` 过滤房间、根据 `exits` 自动推导连线），按当前 `lang` 与 `explored_rooms` 实时生成，供不支持本地 SVG 渲染的 CLI 客户端直接内联展示。中文版宽度严格不超过 72 列（80 列终端零折行），英文版保证严格 5 行网格。
+* **context.ascii\_map**：数据驱动渲染的带 `|` 纵向连线紧凑字符地图（按当前 `region_id` 过滤房间、动态计算包围盒并从 `exits` 自动推导连线；输出 `2 * rows - 1` 行：平安镇 5 行、四座大城 9 行），按当前 `lang` 与 `explored_rooms` 实时生成，供不支持本地 SVG 渲染的 CLI 客户端直接内联展示。中文版宽度严格不超过 72 列（80 列终端零折行）。
 * **context.travel\_routes & context.ambient\_hints**：非城门房间 `travel_routes` 为 `[]`；城门房间列出可出发的目标城 ID、名称、建议等级、是否解锁、徒步与马车消耗。`ambient_hints` 为当前语言下的街头闲人氛围提示数组（未配置时为 `[]`）。
 * **context.items（动态任务物件提示）**：当 `fetch_water` 处于激活状态、玩家位于 `well` 且背包尚无 `water_bucket` 时，`context.items` 与 `look` 自动露出 `{ id: "water_bucket", name, action_hint: "take water_bucket" }`，执行 `take water_bucket` 后自动移除。
 
@@ -724,26 +724,26 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 # **8.2 视觉媒体双轨呈现（ascii\_map 默认 \+ map.svg / world\_map.svg）**
 
 * 每次移动、城际旅行、开档、读档、重置或切语，内核采用**数据驱动渲染器**按当前 `region_id` 过滤房间并从 `exits` 推导连线，同步刷新局部 `game_play/image/map.svg` 与世界 `game_play/image/world_map.svg`（`world` 指令仅刷新 `world_map.svg` 而不覆盖 `map.svg`；删去当前激活档时同步清理两张 SVG）。  
-* **默认展示策略**：`game_master.md` 默认一律以代码块原样输出 `context.ascii_map`（中文不超过 72 列确保 80 列终端零折行；英文保证严格 5 行），确保在所有 CLI 客户端稳定显示；仅当玩家明确要求查看矢量图时，可提示在编辑器中打开 `./image/map.svg` 或 `./image/world_map.svg`。
+* **默认展示策略**：`game_master.md` 默认一律以代码块原样输出 `context.ascii_map`（中文不超过 72 列确保 80 列终端零折行；英文按区域网格稳定输出对应行数：平安镇 5 行、四座大城 9 行），确保在所有 CLI 客户端稳定显示；仅当玩家明确要求查看矢量图时，可提示在编辑器中打开 `./image/map.svg` 或 `./image/world_map.svg`。
 
 # **9\. 验收清单与后续演进方向**
 
-# **9.1 Demo v0.5.1 核心验收用例（11 条）**
+# **9.1 核心验收用例（v0.5.1 T1～T11 + v0.6.1 T12～T15，共 15 条）**
 
 1. **沙箱隔离、多入口加载与四维配点验收**：在工作区仅打开 `game_play/`，验证自动加载 `game_master.md` 且写入 `.llmd/` 无沙箱越权拦截；`save new` 测试自定义 80 点四维、路径穿越字符拦截（返回 `INVALID_ARGS`）与省略 `slot_id` 自动生成，验证冷启动 `save list` 的 `data` 载荷与 `hud: null`，验证新版 HUD（30 两、精力/饱食）且无 1/2/3 菜单。  
 2. **Windows PowerShell 编码与特殊字符安全通道验收**：在 Windows PowerShell 7（及配置 UTF-8 的 5.1）下以 `.\llmd.cmd` 运行，通过单引号 here-string 管道测试含中文与英文引号/特殊字符的 `memory add --stdin` 与 `--name`，确认无乱码、无截断且 JSON 合法。  
-3. **9 房能力矩阵、双轨舆图与水壶/商店分工验收**：遍历 9 房验证 `map.svg` 与 5 行带连线 `ascii_map` 同步更新；验证武馆买剑、客栈买干粮、药铺专卖金创药及 50% 回收；验证 `use water_flask`（饱食 ≥21 时仅回 \+5 精力不涨饱食）与 `--refill` 灌满，且麻绳/水壶不可售。  
+3. **10 房能力矩阵、双轨舆图与水壶/商店分工验收**：遍历 10 房验证 `map.svg` 与 5 行带连线 `ascii_map` 同步更新；验证武馆买剑、客栈买干粮、药铺专卖金创药及 50% 回收；验证 `use water_flask`（饱食 ≥21 时仅回 \+5 精力不涨饱食）与 `--refill` 灌满，且麻绳/水壶不可售。  
 4. **日常微任务并发、跨日与好感收益闭环验收**：验证同时接取多条不同微任务（同 ID 限 1 项）、跨日保留任务物、交付时计次（针线包 1 次/日、送药 3 次/日、打水 3 次/日）与同 NPC 优先交付冲突消歧；刷好感 ≥10 验证药铺 8 折、普通 `talk` 触发张阿婆赠粮与店小二破庙弱点一次性 DC \-2。  
 5. **侠客行武学、数值公式、回蓝与节流验收**：免费向林教头学 3 套武功 1 级（自动写拜师纪事）-\> 切磋指点（+25 exp / \+35 potential）-\> `enable` 激发（验证切换内功截断 `jiali`、未激发吐纳诀禁 `exert`）-\> `train --shichen` 验证升级消耗公式、中断保留 `progress`、上限封顶后空蓝仍可打坐回满、打坐 `hp_max` 顺涨与 2% 走火入魔 \-\> 免费打盹需 `food >= 10` 并结算自然回复（+10 精力/+6 内力）、每推进 1 时辰自然回 \+5 精力/+3 内力、切日子时一刻（`total_ke` 跨 96 整数倍）重置每日计数。  
 6. **战斗权限、白名单、动作节奏与服药/战中 check 验收**：验证非战斗 NPC 禁战、林教头仅 `spar`、Boss 仅 `kill`、泼皮 `kill` 至 ≤10% 讨饶当即胜出；验证 `jiali` 扣蓝与 Boss 25 蓝保底线；验证 `fight --action perform` 结算后暂停、战中服药遇对手 `busy` 免伤并扣减 `npc_busy`、逃跑后对手满血；战中尝试 `go` 返回 `IN_COMBAT`，而 `guide/lang/save copy/memory add` 正常放行。  
 7. **智取 Boss、护栏、垃圾话与通关闭环验收**：验证 `check` 修正公式、`--target` 合法性校验、战中禁 `ambush`、`--tactic` 强制最低 DC 14（含一次性破庙情报 DC \-2）、无论成败均写 `alerted` 禁二次偷袭、战外 Debuff 离场或超 2 刻失效而开战后移交 `active_combat` 停表、关 `enable_sandbox_effects` 仍可智取；验证 Boss 骂阵、重斩/回气 AI、击败结算、`demo_cleared` 结语与镇民庆贺。  
-8. **死斗抬回寒舍、删档清理与挂剑归隐静默备份验收**：死斗归零验证不扣 `exp`/武功、自动抬回寒舍（扣 30% 银两、推 2 时辰、自动写战败纪事）；古井歪脖子树"挂剑归隐"触发 `save reset --confirm`，验证 `.llmd/backups/` 生成静默备份且状态与地图重置回 Day 1；验证删除当前激活档时 `active_slot` 置空并清理旧 `map.svg`。  
+8. **死斗抬回寒舍、删档清理与挂剑归隐静默备份验收**：死斗归零验证不扣 `exp`/武功、自动抬回寒舍（扣 30% 银两、推 2 时辰、自动写战败纪事）；古井歪脖子树"挂剑归隐"触发 `save reset --confirm`，验证 `.llmd/backups/` 生成静默备份且状态与地图重置回 Day 1；验证删除当前激活档时 `active_slot` 置空并清理旧 `map.svg` 与 `world_map.svg`。  
 9. **沙盒红线、绝对值上限与软错误验收**：验证 `max_hp_change` 累计绝对值、`max_affinity_change` 分 NPC 计费、`sb_` Flag 前缀及拒绝覆写 `boss_defeated` / `temple_intel_*`；所有拒绝均返回退出码 0。  
 10. **置顶记忆、跨会话继承与 `gm_hint` 防漂移验收**：测试 `memory add --pin`（超 2 条返回 `PIN_LIMIT_EXCEEDED`）在 FIFO 淘汰中常驻；跨会话与多档切换无串档；长对话触发 `gm_hint` 提醒。  
 11. **双语切换、刻位精度与跨语记忆验收**：中文存档切英文验证 `Q1~Q8` 刻位、`save list` 实时渲染、`map.svg`/`ascii_map` 同步切换与 Wuxiaworld 译风直译旧记忆。
 
 12. **v0.6.1 存档平滑迁移与平安镇出镇门槛（T12）**：在 `loadSave()` 中幂等迁移 `0.5.1` 旧档，自动补全 `region_id`、`time_format`、`explored_regions` 及所有新增模板 NPC 状态并升级为 `0.6.1`（`save list` 兼容旧档摘要）；未击败独眼刀客在 `road` 执行 `travel changan` 返回 `REGION_LOCKED`；击败 Boss 触发 `region_unlocked` 后，`travel changan` 与 `--carriage` 正常通行，长安以西 3 条路线无硬锁直达斯卡布罗；无效 `region_id` 返回 `INVALID_ARGS` 且不泄露未揭示城名。
-13. **v0.6.1 双层舆图、邻接迷雾、全图对称性与氛围分层验收（T13）**：验证 `world` 仅在 `world_ascii_map`、`world_map.svg` 与 `data.regions` 中暴露已探索城池及其紧邻城池，`world_map.svg` 与局部 `map.svg` 互不覆盖且随 `save`/`lang` 同步刷新或清理；自动化脚本校验全图 57 个房间所有 `exits` 100% 双向对称、同城坐标无重叠、各城 `ascii_map` 均稳定为 5 行（中文 ≤72 列）；校验 22 名新城氛围 NPC 均支持 `look`/`talk` 且 `fight` 返回 `NON_COMBAT_NPC`，各新房间 `ambient_hints` 中英完备。
+13. **v0.6.1 双层舆图、邻接迷雾、全图对称性与氛围分层验收（T13）**：验证 `world` 仅在 `world_ascii_map`、`world_map.svg` 与 `data.regions` 中暴露已探索城池及其紧邻城池，`world_map.svg` 与局部 `map.svg` 互不覆盖且随 `save`/`lang` 同步刷新或清理；自动化脚本校验全图 57 个房间所有 `exits` 100% 双向对称、同城坐标无重叠、平安镇 `ascii_map` 为 5 行、四座大城为 9 行（中文 ≤72 列）；校验 22 名新城氛围 NPC 均支持 `look`/`talk` 且 `fight` 返回 `NON_COMBAT_NPC`，各新房间 `ambient_hints` 中英完备。
 14. **v0.6.1 跨城资源校验、防软锁与异地重伤复活（T14）**：验证 `--carriage` 银两不足返回 `INSUFFICIENT_RESOURCE` 且原位不动；验证饱食/精力不足时 `travel` 仍可出发并触发 `travel_exhausted`（最低保留 1 HP，绝不软锁）；验证 `travel` 期间跨日重置生效、保留 `+3 内力/时辰` 但不白嫖自然精力回复，抵达后记录 `entry_room` 并清除战前 debuff；通过状态注入/单元测试验证在长安、天元城、君王城、斯卡布罗死斗战败分别抬回各自 `rescue_room`。
 15. **v0.6.1 双历法实时切换、纪事动态格式化与零回归（T15）**：测试 `timefmt clock` / `shichen` / `auto` 在中英文下的输出格式，校验 `total_ke = 33` 严格对应 `辰时二刻` / `08:15`，跨 `total_ke = 96` 时两种历法日期同步进位；校验新写入纪事按当前语言与历法动态渲染而老条目平滑回退；`acceptance.test.js` 全部 T1～T11 用例 100% 保持零行为回归（`stage1.test.js` 静态数量断言同步更新为 57 房 / 28 NPC / 23 命令 / 27 错误码 / 25 事件类型）。
 
