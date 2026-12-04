@@ -16,6 +16,7 @@ import { handleGift } from "./commands/gift.js";
 import { handleTake, handleTrade, handleUse } from "./commands/items.js";
 import { handleLang } from "./commands/lang.js";
 import { handleMemory } from "./commands/memory.js";
+import { handleParty } from "./commands/party.js";
 import { handleSave } from "./commands/save.js";
 import { handleTalk } from "./commands/talk.js";
 import { handleTimefmt, handleTravel, handleWorld } from "./commands/world.js";
@@ -221,6 +222,9 @@ export async function runCli(argv = process.argv.slice(2)) {
           break;
         case "gift":
           env = handleGift(ctx);
+          break;
+        case "party":
+          env = handleParty(ctx);
           break;
         case "enable":
           env = handleEnable(ctx);

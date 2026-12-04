@@ -97,7 +97,7 @@ export function handleLook({ args, save, worldData, activeSlot }) {
     data = serializeRoomData(room, save, worldData, lang);
   } else {
     const npcState = save.world.npcs?.[targetId];
-    if (isNpcInWorldRoom(npcState, room.id)) {
+    if (isNpcInWorldRoom(npcState, room.id) || npcState?.membership === "party") {
       const tpl = getNpcTemplate(save.world, targetId, worldData);
       const aff = npcState.affinity ?? 0;
       const tier = getAffinityTier(aff);

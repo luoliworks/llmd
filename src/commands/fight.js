@@ -1,9 +1,11 @@
 import { adjustNpcAffinity, adjustPlayerAlignment } from "../affinity.js";
 import {
+  calcEnemySplashDamage,
   calcFleeRate,
   getActiveAttackProfile,
   grantMasterLinDailySpar,
   handlePlayerDefeatedRescued,
+  resolveAllyStrike,
   resolveNpcStrike,
   resolvePlayerStrike,
   restoreNpcFull,
@@ -14,11 +16,12 @@ import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { calcEffectiveLevel } from "../formulas.js";
 import { addMemoryEntry } from "../memories.js";
+import { applyFieldCareHeal, calcPrisonerNeiliCost } from "../party.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { persistSave } from "../storage.js";
 import { advanceTime, KE_PER_SHICHEN } from "../time.js";
 
-const VALID_ACTIONS = new Set(["attack", "perform", "exert", "flee"]);
+const VALID_ACTIONS = new Set(["attack", "perform", "exert", "flee", "summon"]);
 const VALID_MODES = new Set(["spar", "kill"]);
 
 function handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang }) {
@@ -131,6 +134,8 @@ function handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang
     }
   }
 
+  applyFieldCareHeal(save, worldData, events, lang);
+
   return { ended: true, outcome: "kill_win", rewards, events };
 }
 
@@ -210,8 +215,65 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       `Invalid action '${action}'.`,
-      "Use: attack, perform, exert, or flee."
+      "Use: attack, perform, exert, flee, or summon."
     );
+  }
+
+  let summonTargetId = null;
+  let summonTargetState = null;
+  let summonTargetTpl = null;
+  if (action === "summon") {
+    if (!existingCombat) {
+      throw new SoftError(ERROR_CODES.NOT_IN_COMBAT, "Cannot summon an ally outside of combat.");
+    }
+    if (mode !== "kill") {
+      throw new SoftError(ERROR_CODES.COMBAT_MODE_FORBIDDEN, "Cannot summon allies during a 1v1 spar.");
+    }
+    summonTargetId = flags.target;
+    if (!summonTargetId) {
+      throw new SoftError(
+        ERROR_CODES.INVALID_ARGS,
+        "Missing --target <npc_id> for 'fight --action summon'.",
+        "Use: fight <enemy_id> --action summon --target <npc_id>"
+      );
+    }
+    if (summonTargetId === existingCombat.ally_id) {
+      throw new SoftError(
+        ERROR_CODES.INVALID_ARGS,
+        `'${summonTargetId}' is already your active combat ally.`,
+        "Choose a different party member or prisoner."
+      );
+    }
+    summonTargetState = save.world.npcs?.[summonTargetId];
+    summonTargetTpl = getNpcTemplate(save.world, summonTargetId, worldData);
+    const m = summonTargetState?.membership ?? "world_room";
+    if (!summonTargetState || !summonTargetTpl || (m !== "party" && m !== "scroll_prison")) {
+      throw new SoftError(
+        ERROR_CODES.ENTITY_NOT_FOUND,
+        `NPC '${summonTargetId}' is not an eligible party member or scroll prisoner.`
+      );
+    }
+    if (Array.isArray(existingCombat.retreated_ally_ids) && existingCombat.retreated_ally_ids.includes(summonTargetId)) {
+      throw new SoftError(
+        ERROR_CODES.ALLY_ALREADY_RETREATED,
+        `${getNpcName(summonTargetState, summonTargetTpl, lang)} has already retreated in this battle.`
+      );
+    }
+    if (summonTargetState.hp <= Math.floor(summonTargetState.hp_max * 0.2)) {
+      throw new SoftError(
+        ERROR_CODES.INSUFFICIENT_RESOURCE,
+        `${getNpcName(summonTargetState, summonTargetTpl, lang)} is too injured (HP <= 20%) to enter combat.`
+      );
+    }
+    if (m === "scroll_prison") {
+      const needNeili = calcPrisonerNeiliCost(summonTargetTpl.effective_level);
+      if (player.stats.neili < needNeili) {
+        throw new SoftError(
+          ERROR_CODES.INSUFFICIENT_RESOURCE,
+          `Summoning prisoner ${getNpcName(summonTargetState, summonTargetTpl, lang)} requires ${needNeili} Neili (you have ${player.stats.neili}).`
+        );
+      }
+    }
   }
 
   // Action pre-checks before mutating combat state
@@ -263,15 +325,35 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
   let combat = existingCombat;
 
   if (isNewCombat) {
+    let initialAllyId = null;
+    if (mode === "kill" && save.world.party?.combat_ally_id) {
+      const presetId = save.world.party.combat_ally_id;
+      const presetState = save.world.npcs?.[presetId];
+      const presetTpl = getNpcTemplate(save.world, presetId, worldData);
+      const pm = presetState?.membership ?? "world_room";
+      if (presetState && presetTpl && (pm === "party" || pm === "scroll_prison")) {
+        const hpOk = presetState.hp > Math.floor(presetState.hp_max * 0.2);
+        const neiliOk =
+          pm !== "scroll_prison" || player.stats.neili >= calcPrisonerNeiliCost(presetTpl.effective_level);
+        if (hpOk && neiliOk) {
+          initialAllyId = presetId;
+        }
+      }
+    }
+
     combat = {
       npc_id: npcId,
       mode,
+      combat_scene: "world",
+      ally_id: initialAllyId,
       round: 0,
       player_busy: 0,
       npc_busy: 0,
       enemy_initiative: false,
       boss_cleave_used: false,
       boss_recover_used: false,
+      capture_window_shown: false,
+      retreated_ally_ids: [],
       debuff: null,
     };
 
@@ -323,7 +405,33 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
   let segmentOutcome = "ongoing";
   let rewards = null;
 
-  if (action === "flee") {
+  if (action === "summon") {
+    combat.ally_id = summonTargetId;
+    events.push({
+      type: EVENT_TYPES.COMPANION_ACTION,
+      action: "summon",
+      npc_id: summonTargetId,
+      npc_name: getNpcName(summonTargetState, summonTargetTpl, lang),
+    });
+    if (combat.npc_busy > 0) {
+      combat.npc_busy -= 1;
+      exchanges.push({ actor: "npc", skipped: "busy", npc_busy_left: combat.npc_busy });
+    } else {
+      const counter = resolveNpcStrike({
+        player,
+        npcState,
+        npcTpl,
+        activeCombat: combat,
+        stance: "normal",
+        rng,
+      });
+      exchanges.push(counter);
+      if (player.stats.hp <= 0) {
+        events.push(...handlePlayerDefeatedRescued({ save, npcState, npcTpl, worldData, config }));
+        segmentOutcome = "player_defeated";
+      }
+    }
+  } else if (action === "flee") {
     const rate = calcFleeRate({ player, npcTpl, activeCombat: combat, stance });
     const fled = rng.next("flee") < rate;
     if (fled) {
@@ -365,6 +473,34 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
     const maxExchanges = action === "perform" ? 1 : rng.int(3, 5, "segment_len");
     let enemyFirstPending = combat.enemy_initiative;
     combat.enemy_initiative = false;
+    let firstCapturePauseTriggered = false;
+    let enemyAttackedInSegment = false;
+
+    const allyStance = save.world.party?.stance ?? "assist";
+    const isSynergyTurn = mode === "kill" && (action === "attack" || action === "exert");
+
+    const damageAllyAndCheckRetreat = (dmg) => {
+      if (!combat.ally_id || dmg <= 0) return;
+      const aId = combat.ally_id;
+      const aState = save.world.npcs?.[aId];
+      const aTpl = getNpcTemplate(save.world, aId, worldData);
+      if (!aState || !aTpl) return;
+      aState.hp = Math.max(1, aState.hp - dmg);
+      if (aState.hp <= Math.floor(aState.hp_max * 0.2)) {
+        if (!Array.isArray(combat.retreated_ally_ids)) combat.retreated_ally_ids = [];
+        if (!combat.retreated_ally_ids.includes(aId)) {
+          combat.retreated_ally_ids.push(aId);
+        }
+        combat.ally_id = null;
+        events.push({
+          type: EVENT_TYPES.COMPANION_RETREAT,
+          npc_id: aId,
+          npc_name: getNpcName(aState, aTpl, lang),
+          hp: aState.hp,
+          hp_max: aState.hp_max,
+        });
+      }
+    };
 
     for (let i = 0; i < maxExchanges; i += 1) {
       combat.round += 1;
@@ -375,6 +511,7 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
           exchanges.push({ actor: "npc", skipped: "busy", npc_busy_left: combat.npc_busy });
           return false;
         }
+        const activeAllyNow = isSynergyTurn && Boolean(combat.ally_id);
         const nStrike = resolveNpcStrike({
           player,
           npcState,
@@ -382,7 +519,15 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
           activeCombat: combat,
           stance,
           rng,
+          extraHitMod: activeAllyNow && allyStance === "support" ? -0.1 : 0,
+          guardMitigation: activeAllyNow && allyStance === "guard",
         });
+        if (nStrike.boss_skill !== "recover") {
+          enemyAttackedInSegment = true;
+        }
+        if (nStrike.guard_shared > 0) {
+          damageAllyAndCheckRetreat(nStrike.guard_shared);
+        }
         exchanges.push(nStrike);
         if (nStrike.boss_skill) {
           events.push({
@@ -465,7 +610,85 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
         i >= 0 &&
         (player.stats.hp < player.stats.hp_max * 0.3 || npcState.hp < npcState.hp_max * 0.3)
       ) {
+        if (mode === "kill" && npcTpl.capturable && npcState.hp < npcState.hp_max * 0.3 && !combat.capture_window_shown) {
+          combat.capture_window_shown = true;
+          firstCapturePauseTriggered = true;
+          events.push({
+            type: EVENT_TYPES.CAPTURE_WINDOW_OPENED,
+            npc_id: npcId,
+            npc_name: getNpcName(npcState, npcTpl, lang),
+            hp: npcState.hp,
+            hp_max: npcState.hp_max,
+          });
+        }
         break;
+      }
+    }
+
+    // Companion synergy at end of attack/exert segment
+    if (isSynergyTurn && combat.ally_id && segmentOutcome === "ongoing") {
+      const aId = combat.ally_id;
+      const aState = save.world.npcs?.[aId];
+      const aTpl = getNpcTemplate(save.world, aId, worldData);
+
+      if (aState && aTpl) {
+        if (allyStance === "assist") {
+          if (!firstCapturePauseTriggered) {
+            const aStrike = resolveAllyStrike({
+              allyState: aState,
+              allyTpl: aTpl,
+              npcState,
+              npcTpl,
+              activeCombat: combat,
+              rng,
+            });
+            events.push({
+              type: EVENT_TYPES.COMPANION_ACTION,
+              action: "assist",
+              npc_id: aId,
+              npc_name: getNpcName(aState, aTpl, lang),
+              strike: aStrike,
+            });
+
+            const npcDefeatedByAlly =
+              (npcTpl.beg_mercy_hp_ratio && npcState.hp <= Math.floor(npcState.hp_max * npcTpl.beg_mercy_hp_ratio)) ||
+              npcState.hp <= 0;
+            if (npcDefeatedByAlly) {
+              const vRes = handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang });
+              events.push(...vRes.events);
+              segmentOutcome = vRes.outcome;
+              rewards = vRes.rewards;
+            } else if (npcTpl.capturable && npcState.hp < npcState.hp_max * 0.3 && !combat.capture_window_shown) {
+              combat.capture_window_shown = true;
+              events.push({
+                type: EVENT_TYPES.CAPTURE_WINDOW_OPENED,
+                npc_id: npcId,
+                npc_name: getNpcName(npcState, npcTpl, lang),
+                hp: npcState.hp,
+                hp_max: npcState.hp_max,
+              });
+            }
+          }
+          if (segmentOutcome === "ongoing" && enemyAttackedInSegment && combat.ally_id && rng.next("ally_splash") < 0.3) {
+            const splash = calcEnemySplashDamage({ allyTpl: aTpl, npcTpl, activeCombat: combat, rng });
+            damageAllyAndCheckRetreat(splash);
+          }
+        } else if (allyStance === "support") {
+          if (rng.next("ally_support_busy") < 0.25) {
+            combat.npc_busy = Math.max(combat.npc_busy ?? 0, 1);
+            events.push({
+              type: EVENT_TYPES.COMPANION_ACTION,
+              action: "support",
+              npc_id: aId,
+              npc_name: getNpcName(aState, aTpl, lang),
+              npc_busy: combat.npc_busy,
+            });
+          }
+          if (enemyAttackedInSegment && combat.ally_id && rng.next("ally_splash") < 0.1) {
+            const splash = calcEnemySplashDamage({ allyTpl: aTpl, npcTpl, activeCombat: combat, rng });
+            damageAllyAndCheckRetreat(splash);
+          }
+        }
       }
     }
 

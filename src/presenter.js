@@ -4,6 +4,7 @@ import { calcMaxSkillLevel } from "./formulas.js";
 import { hasInvItem } from "./inventory.js";
 import { renderAsciiMap } from "./map.js";
 import { formatMemoryTime } from "./memories.js";
+import { getPartyMembers, hasPartyTrait } from "./party.js";
 import { formatVirtualTime } from "./time.js";
 
 export function getGmHint(lang = "zh") {
@@ -79,6 +80,8 @@ function collectRelevantMemories(save, roomNpcs, lang, timeFormat, regionTheme) 
 
 export function buildTravelRoutesForRoom(roomId, save, worldData, lang) {
   const routes = worldData.travelRoutesByRoom?.[roomId] || [];
+  const hasGuide = hasPartyTrait(save.world, "guide", worldData);
+  const applyGuide = (cost) => (hasGuide ? Math.floor(cost * 0.75) : cost);
   return routes.map((r) => {
     const targetReg = worldData.regionsById?.[r.target_region];
     const unlocked = !r.unlock_flag || Boolean(save.world?.flags?.[r.unlock_flag]);
@@ -89,12 +92,12 @@ export function buildTravelRoutesForRoom(roomId, save, worldData, lang) {
       level_hint: targetReg?.level_hint ?? null,
       unlocked,
       travel_shichen: r.travel_shichen,
-      food_cost: r.food_cost,
-      jingli_cost: r.jingli_cost,
+      food_cost: applyGuide(r.food_cost),
+      jingli_cost: applyGuide(r.jingli_cost),
       carriage_silver: r.carriage_silver,
       carriage_shichen: Math.floor(r.travel_shichen / 2),
-      carriage_food_cost: Math.floor(r.food_cost / 2),
-      carriage_jingli_cost: Math.floor(r.jingli_cost / 2),
+      carriage_food_cost: applyGuide(Math.floor(r.food_cost / 2)),
+      carriage_jingli_cost: applyGuide(Math.floor(r.jingli_cost / 2)),
     };
   });
 }
@@ -149,6 +152,28 @@ export function buildContext(save, worldData) {
     }
   }
 
+  const partyCards = getPartyMembers(world).map(([npcId, npcState]) => {
+    const tpl = getNpcTemplate(world, npcId, worldData);
+    const rawMems = Array.isArray(save.memories?.[`npc:${npcId}`]) ? save.memories[`npc:${npcId}`] : [];
+    const pinned = rawMems.filter((m) => m.pinned);
+    const regular = rawMems.filter((m) => !m.pinned);
+    const compactMems = [...pinned, ...(regular.length > 0 ? [regular[regular.length - 1]] : [])].map(
+      (item) => `[${formatMemoryTime(item, lang, timeFormat, regionTheme)}] ${item.text}`
+    );
+    return {
+      id: npcId,
+      name: getNpcName(npcState, tpl, lang),
+      hp: npcState.hp,
+      hp_max: npcState.hp_max,
+      neili: npcState.neili,
+      neili_max: npcState.neili_max,
+      trait: tpl?.trait ?? null,
+      is_combat_ally: world.party?.combat_ally_id === npcId,
+      voice: tpl?.voice?.[lang] ?? tpl?.voice?.zh ?? "",
+      memories: compactMems,
+    };
+  });
+
   return {
     region_id: regionId,
     region_theme: regionTheme,
@@ -156,6 +181,7 @@ export function buildContext(save, worldData) {
     exits: room ? Object.keys(room.exits) : [],
     travel_routes: buildTravelRoutesForRoom(player.room_id, save, worldData, lang),
     npcs: roomNpcs,
+    party: partyCards,
     items: roomItems,
     ambient_hints: room?.ambient_hints?.[lang] ?? room?.ambient_hints?.zh ?? [],
     active_combat: world.active_combat ?? null,

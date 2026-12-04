@@ -150,6 +150,8 @@ export function resolveNpcStrike({
   activeCombat,
   stance,
   rng,
+  extraHitMod = 0,
+  guardMitigation = false,
 }) {
   const { dodgeEff } = getPlayerCombatStats(player);
   const { eff: npcEff, dmgMult: debuffDmgMult } = getNpcCombatStats(npcTpl, activeCombat);
@@ -209,13 +211,14 @@ export function resolveNpcStrike({
     defEff: dodgeEff,
     atkDex: 20,
     defDex: player.attrs.dex,
-    stanceHitMod: stanceMod.eHit,
+    stanceHitMod: stanceMod.eHit + extraHitMod,
     targetBusy: (activeCombat?.player_busy ?? 0) > 0,
     hungerPenalty: false,
   });
 
   const hit = rng.next("npc_hit") < hitRate;
   let damage = 0;
+  let guardShared = 0;
 
   if (hit) {
     const baseDmg =
@@ -226,7 +229,13 @@ export function resolveNpcStrike({
       Math.floor(actualJiali * 0.8);
     const dmgMult = stanceMod.eDmg * debuffDmgMult * cleaveMult;
     const variance = rng.range(0.9, 1.1, "npc_dmg_var");
-    damage = Math.max(3, Math.floor((baseDmg - Math.floor(dodgeEff * 0.35)) * dmgMult * variance));
+    const rawDamage = Math.max(3, Math.floor((baseDmg - Math.floor(dodgeEff * 0.35)) * dmgMult * variance));
+    if (guardMitigation && rawDamage > 0) {
+      guardShared = Math.floor(rawDamage * 0.25);
+      damage = rawDamage - guardShared;
+    } else {
+      damage = rawDamage;
+    }
     player.stats.hp = Math.max(0, player.stats.hp - damage);
   }
 
@@ -235,10 +244,63 @@ export function resolveNpcStrike({
     boss_skill: bossSkill,
     hit,
     damage,
+    ...(guardShared > 0 ? { guard_shared: guardShared } : {}),
     jiali_used: actualJiali,
     npc_hp: npcState.hp,
     player_hp: player.stats.hp,
   };
+}
+
+export function resolveAllyStrike({
+  allyState,
+  allyTpl,
+  npcState,
+  npcTpl,
+  activeCombat,
+  rng,
+}) {
+  const allyEff = allyTpl?.effective_level ?? 0;
+  const { eff: npcEff } = getNpcCombatStats(npcTpl, activeCombat);
+  const actualJiali = Math.min(allyTpl?.default_jiali ?? 0, allyState.neili ?? 0);
+  allyState.neili = Math.max(0, (allyState.neili ?? 0) - actualJiali);
+
+  const hitRate = calcHitRate({
+    atkEff: allyEff,
+    defEff: npcEff,
+    atkDex: 20,
+    defDex: 20,
+    targetBusy: (activeCombat?.npc_busy ?? 0) > 0,
+  });
+
+  const hit = rng.next("ally_hit") < hitRate;
+  let damage = 0;
+  if (hit) {
+    const baseDmg =
+      4 +
+      Math.floor(allyEff * 0.8) +
+      5 +
+      (allyTpl?.weapon_atk ?? 0) +
+      Math.floor(actualJiali * 0.8);
+    const variance = rng.range(0.9, 1.1, "ally_dmg_var");
+    damage = Math.max(3, Math.floor((baseDmg - Math.floor(npcEff * 0.35)) * 0.65 * variance));
+    npcState.hp = Math.max(0, npcState.hp - damage);
+  }
+
+  return {
+    hit,
+    damage,
+    jiali_used: actualJiali,
+    npc_hp: npcState.hp,
+  };
+}
+
+export function calcEnemySplashDamage({ allyTpl, npcTpl, activeCombat, rng }) {
+  const { eff: npcEff, dmgMult: debuffDmgMult } = getNpcCombatStats(npcTpl, activeCombat);
+  const allyEff = allyTpl?.effective_level ?? 0;
+  const baseDmg = 4 + Math.floor(npcEff * 0.8) + 5 + (npcTpl?.weapon_atk ?? 0);
+  const variance = rng.range(0.9, 1.1, "ally_splash_var");
+  const single = Math.max(3, Math.floor((baseDmg - Math.floor(allyEff * 0.35)) * debuffDmgMult * variance));
+  return Math.max(1, Math.floor(single * 0.5));
 }
 
 export function calcFleeRate({ player, npcTpl, activeCombat, stance }) {
@@ -288,6 +350,11 @@ export function handlePlayerDefeatedRescued({ save, npcState, npcTpl, worldData,
   }
   save.player.stats.hp = Math.max(1, Math.floor(save.player.stats.hp_max * 0.2));
   save.player.stats.neili = 0;
+  for (const npc of Object.values(save.world.npcs || {})) {
+    if (npc.membership === "party") {
+      npc.hp = Math.max(npc.hp, Math.max(1, Math.floor(npc.hp_max * 0.2)));
+    }
+  }
 
   const silverLost = Math.floor(save.player.silver * 0.3);
   save.player.silver = Math.max(0, save.player.silver - silverLost);

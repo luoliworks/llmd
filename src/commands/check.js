@@ -4,12 +4,13 @@ import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { calcEffectiveLevel } from "../formulas.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { hasCheckAssistBonus } from "../party.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
 
 const DIFF_DC = Object.freeze({ easy: 10, normal: 14, hard: 18 });
 const VALID_TACTICS = new Set(["ambush", "impaired", "unbalanced"]);
-const SLOT_ATTR = Object.freeze({ force: "con", sword: "str", dodge: "dex" });
+const SLOT_ATTR = Object.freeze({ force: "con", sword: "str", dodge: "dex", magic: "int" });
 const PURE_ATTRS = new Set(["str", "int", "con", "dex"]);
 
 function resolveSkillCheck(player, skillArg, worldData) {
@@ -17,7 +18,7 @@ function resolveSkillCheck(player, skillArg, worldData) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       "Missing --skill for 'check'.",
-      "Use: check --skill <str|int|con|dex|force|sword|dodge|skill_id> --diff <easy|normal|hard>"
+      "Use: check --skill <str|int|con|dex|force|sword|dodge|magic|skill_id> --diff <easy|normal|hard>"
     );
   }
   if (PURE_ATTRS.has(skillArg)) {
@@ -25,18 +26,19 @@ function resolveSkillCheck(player, skillArg, worldData) {
     return {
       mod: Math.floor((val - 10) / 2),
       physical: skillArg !== "int",
+      attr: skillArg,
     };
   }
   if (SLOT_ATTR[skillArg]) {
     const attr = SLOT_ATTR[skillArg];
     const mod = Math.floor((player.attrs[attr] - 10) / 2) + Math.floor(calcEffectiveLevel(player, skillArg) / 5);
-    return { mod, physical: true };
+    return { mod, physical: true, attr };
   }
   const tpl = worldData.skillsById[skillArg];
   if (tpl) {
-    const attr = tpl.attr ?? SLOT_ATTR[tpl.slot] ?? "dex";
+    const attr = tpl.scaling_attr ?? tpl.attr ?? SLOT_ATTR[tpl.slot] ?? "dex";
     const mod = Math.floor((player.attrs[attr] - 10) / 2) + Math.floor(calcEffectiveLevel(player, tpl.slot) / 5);
-    return { mod, physical: true };
+    return { mod, physical: true, attr };
   }
   throw new SoftError(
     ERROR_CODES.INVALID_ARGS,
@@ -104,7 +106,9 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
     );
   }
 
-  const { mod, physical } = resolveSkillCheck(player, flags.skill, worldData);
+  const { mod: baseMod, physical, attr } = resolveSkillCheck(player, flags.skill, worldData);
+  const assistBonus = hasCheckAssistBonus(save.world, flags.skill, attr, worldData) ? 2 : 0;
+  const mod = baseMod + assistBonus;
   if (physical && player.stats.jingli <= 0) {
     throw new SoftError(
       ERROR_CODES.INSUFFICIENT_RESOURCE,
@@ -294,8 +298,9 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
       target: flags.target ?? null,
       tactic,
       intel_bonus_applied: intelApplied,
+      assist_bonus: assistBonus,
     },
     gmHint: maybeGmHint(player, config, { lang }),
-    debug: config.debug_mode ? { check: { roll, mod, total, dc } } : null,
+    debug: config.debug_mode ? { check: { roll, mod, total, dc, assist_bonus: assistBonus } } : null,
   });
 }
