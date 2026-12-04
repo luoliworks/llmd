@@ -12,11 +12,13 @@ function findCompletableQuestsAtNpc(save, npcId, worldData) {
   for (const q of active) {
     const tpl = worldData.questsById[q.id];
     if (!tpl) continue;
-    if (q.id === "find_sewing_kit" && npcId === "granny_zhang" && hasInvItem(save.player, "sewing_kit")) {
+    if (tpl.type === "deliver_item" && npcId === q.recipient && hasInvItem(save.player, tpl.item_id)) {
       matches.push({ active: q, tpl });
-    } else if (q.id === "deliver_herbs" && npcId === q.recipient && hasInvItem(save.player, "herb_parcel")) {
-      matches.push({ active: q, tpl });
-    } else if (q.id === "fetch_water" && npcId === "xiaoer" && hasInvItem(save.player, "water_bucket")) {
+    } else if (
+      (tpl.type === "find_item" || tpl.type === "fetch_action") &&
+      npcId === tpl.giver &&
+      hasInvItem(save.player, tpl.item_id)
+    ) {
       matches.push({ active: q, tpl });
     }
   }
@@ -109,20 +111,20 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
   }
 
   const activeEntry = { id: targetTpl.id };
-  if (targetTpl.id === "find_sewing_kit") {
+  if (targetTpl.type === "find_item") {
     const rooms = targetTpl.spawn_rooms;
-    const spawnRoom = rooms[rng.int(0, rooms.length - 1, "sewing_kit_room")];
+    const spawnRoom = rooms[rng.int(0, rooms.length - 1, `${targetTpl.id}_room`)];
     if (!Array.isArray(save.world.ground_items[spawnRoom])) {
       save.world.ground_items[spawnRoom] = [];
     }
     save.world.ground_items[spawnRoom].push(targetTpl.item_id);
     activeEntry.spawn_room = spawnRoom;
-  } else if (targetTpl.id === "deliver_herbs") {
+  } else if (targetTpl.type === "deliver_item") {
     const recips = targetTpl.possible_recipients;
-    const recipient = recips[rng.int(0, recips.length - 1, "herb_recipient")];
+    const recipient = recips[rng.int(0, recips.length - 1, `${targetTpl.id}_recipient`)];
     activeEntry.recipient = recipient;
     addInvItem(save.player, targetTpl.item_id, 1, { undroppable: true });
-  } else if (targetTpl.id === "fetch_water") {
+  } else if (targetTpl.type === "fetch_action") {
     activeEntry.action_room = targetTpl.action_room;
   }
 
@@ -133,8 +135,8 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
     item_id: targetTpl.item_id ?? null,
     desc: targetTpl.desc?.[lang] ?? targetTpl.desc?.zh ?? "",
   };
-  if (targetTpl.id === "fetch_water") {
-    questDetail.action_hint = "take water_bucket";
+  if (targetTpl.type === "fetch_action") {
+    questDetail.action_hint = `take ${targetTpl.item_id}`;
   }
 
   events.push({
@@ -201,7 +203,8 @@ export function handleTalk({ args, save, worldData, config, rng, activeSlot }) {
     data = qRes.data;
   } else {
     const learnedSkills = [];
-    if (npcId === "master_lin" && Array.isArray(tpl.teaches_skills)) {
+    const teachAllowed = !tpl.teach_requires_flag || Boolean(save.world.flags?.[tpl.teach_requires_flag]);
+    if (Array.isArray(tpl.teaches_skills) && teachAllowed) {
       for (const skillId of tpl.teaches_skills) {
         if (!save.player.skills[skillId]) {
           save.player.skills[skillId] = { level: 1, progress: 0 };
@@ -209,37 +212,42 @@ export function handleTalk({ args, save, worldData, config, rng, activeSlot }) {
         }
       }
       if (learnedSkills.length > 0) {
+        const masterName = tpl.name[lang] ?? tpl.name.zh;
+        const skillNames = learnedSkills
+          .map((id) => worldData.skillsById[id]?.name?.[lang] ?? id)
+          .join(lang === "en" ? ", " : "、");
         const note =
           lang === "en"
-            ? "Apprenticed under Instructor Lin and learned 3 special martial arts."
-            : "拜师林教头，免费习得基础吐纳诀、青云剑法与草上飞。";
+            ? `Apprenticed under ${masterName} and learned ${learnedSkills.length} martial arts (${skillNames}).`
+            : `拜师${masterName}，免费习得${skillNames}。`;
         addMemoryEntry(save, "player", note, { pin: false, config, lang });
-        addMemoryEntry(save, "npc:master_lin", note, { pin: false, config, lang });
+        addMemoryEntry(save, `npc:${npcId}`, note, { pin: false, config, lang });
       }
     }
 
-    if (npcId === "granny_zhang" && npcState.affinity >= 10 && !npcState.daily_gift_done) {
-      npcState.daily_gift_done = true;
-      addInvItem(save.player, "ration", 1);
-      events.push({
-        type: EVENT_TYPES.AFFINITY_PERK,
-        perk: "daily_gift",
-        npc_id: npcId,
-        item_id: "ration",
-        qty: 1,
-        detail: "Granny Zhang slipped a warm pack of travel rations into your hands.",
-      });
-    }
-
-    if (npcId === "xiaoer" && npcState.affinity >= 10 && !save.world.flags.temple_intel_known) {
-      save.world.flags.temple_intel_known = true;
-      events.push({
-        type: EVENT_TYPES.AFFINITY_PERK,
-        perk: "temple_intel",
-        npc_id: npcId,
-        flag: "temple_intel_known",
-        detail: "Xiao'er whispered the Ruined Temple bandit's weakness (one-time DC -2 on tactical check).",
-      });
+    const perk = tpl.affinity_perk;
+    if (perk && npcState.affinity >= perk.threshold) {
+      if (perk.type === "daily_gift" && !npcState.daily_gift_done) {
+        npcState.daily_gift_done = true;
+        addInvItem(save.player, perk.item_id, perk.qty ?? 1);
+        events.push({
+          type: EVENT_TYPES.AFFINITY_PERK,
+          perk: "daily_gift",
+          npc_id: npcId,
+          item_id: perk.item_id,
+          qty: perk.qty ?? 1,
+          detail: `${tpl.name[lang] ?? tpl.name.zh} slipped a gift (${perk.item_id}) into your hands.`,
+        });
+      } else if ((perk.type === "temple_intel" || perk.type === "intel") && perk.flag && !save.world.flags[perk.flag]) {
+        save.world.flags[perk.flag] = true;
+        events.push({
+          type: EVENT_TYPES.AFFINITY_PERK,
+          perk: perk.perk_name ?? perk.type,
+          npc_id: npcId,
+          flag: perk.flag,
+          detail: `${tpl.name[lang] ?? tpl.name.zh} shared confidential tactical intel (one-time DC -2 on tactical check).`,
+        });
+      }
     }
 
     data = {

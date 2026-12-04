@@ -12,8 +12,25 @@
     "is_quest_item": false,
     "effects": { "atk": 12 },
     "desc": {
-      "zh": "百炼精铁所铸长剑，锋刃利落，攻击力 +12，施展青云剑法的必备兵刃。",
-      "en": "A finely forged iron sword (+12 ATK), required to perform Azure Cloud Swordplay."
+      "zh": "百炼精铁所铸长剑，锋刃利落，攻击力 +12，施展剑法的必备兵刃。",
+      "en": "A finely forged iron sword (+12 ATK), suitable for swordplay."
+    }
+  },
+  {
+    "id": "steel_sword",
+    "name": { "zh": "百炼钢剑", "en": "Tempered Steel Sword" },
+    "type": "weapon",
+    "weapon_type": "sword",
+    "atk": 22,
+    "price": 45,
+    "sell_price": 22,
+    "shop_npc": "ca_blacksmith",
+    "undroppable": false,
+    "is_quest_item": false,
+    "effects": { "atk": 22 },
+    "desc": {
+      "zh": "长安名匠反复淬火锻打的精钢长剑，攻击力 +22，可施展青云剑法与全真七星剑。",
+      "en": "A masterwork tempered steel sword from Chang'an (+22 ATK), compatible with all swordplay."
     }
   },
   {
@@ -33,6 +50,22 @@
     }
   },
   {
+    "id": "yulu_wan",
+    "name": { "zh": "玉露丸", "en": "Jade Dew Pill" },
+    "type": "consumable",
+    "price": 12,
+    "sell_price": 6,
+    "shop_npc": "ca_apothecary",
+    "undroppable": false,
+    "is_quest_item": false,
+    "usable_in_combat": true,
+    "effects": { "hp": 120 },
+    "desc": {
+      "zh": "济世堂秘制疗伤丹丸，立即恢复 120 点气血；战中可用。",
+      "en": "A refined medicinal pill from Jishi Medical Hall restoring 120 HP immediately; usable in combat."
+    }
+  },
+  {
     "id": "ration",
     "name": { "zh": "干粮", "en": "Travel Rations" },
     "type": "consumable",
@@ -46,6 +79,22 @@
     "desc": {
       "zh": "油纸包好的耐饥饼干，可恢复 40 点饱食度与 20 点精力。",
       "en": "Oiled-paper wrapped trail biscuits restoring 40 Food and 20 Jingli."
+    }
+  },
+  {
+    "id": "hubing",
+    "name": { "zh": "芝麻胡饼", "en": "Sesame Flatbread" },
+    "type": "consumable",
+    "price": 4,
+    "sell_price": 2,
+    "shop_npc": "ca_innkeeper",
+    "undroppable": false,
+    "is_quest_item": false,
+    "usable_in_combat": false,
+    "effects": { "food": 65, "jingli": 35 },
+    "desc": {
+      "zh": "醉仙楼炭火现烤的芝麻胡饼，香酥顶饥，可恢复 65 点饱食度与 35 点精力。",
+      "en": "Charcoal-baked sesame flatbread from Drunken Immortal Inn, restoring 65 Food and 35 Jingli."
     }
   },
   {
@@ -78,7 +127,7 @@
     "effects": { "food": 7, "food_cap": 21, "jingli": 5 },
     "desc": {
       "zh": "随身携带的皮囊水壶（容量 3 口）。饮水可恢复 5 点精力，并在饱食度低于 21 时略微充饥；可在客栈或古井免费灌满。",
-      "en": "A leather water flask (3 charges). Restores 5 Jingli per sip and up to 7 Food when Food < 21; refill free at the Inn or Well."
+      "en": "A leather water flask (3 charges). Restores 5 Jingli per sip and up to 7 Food when Food < 21; refill free at inns or wells."
     }
   },
   {
@@ -127,6 +176,54 @@
     "desc": {
       "zh": "盛满清冽井水的沉重木桶，须小心提回悦来客栈。",
       "en": "A heavy wooden bucket brimming with cool well water for Yuelai Inn."
+    }
+  },
+  {
+    "id": "escort_token",
+    "name": { "zh": "威远镖牌", "en": "Escort Token" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "威远镖局的玄铁腰牌，失主必在焦急寻觅。",
+      "en": "A dark-iron Weiyuan Escort badge sought by Chief Escort Zhao."
+    }
+  },
+  {
+    "id": "ca_herb_box",
+    "name": { "zh": "济世药匣", "en": "Jishi Medicine Box" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "济世堂配好的精致木药匣，须送交指定收件人。",
+      "en": "A sealed wooden medicine box from Jishi Medical Hall for delivery."
+    }
+  },
+  {
+    "id": "spring_bucket",
+    "name": { "zh": "槐荫泉桶", "en": "Spring Water Bucket" },
+    "type": "quest",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": true,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "盛满槐荫古井清泉的木桶，正待提回醉仙楼酿茶煮酒。",
+      "en": "A wooden bucket of cool spring water from Locust Shade Well for Drunken Immortal Inn."
     }
   }
 ]

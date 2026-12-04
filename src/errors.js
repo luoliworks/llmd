@@ -54,6 +54,7 @@ export const EVENT_TYPES = Object.freeze({
   REGION_UNLOCKED: "region_unlocked",
   TRAVEL_EXHAUSTED: "travel_exhausted",
   TIMEFMT_CHANGED: "timefmt_changed",
+  BOSS_DEFEATED: "boss_defeated",
 });
 
 /**

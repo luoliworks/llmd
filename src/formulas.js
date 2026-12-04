@@ -23,7 +23,7 @@ export function calcJingliMax(con) {
 }
 
 export function calcMaxSkillLevel(exp) {
-  return Math.min(30, Math.floor(Math.sqrt(exp / 2)) + 5);
+  return Math.min(60, Math.floor(Math.sqrt(exp / 2)) + 5);
 }
 
 export function calcPracticeCost(targetLevel, intAttr) {

@@ -48,12 +48,12 @@ function handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang
   save.player.potential += rewards.potential;
   save.player.silver += rewards.silver;
 
-  if (npcTpl.id === "thug") {
+  if (npcTpl.beg_mercy_hp_ratio) {
     events.push({
       type: EVENT_TYPES.NPC_BEG_MERCY,
       npc_id: npcTpl.id,
       rewards,
-      detail: "The Street Ruffian threw down his fists, begged for mercy, and fled.",
+      detail: `${npcTpl.name[lang] ?? npcTpl.name.zh} threw down their weapon, begged for mercy, and fled.`,
     });
   } else if (npcTpl.id === "bandit_boss") {
     save.world.flags.boss_defeated = true;
@@ -79,6 +79,25 @@ function handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang
       region_id: "changan",
       from_room: "road",
       detail: "With the bandit defeated, the western post road to Chang'an is now open.",
+    });
+  } else if (npcTpl.defeat_flag) {
+    save.world.flags[npcTpl.defeat_flag] = true;
+    const daysElapsed = Math.floor(save.world.time.total_ke / 96) + 1;
+    const method = combat.debuff ? "tactical" : "direct";
+    const npcName = npcTpl.name[lang] ?? npcTpl.name.zh;
+    const note =
+      lang === "en"
+        ? `Defeated ${npcName} (${method}) on Day ${daysElapsed}.`
+        : `击败${npcName}（${method === "tactical" ? "智取" : "硬刚"}），历经 ${daysElapsed} 日。`;
+    addMemoryEntry(save, "player", note, { pin: true, config, lang });
+    events.push({
+      type: EVENT_TYPES.BOSS_DEFEATED,
+      npc_id: npcTpl.id,
+      defeat_flag: npcTpl.defeat_flag,
+      days_elapsed: daysElapsed,
+      method,
+      rewards,
+      detail: note,
     });
   }
 
@@ -166,34 +185,44 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
   }
 
   // Action pre-checks before mutating combat state
+  const activeForceTpl = player.enabled?.force ? worldData.skillsById[player.enabled.force] : null;
+  const activeExertCfg = activeForceTpl?.exert?.recover ?? null;
+  const activeSwordTpl = player.enabled?.sword ? worldData.skillsById[player.enabled.sword] : null;
+  const activePerformCfg = activeSwordTpl?.perform ?? null;
+
   if (action === "perform") {
-    const swordLvl = player.skills?.qingyun_sword?.level ?? 0;
-    if (player.enabled?.sword !== "qingyun_sword" || player.equipped_weapon !== "iron_sword" || swordLvl < 15) {
+    const swordLvl = activeSwordTpl ? (player.skills?.[activeSwordTpl.id]?.level ?? 0) : 0;
+    const weaponTpl = player.equipped_weapon ? worldData.itemsById[player.equipped_weapon] : null;
+    const reqWeaponType = activeSwordTpl?.requires_weapon_type;
+    const weaponOk = !reqWeaponType || weaponTpl?.weapon_type === reqWeaponType;
+    if (!activePerformCfg || !weaponOk || swordLvl < activePerformCfg.unlock_level) {
       throw new SoftError(
         ERROR_CODES.SKILL_REQUIREMENT_UNMET,
-        "Parting Clouds (perform) requires iron_sword equipped, qingyun_sword enabled, and level >= 15.",
-        "Equip iron_sword, enable qingyun_sword, and raise it to level 15."
+        activePerformCfg
+          ? `${activePerformCfg.name.en} (perform) requires ${activeSwordTpl.id} enabled (level >= ${activePerformCfg.unlock_level})${reqWeaponType ? ` and a ${reqWeaponType} equipped` : ""}.`
+          : "No special attack (perform) available for your currently enabled martial art.",
+        "Equip the matching weapon, enable a sword art, and reach its unlock level."
       );
     }
-    if (player.stats.neili < 25) {
+    if (player.stats.neili < activePerformCfg.neili_cost) {
       throw new SoftError(
         ERROR_CODES.INSUFFICIENT_RESOURCE,
-        `perform requires 25 Neili (you have ${player.stats.neili}).`,
+        `perform requires ${activePerformCfg.neili_cost} Neili (you have ${player.stats.neili}).`,
         "Use attack, exert, or flee."
       );
     }
   } else if (action === "exert") {
-    if (player.enabled?.force !== "tuna_force") {
+    if (!activeExertCfg) {
       throw new SoftError(
         ERROR_CODES.SKILL_REQUIREMENT_UNMET,
-        "exert requires Basic Tuna Breathing Art (tuna_force) enabled.",
+        "exert requires an inner cultivation art that supports recover enabled.",
         "Use attack or flee."
       );
     }
-    if (player.stats.neili < 15) {
+    if (player.stats.neili < activeExertCfg.neili_cost) {
       throw new SoftError(
         ERROR_CODES.INSUFFICIENT_RESOURCE,
-        `exert requires 15 Neili (you have ${player.stats.neili}).`,
+        `exert requires ${activeExertCfg.neili_cost} Neili (you have ${player.stats.neili}).`,
         "Use attack or flee."
       );
     }
@@ -357,9 +386,9 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
 
       // Player turn
       if (i === 0 && action === "exert") {
-        player.stats.neili -= 15;
+        player.stats.neili -= activeExertCfg.neili_cost;
         const before = player.stats.hp;
-        player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + 35);
+        player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + activeExertCfg.heal_hp);
         exchanges.push({
           actor: "player",
           action: "exert",
@@ -375,11 +404,12 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
           stance,
           rng,
           isPerform: i === 0 && action === "perform",
+          worldData,
         });
         exchanges.push(pStrike);
 
         const npcDefeated =
-          (mode === "kill" && npcTpl.id === "thug" && npcState.hp <= Math.floor(npcState.hp_max * 0.1)) ||
+          (mode === "kill" && npcTpl.beg_mercy_hp_ratio && npcState.hp <= Math.floor(npcState.hp_max * npcTpl.beg_mercy_hp_ratio)) ||
           (mode === "kill" && npcState.hp <= 0) ||
           (mode === "spar" && npcState.hp <= Math.floor(npcState.hp_max * 0.1));
 

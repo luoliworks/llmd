@@ -169,13 +169,16 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
     }
 
     dc = Math.max(14, dc);
+    const intelFlag = targetTpl.intel_flag;
+    const intelUsedFlag = targetTpl.intel_used_flag;
     if (
-      flags.target === "bandit_boss" &&
-      save.world.flags?.temple_intel_known &&
-      !save.world.flags?.temple_intel_used
+      intelFlag &&
+      intelUsedFlag &&
+      save.world.flags?.[intelFlag] &&
+      !save.world.flags?.[intelUsedFlag]
     ) {
       dc -= 2;
-      save.world.flags.temple_intel_used = true;
+      save.world.flags[intelUsedFlag] = true;
       intelApplied = true;
     }
   }

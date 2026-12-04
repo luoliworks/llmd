@@ -214,24 +214,27 @@ export function handleExert({ args, save, worldData, config, activeSlot }) {
   }
 
   const player = save.player;
-  if (player.enabled?.force !== "tuna_force") {
+  const forceId = player.enabled?.force;
+  const forceTpl = forceId ? worldData.skillsById[forceId] : null;
+  const recoverCfg = forceTpl?.exert?.recover ?? null;
+  if (!recoverCfg) {
     throw new SoftError(
       ERROR_CODES.SKILL_REQUIREMENT_UNMET,
-      "You must enable Basic Tuna Breathing Art (tuna_force) before using exert recover.",
-      "Run: enable force tuna_force"
+      "You must enable an inner cultivation art that supports exert recover (e.g. tuna_force or zhongnan_force).",
+      "Run: enable force <skill_id>"
     );
   }
-  if (player.stats.neili < 15) {
+  if (player.stats.neili < recoverCfg.neili_cost) {
     throw new SoftError(
       ERROR_CODES.INSUFFICIENT_RESOURCE,
-      `exert recover requires 15 Neili (you have ${player.stats.neili}).`,
+      `exert recover requires ${recoverCfg.neili_cost} Neili (you have ${player.stats.neili}).`,
       "Meditate or rest to restore Neili."
     );
   }
 
-  player.stats.neili -= 15;
+  player.stats.neili -= recoverCfg.neili_cost;
   const beforeHp = player.stats.hp;
-  player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + 35);
+  player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + recoverCfg.heal_hp);
 
   const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
   player.turn_count = (player.turn_count ?? 0) + 1;
@@ -244,7 +247,11 @@ export function handleExert({ args, save, worldData, config, activeSlot }) {
     hud: buildHud(save, worldData),
     context: buildContext(save, worldData),
     events: timeRes.events,
-    data: { action: "recover", neili_cost: 15, hp_gained: player.stats.hp - beforeHp },
+    data: {
+      action: "recover",
+      neili_cost: recoverCfg.neili_cost,
+      hp_gained: player.stats.hp - beforeHp,
+    },
     gmHint: maybeGmHint(player, config, { lang }),
   });
 }
@@ -360,10 +367,9 @@ export function handleTrain({ args, flags, save, worldData, config, rng, activeS
       }
 
       if (player.stats.neili_max < maxNeiliCap) {
-        const gain =
-          player.enabled?.force === "tuna_force"
-            ? 8 + Math.floor(player.attrs.con / 10)
-            : 4;
+        const forceTpl = player.enabled?.force ? worldData.skillsById[player.enabled.force] : null;
+        const mg = forceTpl?.meditate_gain;
+        const gain = mg ? mg.base + Math.floor(player.attrs.con / mg.con_div) : 4;
         const oldNeiliMax = player.stats.neili_max;
         const newNeiliMax = Math.min(maxNeiliCap, oldNeiliMax + gain);
         const actualGain = newNeiliMax - oldNeiliMax;
@@ -423,8 +429,9 @@ export function handleTrain({ args, flags, save, worldData, config, rng, activeS
     }
 
     const maxLevel = calcMaxSkillLevel(player.exp);
-    const baseLevel = skillTpl.base_skill ? (player.skills[skillTpl.base_skill]?.level ?? 0) : 30;
-    const effectiveCap = Math.min(maxLevel, baseLevel);
+    const skillCap = skillTpl.max_level ?? 60;
+    const baseLevel = skillTpl.base_skill ? (player.skills[skillTpl.base_skill]?.level ?? 0) : skillCap;
+    const effectiveCap = Math.min(maxLevel, skillCap, baseLevel);
 
     if (skillState.level >= effectiveCap) {
       throw new SoftError(

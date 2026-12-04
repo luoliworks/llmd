@@ -61,13 +61,20 @@ export function resolvePlayerStrike({
   stance,
   rng,
   isPerform = false,
+  worldData = null,
 }) {
   const { atkEff, weaponAtk } = getPlayerCombatStats(player);
   const { eff: npcEff } = getNpcCombatStats(npcTpl, activeCombat);
   const stanceMod = STANCE_MODS[stance] ?? STANCE_MODS.normal;
 
+  const swordTpl = worldData?.skillsById?.[player.enabled?.sword];
+  const performCfg = isPerform ? swordTpl?.perform : null;
+  const performCost = performCfg?.neili_cost ?? 25;
+  const performMult = performCfg?.dmg_multiplier ?? 1.8;
+  const performBusy = performCfg?.busy_rounds ?? 1;
+
   if (isPerform) {
-    player.stats.neili = Math.max(0, player.stats.neili - 25);
+    player.stats.neili = Math.max(0, player.stats.neili - performCost);
   }
   const actualJiali = Math.min(player.jiali ?? 0, player.stats.neili);
   player.stats.neili -= actualJiali;
@@ -88,20 +95,22 @@ export function resolvePlayerStrike({
   let damage = 0;
 
   if (hit) {
+    const scaleAttr = swordTpl?.scaling_attr ?? "str";
+    const attrVal = player.attrs?.[scaleAttr] ?? player.attrs.str;
     const baseDmg =
       4 +
       Math.floor(atkEff * 0.8) +
-      Math.floor((player.attrs.str - 10) * 0.5) +
+      Math.floor((attrVal - 10) * 0.5) +
       weaponAtk +
       Math.floor(actualJiali * 0.8);
-    const dmgMult = stanceMod.pDmg * (hunger ? 0.8 : 1.0) * (isPerform ? 1.8 : 1.0);
+    const dmgMult = stanceMod.pDmg * (hunger ? 0.8 : 1.0) * (isPerform ? performMult : 1.0);
     const variance = rng.range(0.9, 1.1, "player_dmg_var");
     damage = Math.max(3, Math.floor((baseDmg - Math.floor(npcEff * 0.35)) * dmgMult * variance));
     npcState.hp = Math.max(0, npcState.hp - damage);
   }
 
   if (isPerform && activeCombat) {
-    activeCombat.npc_busy = 1;
+    activeCombat.npc_busy = performBusy;
   }
 
   return {
@@ -129,16 +138,18 @@ export function resolveNpcStrike({
   let bossSkill = null;
   let cleaveMult = 1.0;
 
-  if (npcTpl.id === "bandit_boss" && activeCombat) {
+  if (npcTpl.boss_skills && activeCombat) {
+    const rec = npcTpl.boss_skills.recover;
     if (
-      npcState.hp < npcState.hp_max * 0.35 &&
+      rec &&
+      npcState.hp < npcState.hp_max * rec.hp_ratio_below &&
       !activeCombat.boss_recover_used &&
-      npcState.neili >= 20 &&
-      rng.next("boss_recover") < 0.5
+      npcState.neili >= rec.neili_cost &&
+      rng.next("boss_recover") < rec.chance
     ) {
-      npcState.neili -= 20;
+      npcState.neili -= rec.neili_cost;
       const before = npcState.hp;
-      npcState.hp = Math.min(npcState.hp_max, npcState.hp + 35);
+      npcState.hp = Math.min(npcState.hp_max, npcState.hp + rec.heal_hp);
       activeCombat.boss_recover_used = true;
       return {
         actor: "npc",
@@ -152,15 +163,17 @@ export function resolveNpcStrike({
       };
     }
 
+    const clv = npcTpl.boss_skills.cleave;
     if (
-      npcState.hp < npcState.hp_max * 0.5 &&
+      clv &&
+      npcState.hp < npcState.hp_max * clv.hp_ratio_below &&
       !activeCombat.boss_cleave_used &&
-      npcState.neili >= 25
+      npcState.neili >= clv.neili_cost
     ) {
-      npcState.neili -= 25;
+      npcState.neili -= clv.neili_cost;
       activeCombat.boss_cleave_used = true;
       bossSkill = "cleave";
-      cleaveMult = 1.5;
+      cleaveMult = clv.dmg_multiplier;
     }
   }
 
@@ -227,7 +240,7 @@ export function restoreNpcFull(npcState, npcTpl) {
 }
 
 export function grantMasterLinDailySpar(save, npcState, npcTpl) {
-  if (npcTpl.id === "master_lin" && !npcState.daily_spar_done && npcTpl.daily_spar_rewards) {
+  if (!npcState.daily_spar_done && npcTpl.daily_spar_rewards) {
     npcState.daily_spar_done = true;
     const rewards = { ...npcTpl.daily_spar_rewards };
     save.player.exp += rewards.exp;

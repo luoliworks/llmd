@@ -153,6 +153,8 @@
   },
   {
     "id": "bandit_boss",
+    "intel_flag": "temple_intel_known",
+    "intel_used_flag": "temple_intel_used",
     "name": {
       "zh": "独眼刀客",
       "en": "One-Eyed Saber Bandit"
@@ -698,6 +700,163 @@
       "en": "Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework."
     },
     "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_master_qiu",
+    "name": { "zh": "丘道长", "en": "Master Qiu" },
+    "room_id": "ca_sword_hall",
+    "allowed_modes": ["spar"],
+    "effective_level": 35,
+    "hp_max": 380,
+    "neili_max": 200,
+    "weapon_atk": 16,
+    "default_jiali": 10,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "teaches_skills": ["zhongnan_force", "zhongnan_sword", "yanyun_dodge"],
+    "teach_requires_flag": "boss_defeated",
+    "daily_spar_rewards": { "exp": 45, "potential": 60 },
+    "voice": {
+      "zh": "仙风道骨、沉静淡泊，言谈间尽显终南全真门庭气象",
+      "en": "Serene, poised, and austere in Taoist robes; speaks with the quiet gravity of Zhongnan Pavilion"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_escort_chief",
+    "name": { "zh": "赵总镖头", "en": "Chief Escort Zhao" },
+    "room_id": "ca_escort",
+    "allowed_modes": ["spar"],
+    "effective_level": 30,
+    "hp_max": 320,
+    "neili_max": 150,
+    "weapon_atk": 12,
+    "default_jiali": 8,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "daily_spar_rewards": { "exp": 35, "potential": 45 },
+    "voice": {
+      "zh": "豪爽干练、嗓音洪亮，最重信义与走镖规矩",
+      "en": "Brisk, booming, and dependable; prizes trustworthiness and the rules of the escort trail"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_innkeeper",
+    "name": { "zh": "醉仙楼掌柜", "en": "Drunken Innkeeper" },
+    "room_id": "ca_inn",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 60,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["ration", "hubing"],
+    "affinity_perk": {
+      "threshold": 10,
+      "type": "intel",
+      "perk_name": "changan_intel",
+      "flag": "changan_intel_known",
+      "dc_bonus": -2
+    },
+    "voice": {
+      "zh": "八面玲珑、笑脸迎客，对长安黑白两道风吹草动了如指掌",
+      "en": "Smooth-talking and hospitable; keeps a sharp ear on every rumor in Chang'an's alleys"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_apothecary",
+    "name": { "zh": "济世堂大夫", "en": "Physician Shen" },
+    "room_id": "ca_pharmacy",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 70,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["jinchuang_yao", "yulu_wan"],
+    "affinity_perk": {
+      "threshold": 10,
+      "type": "discount",
+      "rate": 0.8
+    },
+    "voice": {
+      "zh": "仁心仁术、温文尔雅，熟客上门总肯宽容让利",
+      "en": "Gentle, learned, and compassionate; gladly offers loyal patrons a fair discount"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_blacksmith",
+    "name": { "zh": "长安铁匠", "en": "Chang'an Smith" },
+    "room_id": "ca_smithy",
+    "allowed_modes": [],
+    "effective_level": 0,
+    "hp_max": 80,
+    "neili_max": 0,
+    "weapon_atk": 0,
+    "default_jiali": 0,
+    "jiali_reserve_neili": 0,
+    "merchant_items": ["iron_sword", "steel_sword"],
+    "voice": {
+      "zh": "敞着怀挥锤打铁，只认好钢好剑，说话直来直去",
+      "en": "Bare-chested by the forge; blunt, proud of tempered steel, and wastes no words"
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ca_desert_raider",
+    "name": { "zh": "沙盗斥候", "en": "Desert Raider" },
+    "room_id": "ca_west_gate",
+    "allowed_modes": ["spar", "kill"],
+    "effective_level": 18,
+    "hp_max": 160,
+    "neili_max": 40,
+    "weapon_atk": 8,
+    "default_jiali": 4,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "beg_mercy_hp_ratio": 0.1,
+    "voice": {
+      "zh": "眼神阴鸷、带着西域风沙气，专在关门外窥伺落单旅人",
+      "en": "Hard-eyed and sand-worn; prowls outside the western gate watching for lone travelers"
+    },
+    "rewards": { "exp": 75, "potential": 90, "silver": 12 },
+    "respawn_shichen": 2
+  },
+  {
+    "id": "ca_outlaw_boss",
+    "name": { "zh": "铁面判官", "en": "Iron-Mask Outlaw" },
+    "room_id": "ca_back_alley",
+    "allowed_modes": ["kill"],
+    "effective_level": 32,
+    "hp_max": 380,
+    "neili_max": 180,
+    "weapon_atk": 16,
+    "default_jiali": 14,
+    "jiali_reserve_neili": 35,
+    "intel_flag": "changan_intel_known",
+    "intel_used_flag": "changan_intel_used",
+    "defeat_flag": "changan_crisis_cleared",
+    "merchant_items": [],
+    "boss_skills": {
+      "cleave": { "hp_ratio_below": 0.5, "neili_cost": 30, "dmg_multiplier": 1.5, "max_uses": 1 },
+      "recover": { "hp_ratio_below": 0.35, "chance": 0.5, "neili_cost": 25, "heal_hp": 55, "max_uses": 1 }
+    },
+    "voice": {
+      "zh": "铁面遮颜、声如寒铁，盘踞暗巷操纵长安地下黑市，遭暗算则怒极狂攻",
+      "en": "Iron-masked and cold as steel; rules Chang'an's underworld from the shadowed alley and rages if ambushed"
+    },
+    "rewards": { "exp": 220, "potential": 180, "silver": 120 },
     "respawn_shichen": null
   }
 ]

@@ -94,11 +94,11 @@ test("T12: 0.5.1->0.6.1 save migration, boss_defeated lock, and 5-city travel", 
   const migratedMeta = readSlotJson("t12", "meta");
   const migratedPlayer = readSlotJson("t12", "player");
   const migratedWorld = readSlotJson("t12", "world");
-  assert.equal(migratedMeta.schema_version, "0.6.1");
+  assert.equal(migratedMeta.schema_version, "0.6.2");
   assert.equal(migratedMeta.region_id, "pingan");
   assert.equal(migratedMeta.time_format, "shichen");
   assert.deepEqual(migratedPlayer.explored_regions, ["pingan"]);
-  assert.equal(Object.keys(migratedWorld.npcs).length, 28);
+  assert.equal(Object.keys(migratedWorld.npcs).length, loadWorldData().npcs.length);
 
   // Move to road via west_street; try go west at road (hints travel changan), try travel changan before boss_defeated
   assert.equal(runCmd(["go", "west"]).ok, true); // alley

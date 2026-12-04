@@ -1,8 +1,8 @@
 # **LLMD (Large Language Model Dungeon) 游戏设计文档 (GDD)**
 
-**文档版本**：v0.6.1（两层地图架构、五城骨架与双历法规格版）  
+**文档版本**：v0.6.2（技能泛化、Lv 60 上限与长安第二章规格版）  
 **更新日期**：2026-12-03  
-文档状态：已落地实现（v0.6.1 内核与全部 38 条自动化/验收测试通过，持续演进维护）  
+文档状态：已落地实现（v0.6.2 内核与全部自动化/验收测试通过，持续演进维护）  
 核心定位：基于 BYO-Agent（自带现成 AI Agent 作为交互运行时）与极简确定性 CLI 内核的单机文字 RPG（中文默认，支持无缝切换英文，东武侠西玄幻双文化走廊）
 
 # **1\. 项目概述与核心设计哲学**
@@ -213,21 +213,21 @@ LLMD/                                   # 项目根目录（开发工作区，�
 
 # **4.2 精简"侠客行"武学与成长骨架**
 
-保留《北大侠客行》核心武学耦合手感（所有武功上限 30 级，完整战斗/增长/消耗公式见 [Formulas_and_Schema.md](./Formulas_and_Schema.md)）：
+保留《北大侠客行》核心武学耦合手感（基本功与长安中阶武学上限放宽至 **60 级**，平安镇入门武学上限保持 30 级，完整公式见 [Formulas_and_Schema.md](./Formulas_and_Schema.md)）：
 
 * **角色核心属性**（移除孤儿属性"精神"）：  
   * **先天四维**（开局 80 点自由分配，每项 10\~30，默认各 20）：臂力（`str`，影响伤害与体能检定）、悟性（`int`，影响潜能升级消耗与每时辰练功转化速率）、根骨（`con`，影响气血上限、精力上限与打坐增幅）、身法（`dex`，影响命中、闪避、逃跑与轻功检定）。  
   * **动态状态**：气血（`hp`）、内力（`neili`）、精力（`jingli`）、饱食度（`food`，0\~100）。  
   * **双轨成长**：实战经验（`exp`）决定武功等级上限，潜能（`potential`）用于升级武功。  
 * **核心成长公式**：  
-  * **等级上限**：`max_level = min(30, floor(sqrt(exp / 2)) + 5)`（10 级需 50 exp，15 级需 200 exp，20 级需 450 exp，30 级需 1250 exp）。  
+  * **等级上限**：`max_level = min(60, floor(sqrt(exp / 2)) + 5)`（10 级需 50 exp，15 级需 200 exp，20 级需 450 exp，30 级需 1250 exp，40 级需 2450 exp，60 级需 6050 exp）；单门武功同时受自身 `max_level`（平安镇特殊武学 30 / 基本功与长安特殊武学 60）制约。  
   * **潜能升级消耗**：升至目标等级 L 需消耗 `max(1, floor(L * 10 / 悟性))` 点潜能（默认悟性 20 下，三套 6 门武功全练至 15 级总需 318 潜能，与 200 exp 同期产出紧密咬合）；`train practice` 按 1 潜能 \= 1 熟练度推进，中断进度保留于 `skills[id].progress`。  
   * **有效等级**：`有效等级 = floor(基本功等级 / 2) + 特殊武功等级`（未激发特殊武功时特殊武功按 0 计）。特殊武功等级不得超过对应基本功等级；更换或卸下内功时，内核自动将 `jiali` 截断至新的有效内功等级上限。  
 * **拜师、运功、加力与绝招**：  
   * 向林教头请教（`talk master_lin`）免费解锁三套特殊武功 1 级（无好感门槛，内核自动写入拜师纪事）；每日首次切磋（`spar`）得指点收益（`+25 exp / +35 potential`）。  
   * **加力（jiali）**：设定每次主动出招附带并消耗的内力值（`0 ~ 有效内功等级`）；当前内力不足 `jiali` 时，本招自动按剩余内力生效并清零，不打断出招。  
-  * **运功（exert recover）**：\*\*必须已激发 `tuna_force`（基础吐纳诀）\*\*方可使用（战外 `.\llmd.cmd exert recover` 耗 15 内力回 35 气血推 1 刻；战中走 `fight --action exert`）。  
-  * **绝招（perform）**：青云剑法 15 级解锁 `perform qingyun`（云开雾散，耗 25 内力，1.8 倍伤害并附带 1 招 `busy` 破绽）。
+  * **运功（exert recover）**：由当前激发内功的 `exert.recover` 数据驱动——`tuna_force` 耗 15 内力回 35 气血，`zhongnan_force` 耗 20 内力回 60 气血（战外 `.\llmd.cmd exert recover` 推 1 刻；战中走 `fight --action exert`）。  
+  * **绝招（perform）**：由当前激发武功的 `perform` 数据驱动——`qingyun_sword` 15 级解锁 `qingyun`（耗 25 内力、1.8x 伤 + 1 `busy`）；`zhongnan_sword` 20 级解锁 `seven_stars`（七星聚顶，耗 35 内力、2.0x 伤 + 1 `busy`）。
 
 # **4.3 策略分段战斗状态机、死斗获救与通关闭环**
 
@@ -503,18 +503,23 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 * **初始成长与资产**：`exp: 0`、`potential: 50`、银两 **30 两**（货币字段）；初始背包含干粮 x2、**麻绳 x1**（不可掉落/出售）、**水壶 x1**（不可掉落/出售，盛水 3/3）。
 * **初始武功**：基本内功 5 级、基本剑法 5 级、基本轻功 5 级（未激发特殊武功）。
 
-## **6.4 武学清单（3 基本功 + 3 特殊武功，v0.6.1 保持不变，上限 30 级）**
+## **6.4 武学清单（3 基本功 + 6 特殊武功，上限 30/60 级，`skills.json` 数据驱动）**
 
-| 武功 ID | 中文名（默认） | 英文名（Style B） | 类别 | 关联基本功 | 核心效果与解锁招式 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `basic_force` | 基本内功 | Basic *Neigong* | 基本功 | - | 决定内力上限增长速率与特殊内功等级上限。 |
-| `basic_sword` | 基本剑法 | Basic Swordplay | 基本功 | - | 提升剑类武器命中与伤害，制约特殊剑法上限。 |
-| `basic_dodge` | 基本轻功 | Basic *Qinggong* | 基本功 | - | 提升基础闪避率，制约特殊轻功上限。 |
-| `tuna_force` | 基础吐纳诀 | Basic *Tuna* Breathing Art | 特殊内功 | `basic_force` | 激发后打坐大幅增涨内力上限；**解锁战内外运功 `exert recover`**（耗 15 内力回 35 气血）。 |
-| `qingyun_sword` | 青云剑法 | Azure Cloud Swordplay | 特殊剑法 | `basic_sword` | 需装备剑类武器；15 级解锁绝招 `perform qingyun`（云开雾散 / Parting Clouds，耗 25 内力，1.8 倍伤害并附带 1 招 `busy` 破绽）。 |
-| `caoshangfei_dodge` | 草上飞 | Skimming the Grass (*Caoshangfei*) | 特殊轻功 | `basic_dodge` | 提升闪避与逃跑成功率，并为翻墙、偷袭、身法类 `check` 检定提供有效等级加值。 |
+所有武功统一含 `tradition`（`wuxia`/`western`）、`scaling_attr`、`max_level`、`meditate_gain`、`exert` 与 `perform` 字段：
 
-## **6.5 NPC 清单（共 28 名：平安镇 6 名核心 + 新城 22 名核心氛围 NPC）**
+| 武功 ID | 中文名（默认） | 英文名（Style B） | 类别 | 关联基本功 | 上限 | 核心效果与解锁招式 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `basic_force` | 基本内功 | Basic *Neigong* | 基本功 | - | 60 | 决定内力上限增长速率与特殊内功等级上限。 |
+| `basic_sword` | 基本剑法 | Basic Swordplay | 基本功 | - | 60 | 提升剑类武器命中与伤害，制约特殊剑法上限。 |
+| `basic_dodge` | 基本轻功 | Basic *Qinggong* | 基本功 | - | 60 | 提升基础闪避率，制约特殊轻功上限。 |
+| `tuna_force` | 基础吐纳诀 | Basic *Tuna* Breathing Art | 特殊内功 | `basic_force` | 30 | 打坐增益 `8 + floor(con/10)`；解锁 `exert recover`（15 内力回 35 HP）。 |
+| `qingyun_sword` | 青云剑法 | Azure Cloud Swordplay | 特殊剑法 | `basic_sword` | 30 | 需装备剑；15 级解锁 `perform qingyun`（25 内力，1.8x + 1 `busy`）。 |
+| `caoshangfei_dodge` | 草上飞 | Skimming the Grass (*Caoshangfei*) | 特殊轻功 | `basic_dodge` | 30 | 提升闪避、逃跑率与身法类 `check` 检定。 |
+| `zhongnan_force` | 终南玄功 | Zhongnan Arcane *Neigong* | 特殊内功 | `basic_force` | 60 | 丘道长传授；打坐增益 `12 + floor(con/8)`；`exert recover`（20 内力回 60 HP）。 |
+| `zhongnan_sword` | 全真七星剑 | Seven-Star Swordplay | 特殊剑法 | `basic_sword` | 60 | 丘道长传授；需装备剑；20 级解锁 `perform seven_stars`（35 内力，2.0x + 1 `busy`）。 |
+| `yanyun_dodge` | 雁行步 | Wild Goose Step | 特殊轻功 | `basic_dodge` | 60 | 丘道长传授；中阶轻功，上限 60 级。 |
+
+## **6.5 NPC 清单（共 35 名：平安镇 6 名核心 + 长安 7 名功能/战斗 + 新城 22 名核心氛围 NPC）**
 
 ### **6.5.1 平安镇核心 NPC（6 名）**
 
@@ -527,7 +532,19 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | `thug` | 泼皮无赖 / Street Ruffian | `road` | `spar` / `kill`（有效 8 级，HP 90，空手） | 嚣张怯懦、见势不妙便求饶；仅 `kill` 击败（HP ≤10% 触发 `npc_beg_mercy` 当即结束战斗或击倒）得 `+40 exp / +50 potential / +5 银两`；离场满 2 时辰（16 刻）或次日刷新。 |
 | `bandit_boss` | 独眼刀客 / One-Eyed Saber Bandit | `temple` | 仅 `kill`（有效 22 级，HP 240，内力 120，鬼头刀 +10，默认加力 10，留蓝底线 25） | 粗鄙暴躁、吃暗亏必骂阵，识破偷袭则冷笑嘲讽；HP <50% 自动重斩一次，HP <35% 概率运功回气一次；支持硬刚与智取双路径；击败一次性结算 `+100 exp / +80 potential / +50 银两` 并解锁西往长安。 |
 
-### **6.5.2 四座新城核心氛围 NPC（22 名 · `src/data/npcs.json`）**
+### **6.5.2 长安功能/剧情/战斗 NPC（7 名）**
+
+| NPC ID | 中英文名 | 房间 | 战斗权限与战力 | 职责与交互 |
+| :--- | :--- | :--- | :--- | :--- |
+| `ca_master_qiu` | 丘道长 / Master Qiu | `ca_sword_hall` | 仅 `spar`（有效 35，HP 380，内力 200，武器 +16，加力 10） | 免费传授 3 门终南中阶武学（需 `boss_defeated == true`）；每日切磋指点（`+45 exp / +60 potential`）。 |
+| `ca_escort_chief` | 赵总镖头 / Chief Escort Zhao | `ca_escort` | 仅 `spar`（有效 30，HP 320，内力 150，武器 +12，加力 8） | 派发「寻回镖牌」微任务；每日切磋指点（`+35 exp / +45 potential`）。 |
+| `ca_innkeeper` | 醉仙楼掌柜 / Drunken Innkeeper | `ca_inn` | 禁战（HP 60） | 出售干粮、胡饼；派发「古井汲泉」微任务；好感 ≥10 透露长安 Boss 弱点（`changan_intel_known = true`，首次战术检定 DC -2）。 |
+| `ca_apothecary` | 济世堂大夫 / Physician Shen | `ca_pharmacy` | 禁战（HP 70） | 出售金创药、玉露丸（好感 ≥10 享 8 折）；派发「济世送药」微任务。 |
+| `ca_blacksmith` | 长安铁匠 / Chang'an Smith | `ca_smithy` | 禁战（HP 80） | 出售精铁长剑、百炼钢剑。 |
+| `ca_desert_raider` | 沙盗斥候 / Desert Raider | `ca_west_gate` | `spar` / `kill`（有效 18，HP 160，内力 40，弯刀 +8，加力 4） | 可刷新练级怪（HP ≤10% 讨饶胜出，`+75 exp / +90 potential / +12 银两`，2 时辰或次日刷新）。 |
+| `ca_outlaw_boss` | 铁面判官 / Iron-Mask Outlaw | `ca_back_alley` | 仅 `kill`（有效 32，HP 380，内力 180，钢刀 +16，加力 14，留蓝 35） | 长安阶段 Boss：重斩 1.5x / 回气 +55 HP；击败得 `+220 exp / +180 potential / +120 银两`，置 `changan_crisis_cleared = true` 并永久退场。 |
+
+### **6.5.3 四座新城核心氛围 NPC（22 名 · `src/data/npcs.json`）**
 
 统一模板约定：`"role": "ambient"`、`allowed_modes: []`（执行 `fight` 返回 `NON_COMBAT_NPC`）、`merchant_items: []`（无商店、无任务、仅支持 `look` / `talk` / `memory add` 闲聊）、`effective_level: 0`、`hp_max: 50`、`neili_max: 0`、`weapon_atk: 0`、`default_jiali: 0`、`jiali_reserve_neili: 0`、`respawn_shichen: null`。
 
@@ -556,19 +573,22 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | 斯卡布罗 | `scar_lighthouse` | `scar_lamp_keeper` | 添油灯塔仆役 / Lighthouse Keeper | 说话慢悠悠，守着旋转魔法灯火讲起海雾最浓时的奇景。 / Unhurried and calm; tends the rotating arcane beacon and recalls sights seen in the thickest sea fog. |
 | 斯卡布罗 | `scar_ruins` | `scar_ruin_scholar` | 拓碑老学者 / Relic Scholar | 戴着单边镜临摹残破星图，喃喃自语这处海蚀遗迹绝非寻常建筑。 / Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework. |
 
-## **6.6 核心物品清单（5 类常规物品 + 任务物件；银两为货币字段）**
+## **6.6 核心物品清单（8 类常规物品 + 6 件任务物件；银两为货币字段）**
 
 | 物品 ID | 中英文名 | 类型与售卖点 | 价格（银两） | 效果说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| `iron_sword` | 精铁长剑 / Refined Iron Sword | 武器（剑）· 振远武馆出售 | 10（卖 5） | 装备后攻击力 +12，施展 `qingyun_sword` 的必要条件。 |
-| `jinchuang_yao` | 金创药 / *Jinchuang* Healing Powder | 消耗品 · 回春药铺出售 | 5（好感≥10 折后 4；卖 2） | 立即恢复 60 气血（战中服用对手抢攻 1 招；对手 `npc_busy > 0` 时免伤并将 `npc_busy` 减 1）。 |
-| `ration` | 干粮 / Travel Rations | 消耗品 · 悦来客栈出售 | 2（卖 1） | 恢复 40 点饱食度与 20 点精力。 |
+| `iron_sword` | 精铁长剑 / Refined Iron Sword | 武器（剑）· 振远武馆 / 长安铁匠 | 10（卖 5） | 装备后攻击力 +12。 |
+| `steel_sword` | 百炼钢剑 / Tempered Steel Sword | 武器（剑）· 长安铁匠铺 | 45（卖 22） | 装备后攻击力 +22，兼容所有剑法与绝招。 |
+| `jinchuang_yao` | 金创药 / *Jinchuang* Healing Powder | 消耗品 · 回春药铺 / 济世堂 | 5（8 折 4；卖 2） | 立即恢复 60 气血（战中可用，触发抢攻/busy 抵消）。 |
+| `yulu_wan` | 玉露丸 / Jade Dew Pill | 消耗品 · 济世堂 | 12（8 折 9；卖 6） | 立即恢复 120 气血（战中可用，触发抢攻/busy 抵消）。 |
+| `ration` | 干粮 / Travel Rations | 消耗品 · 悦来客栈 / 醉仙楼 | 2（卖 1） | 恢复 40 点饱食度与 20 点精力。 |
+| `hubing` | 芝麻胡饼 / Sesame Flatbread | 消耗品 · 醉仙楼 | 4（卖 2） | 恢复 65 点饱食度与 35 点精力。 |
 | `hemp_rope` | 麻绳 / Hemp Rope | 初始道具（不可掉落/出售） | - | 专用于破庙爬横梁、设绊马索等沙盒与智取 `check` 检定（与歪脖子树彻底解绑）。 |
 | `water_flask` | 水壶 / Water Flask | 初始道具（不可掉落/出售） | - | 盛水容量 3/3。`use water_flask` 每口恢复 **7 点饱食度（仅当当前饱食度 <21 时生效，最高把饱食度补至 21）+ 5 点精力**；在所有 `can_refill: true` 房间执行 `use water_flask --refill` 免费灌满。 |
 
 *角色货币字段*：**银两 / 银币（`silver`）**，记录于 `player.json.silver`，在 `wuxia` / `crossroads` 区域演绎为“银两 / Silver *taels*”，在 `western_fantasy` 区域演绎为“银币 / Silver *coins*”，不占背包物品类目。
 
-微任务临时物件（不可交易）：`sewing_kit`（针线包 / Sewing Kit）、`herb_parcel`（草药包 / Herb Parcel）、`water_bucket`（井水桶 / Bucket of Well Water）。
+微任务临时物件（不可交易）：`sewing_kit`（针线包）、`herb_parcel`（草药包）、`water_bucket`（井水桶）、`escort_token`（威远镖牌）、`ca_herb_box`（济世药匣）、`spring_bucket`（槐荫泉桶）。
 
 ## **6.7 日常微任务清单（`src/data/quests.json`，每日子时一刻重置）**
 
@@ -579,7 +599,9 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `find_sewing_kit` | 寻回针线包 / Lost Sewing Kit | 张阿婆 (`granny_zhang`) | `talk granny_zhang quest` 接取 -> 内核在 `square / well / inn` 随机刷出 `sewing_kit` -> 前往 `take sewing_kit` -> 回老柳巷 `talk granny_zhang quest` 交付。 | +20 exp / +25 potential / +2 银两 | 1 次/日 |
 | `deliver_herbs` | 药铺送药 / Herb Delivery | 药铺掌柜 (`shopkeeper`) | `talk shopkeeper quest` 领 `herb_parcel`（内核随机指定收件人为 `granny_zhang` 或 `master_lin`）-> 直接向目标 NPC 执行 `talk <target_npc> quest` 交付领奖。 | +20 exp / +25 potential / +3 银两 | 3 次/日 |
-| `fetch_water` | 客栈打水 / Fetch Well Water | 店小二 (`xiaoer`) | `talk xiaoer quest` 接取（返回含 `item_id`/`desc`/`action_hint`）-> 赴镇东古井（任务激活且未持有 `water_bucket` 时，`context.items`/`look` 动态露出 `water_bucket` 提示；若误用 `use water_flask --refill` 会附带 `quest_reminder`）执行 `take water_bucket`（耗 15 饱食、10 精力、推 2 刻）-> 回客栈 `talk xiaoer quest` 交付。 | +15 exp / +20 potential / +3 银两 | 3 次/日 |
+| `ca_find_token` | 寻回镖牌 / Lost Escort Token | 赵总镖头 (`ca_escort_chief`) | `find_item`：随机刷于 `ca_square / ca_east_market / ca_west_market`，拾取后交回。 | +40 exp / +50 potential / +8 银两 | 2 次/日 |
+| `ca_deliver_medicine` | 济世送药 / Chang'an Medicine Run | 济世堂大夫 (`ca_apothecary`) | `deliver_item`：送往 `ca_master_qiu` 或 `ca_escort_chief`。 | +35 exp / +45 potential / +6 银两 | 3 次/日 |
+| `ca_draw_spring` | 古井汲泉 / Draw Locust Spring | 醉仙楼掌柜 (`ca_innkeeper`) | `fetch_action`：赴 `ca_well` 执行 `take spring_bucket`（耗 15 饱食、10 精力、推 2 刻），提回交差。 | +30 exp / +40 potential / +6 银两 | 3 次/日 |
 
 # 7. CLI 指令集、JSON 信封与枚举契约
 
@@ -691,7 +713,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | `QUEST_LIMIT_REACHED` / `QUEST_NOT_ACTIVE` | 微任务达到当日上限、同 `quest_id` 重复接取，或未接任务直接执行 `take water_bucket` |
 | `PIN_LIMIT_EXCEEDED` | 单个实体置顶纪事已达 `max_pinned_memories_per_entity` 上限 |
 
-## **事件类型枚举（events\[\].type，共 25 个）**
+## **事件类型枚举（events\[\].type，共 26 个）**
 
 | 事件类型 | 触发场景与 GM 演绎指引 |
 | :---- | :---- |
@@ -702,7 +724,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | `ambush_triggered` / `ambush_spotted` | 开战首段战术劣势生效 / 识破偷袭，**强制对手按 `voice` 飙 1\~2 句江湖垃圾话** |
 | `npc_beg_mercy` | 泼皮无赖 `kill` 血量 ≤10% 讨饶认输、当即结束战斗并结算奖励 |
 | `player_defeated_rescued` | 死斗归零重伤抬回当前城池 `rescue_room`、扣 30% 银两并自动写入战败纪事 |
-| `demo_cleared` / `region_unlocked` | 击败独眼刀客一次性结算、统计天数/方式/剑法等级，并解锁西往长安的官道 |
+| `demo_cleared` / `region_unlocked` / `boss_defeated` | 击败独眼刀客一次性结算并解锁长安，或击败各地阶段 Boss（写入 `defeat_flag`） |
 | `region_traveled` / `region_discovered` / `travel_exhausted` | 城际旅行完成、首次踏入新城镇、饱食/精力不足强行赶路触发力竭扣血（最低保留 1 HP） |
 | `timefmt_changed` | 历法格式切换成功 |
 | `check_result` / `debuff_applied` / `debuff_expired` | 检定四档结果、战术劣势直挂成功、离场或超 2 刻自动失效 |
@@ -728,7 +750,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 
 # **9\. 验收清单与后续演进方向**
 
-# **9.1 核心验收用例（v0.5.1 T1～T11 + v0.6.1 T12～T15，共 15 条）**
+# **9.1 核心验收用例（v0.5.1 T1～T11 + v0.6.1 T12～T15 + v0.6.2 T16～T19，共 19 条）**
 
 1. **沙箱隔离、多入口加载与四维配点验收**：在工作区仅打开 `game_play/`，验证自动加载 `game_master.md` 且写入 `.llmd/` 无沙箱越权拦截；`save new` 测试自定义 80 点四维、路径穿越字符拦截（返回 `INVALID_ARGS`）与省略 `slot_id` 自动生成，验证冷启动 `save list` 的 `data` 载荷与 `hud: null`，验证新版 HUD（30 两、精力/饱食）且无 1/2/3 菜单。  
 2. **Windows PowerShell 编码与特殊字符安全通道验收**：在 Windows PowerShell 7（及配置 UTF-8 的 5.1）下以 `.\llmd.cmd` 运行，通过单引号 here-string 管道测试含中文与英文引号/特殊字符的 `memory add --stdin` 与 `--name`，确认无乱码、无截断且 JSON 合法。  
@@ -746,6 +768,10 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 13. **v0.6.1 双层舆图、邻接迷雾、全图对称性与氛围分层验收（T13）**：验证 `world` 仅在 `world_ascii_map`、`world_map.svg` 与 `data.regions` 中暴露已探索城池及其紧邻城池，`world_map.svg` 与局部 `map.svg` 互不覆盖且随 `save`/`lang` 同步刷新或清理；自动化脚本校验全图 57 个房间所有 `exits` 100% 双向对称、同城坐标无重叠、平安镇 `ascii_map` 为 5 行、四座大城为 9 行（中文 ≤72 列）；校验 22 名新城氛围 NPC 均支持 `look`/`talk` 且 `fight` 返回 `NON_COMBAT_NPC`，各新房间 `ambient_hints` 中英完备。
 14. **v0.6.1 跨城资源校验、防软锁与异地重伤复活（T14）**：验证 `--carriage` 银两不足返回 `INSUFFICIENT_RESOURCE` 且原位不动；验证饱食/精力不足时 `travel` 仍可出发并触发 `travel_exhausted`（最低保留 1 HP，绝不软锁）；验证 `travel` 期间跨日重置生效、保留 `+3 内力/时辰` 但不白嫖自然精力回复，抵达后记录 `entry_room` 并清除战前 debuff；通过状态注入/单元测试验证在长安、天元城、君王城、斯卡布罗死斗战败分别抬回各自 `rescue_room`。
 15. **v0.6.1 双历法实时切换、纪事动态格式化与零回归（T15）**：测试 `timefmt clock` / `shichen` / `auto` 在中英文下的输出格式，校验 `total_ke = 33` 严格对应 `辰时二刻` / `08:15`，跨 `total_ke = 96` 时两种历法日期同步进位；校验新写入纪事按当前语言与历法动态渲染而老条目平滑回退；`acceptance.test.js` 全部 T1～T11 用例 100% 保持零行为回归（`stage1.test.js` 静态数量断言同步更新为 57 房 / 28 NPC / 23 命令 / 27 错误码 / 25 事件类型）。
+16. **v0.6.2 技能泛化与突破 30 级上限（T16）**：验证 `skills.json` 的 `tradition`/`scaling_attr`/`exert`/`perform`/`meditate_gain`；基本功与终南武学可练至 30 级以上，而平安镇入门武学保持 30 级上限；激发 `zhongnan_force` 后 `exert recover` 耗 20 内力回 60 HP；激发 `zhongnan_sword` 20 级可施展 `seven_stars`。
+17. **v0.6.2 长安门派拜师、商店与装备闭环（T17）**：验证丘道长传艺、赵总镖头与丘道长每日切磋指点；长安三家商店买卖与 50% 回收、百炼钢剑加攻、玉露丸战中回 120 HP、胡饼回饱食精力及济世堂好感 8 折。
+18. **v0.6.2 长安 3 个日常微任务数据驱动闭环（T18）**：验证 `ca_find_token`、`ca_deliver_medicine`、`ca_draw_spring`（含 `ca_well` 动态露出 `spring_bucket` 与 `take spring_bucket`）并发、限次与交付。
+19. **v0.6.2 长安战斗梯度与阶段 Boss 闭环（T19）**：验证沙盗斥候击败奖励与刷新；醉仙楼掌柜好感 ≥10 触发 `changan_intel_known` 一次性 DC -2；铁面判官击败写入 `changan_crisis_cleared` 且永久退场；全套 T1～T15 零回归。
 
 # **9.2 v0.6.2+ 演进路线**
 

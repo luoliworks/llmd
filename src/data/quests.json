@@ -41,5 +41,48 @@
       "zh": "替悦来客栈店小二赴镇东古井打水（take water_bucket，耗 15 饱食、10 精力、推 2 刻）并提回客栈。",
       "en": "Draw well water at East Village Well (take water_bucket; costs 15 Food, 10 Jingli, 2 Ke) and bring it back to Xiao'er."
     }
+  },
+  {
+    "id": "ca_find_token",
+    "name": { "zh": "寻回镖牌", "en": "Lost Escort Token" },
+    "giver": "ca_escort_chief",
+    "type": "find_item",
+    "item_id": "escort_token",
+    "spawn_rooms": ["ca_square", "ca_east_market", "ca_west_market"],
+    "daily_limit": 2,
+    "rewards": { "exp": 40, "potential": 50, "silver": 8 },
+    "desc": {
+      "zh": "替威远镖局赵总镖头寻回遗落在钟楼广场、东市坊或西市坊的威远镖牌。",
+      "en": "Recover Chief Escort Zhao's lost token from Bell Tower Square, East Market, or West Market."
+    }
+  },
+  {
+    "id": "ca_deliver_medicine",
+    "name": { "zh": "济世送药", "en": "Chang'an Medicine Run" },
+    "giver": "ca_apothecary",
+    "type": "deliver_item",
+    "item_id": "ca_herb_box",
+    "possible_recipients": ["ca_master_qiu", "ca_escort_chief"],
+    "daily_limit": 3,
+    "rewards": { "exp": 35, "potential": 45, "silver": 6 },
+    "desc": {
+      "zh": "替济世堂大夫将济世药匣送交指定收件人（丘道长或赵总镖头）。",
+      "en": "Deliver a medicine box from Jishi Medical Hall to the designated recipient (Master Qiu or Chief Escort Zhao)."
+    }
+  },
+  {
+    "id": "ca_draw_spring",
+    "name": { "zh": "古井汲泉", "en": "Draw Locust Spring" },
+    "giver": "ca_innkeeper",
+    "type": "fetch_action",
+    "item_id": "spring_bucket",
+    "action_room": "ca_well",
+    "action_cost": { "ke": 2, "food": 15, "jingli": 10 },
+    "daily_limit": 3,
+    "rewards": { "exp": 30, "potential": 40, "silver": 6 },
+    "desc": {
+      "zh": "替醉仙楼掌柜赴槐荫古井汲取泉水（take spring_bucket，耗 15 饱食、10 精力、推 2 刻）并提回醉仙楼。",
+      "en": "Draw spring water at Locust Shade Well (take spring_bucket; costs 15 Food, 10 Jingli, 2 Ke) and bring it back to Drunken Immortal Inn."
+    }
   }
 ]

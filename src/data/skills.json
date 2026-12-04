@@ -2,13 +2,16 @@
   {
     "id": "basic_force",
     "name": { "zh": "基本内功", "en": "Basic Neigong" },
+    "tradition": "wuxia",
     "category": "basic",
     "slot": "force",
     "base_skill": null,
     "attr": "con",
-    "max_level": 30,
+    "scaling_attr": "con",
+    "max_level": 60,
     "requires_weapon_type": null,
-    "unlocks_exert": null,
+    "meditate_gain": null,
+    "exert": null,
     "perform": null,
     "desc": {
       "zh": "调息运气的基础心法，决定内力上限增长速率与特殊内功等级上限。",
@@ -18,13 +21,16 @@
   {
     "id": "basic_sword",
     "name": { "zh": "基本剑法", "en": "Basic Swordplay" },
+    "tradition": "wuxia",
     "category": "basic",
     "slot": "sword",
     "base_skill": null,
     "attr": "str",
-    "max_level": 30,
+    "scaling_attr": "str",
+    "max_level": 60,
     "requires_weapon_type": null,
-    "unlocks_exert": null,
+    "meditate_gain": null,
+    "exert": null,
     "perform": null,
     "desc": {
       "zh": "劈刺撩抹的基本剑理，提升剑类武器命中与伤害，制约特殊剑法上限。",
@@ -34,13 +40,16 @@
   {
     "id": "basic_dodge",
     "name": { "zh": "基本轻功", "en": "Basic Qinggong" },
+    "tradition": "wuxia",
     "category": "basic",
     "slot": "dodge",
     "base_skill": null,
     "attr": "dex",
-    "max_level": 30,
+    "scaling_attr": "dex",
+    "max_level": 60,
     "requires_weapon_type": null,
-    "unlocks_exert": null,
+    "meditate_gain": null,
+    "exert": null,
     "perform": null,
     "desc": {
       "zh": "腾挪闪避的步法根基，提升基础闪避率，制约特殊轻功上限。",
@@ -50,12 +59,18 @@
   {
     "id": "tuna_force",
     "name": { "zh": "基础吐纳诀", "en": "Basic Tuna Breathing Art" },
+    "tradition": "wuxia",
     "category": "special",
     "slot": "force",
     "base_skill": "basic_force",
     "attr": "con",
+    "scaling_attr": "con",
     "max_level": 30,
     "requires_weapon_type": null,
+    "meditate_gain": { "base": 8, "con_div": 10 },
+    "exert": {
+      "recover": { "neili_cost": 15, "heal_hp": 35 }
+    },
     "unlocks_exert": "recover",
     "perform": null,
     "desc": {
@@ -66,12 +81,16 @@
   {
     "id": "qingyun_sword",
     "name": { "zh": "青云剑法", "en": "Azure Cloud Swordplay" },
+    "tradition": "wuxia",
     "category": "special",
     "slot": "sword",
     "base_skill": "basic_sword",
     "attr": "str",
+    "scaling_attr": "str",
     "max_level": 30,
     "requires_weapon_type": "sword",
+    "meditate_gain": null,
+    "exert": null,
     "unlocks_exert": null,
     "perform": {
       "id": "qingyun",
@@ -89,17 +108,90 @@
   {
     "id": "caoshangfei_dodge",
     "name": { "zh": "草上飞", "en": "Skimming the Grass (Caoshangfei)" },
+    "tradition": "wuxia",
     "category": "special",
     "slot": "dodge",
     "base_skill": "basic_dodge",
     "attr": "dex",
+    "scaling_attr": "dex",
     "max_level": 30,
     "requires_weapon_type": null,
+    "meditate_gain": null,
+    "exert": null,
     "unlocks_exert": null,
     "perform": null,
     "desc": {
       "zh": "轻盈灵动的身法步法，提升闪避与逃跑成功率，并为翻墙、偷袭、身法类检定提供加值。",
       "en": "Agile footwork that boosts evasion, flee chance, and Dexterity/Qinggong checks."
+    }
+  },
+  {
+    "id": "zhongnan_force",
+    "name": { "zh": "终南玄功", "en": "Zhongnan Arcane Neigong" },
+    "tradition": "wuxia",
+    "category": "special",
+    "slot": "force",
+    "base_skill": "basic_force",
+    "attr": "con",
+    "scaling_attr": "con",
+    "max_level": 60,
+    "requires_weapon_type": null,
+    "meditate_gain": { "base": 12, "con_div": 8 },
+    "exert": {
+      "recover": { "neili_cost": 20, "heal_hp": 60 }
+    },
+    "unlocks_exert": "recover",
+    "perform": null,
+    "desc": {
+      "zh": "终南别院中阶玄功心法，打坐每时辰增涨 12 + floor(根骨/8) 内力上限；解锁强化运功 exert recover（耗 20 内力回 60 气血）。",
+      "en": "Zhongnan Pavilion's intermediate Neigong; boosts meditation Neili cap gain to 12 + floor(CON/8) per shichen and unlocks enhanced exert recover (20 Neili for +60 HP)."
+    }
+  },
+  {
+    "id": "zhongnan_sword",
+    "name": { "zh": "全真七星剑", "en": "Seven-Star Swordplay" },
+    "tradition": "wuxia",
+    "category": "special",
+    "slot": "sword",
+    "base_skill": "basic_sword",
+    "attr": "str",
+    "scaling_attr": "str",
+    "max_level": 60,
+    "requires_weapon_type": "sword",
+    "meditate_gain": null,
+    "exert": null,
+    "unlocks_exert": null,
+    "perform": {
+      "id": "seven_stars",
+      "name": { "zh": "七星聚顶", "en": "Seven-Star Convergence" },
+      "unlock_level": 20,
+      "neili_cost": 35,
+      "dmg_multiplier": 2.0,
+      "busy_rounds": 1
+    },
+    "desc": {
+      "zh": "终南别院中阶剑法，需装备剑类武器；20 级解锁绝招「七星聚顶」（耗 35 内力，2.0 倍伤害并附带 1 招 busy 破绽）。",
+      "en": "Zhongnan Pavilion's intermediate swordplay (requires a sword); unlocks Seven-Star Convergence at level 20 (35 Neili, 2.0x damage, inflicts 1 busy)."
+    }
+  },
+  {
+    "id": "yanyun_dodge",
+    "name": { "zh": "雁行步", "en": "Wild Goose Step" },
+    "tradition": "wuxia",
+    "category": "special",
+    "slot": "dodge",
+    "base_skill": "basic_dodge",
+    "attr": "dex",
+    "scaling_attr": "dex",
+    "max_level": 60,
+    "requires_weapon_type": null,
+    "meditate_gain": null,
+    "exert": null,
+    "unlocks_exert": null,
+    "perform": null,
+    "desc": {
+      "zh": "终南别院中阶轻功身法，上限 60 级，显著提升闪避、逃跑率与身法检定表现。",
+      "en": "Zhongnan Pavilion's intermediate Qinggong (up to level 60), boosting evasion, flee rate, and Dexterity checks."
     }
   }
 ]

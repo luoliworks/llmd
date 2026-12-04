@@ -4,7 +4,14 @@ import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { persistSave } from "../storage.js";
 import { createEmptySandboxUsage, KE_PER_DAY } from "../time.js";
 
-const RESERVED_FLAGS = new Set(["boss_defeated", "temple_intel_known", "temple_intel_used"]);
+const RESERVED_FLAGS = new Set([
+  "boss_defeated",
+  "temple_intel_known",
+  "temple_intel_used",
+  "changan_intel_known",
+  "changan_intel_used",
+  "changan_crisis_cleared",
+]);
 
 function parseIntArg(raw, name) {
   const n = Number(raw);

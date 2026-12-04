@@ -151,9 +151,24 @@ export function migrateSaveIfNeeded(slotId, save, { worldData = null, config = n
     }
   }
 
-  if (save.meta.schema_version !== "0.6.1") {
-    save.meta.schema_version = "0.6.1";
+  if (save.meta.schema_version !== "0.6.2") {
+    save.meta.schema_version = "0.6.2";
     metaDirty = true;
+  }
+
+  if (!save.world.flags) save.world.flags = {};
+  for (const flagKey of [
+    "boss_defeated",
+    "temple_intel_known",
+    "temple_intel_used",
+    "changan_intel_known",
+    "changan_intel_used",
+    "changan_crisis_cleared",
+  ]) {
+    if (save.world.flags[flagKey] === undefined) {
+      save.world.flags[flagKey] = false;
+      worldDirty = true;
+    }
   }
 
   if (metaDirty || playerDirty || worldDirty) {
@@ -283,12 +298,15 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
       boss_defeated: false,
       temple_intel_known: false,
       temple_intel_used: false,
+      changan_intel_known: false,
+      changan_intel_used: false,
+      changan_crisis_cleared: false,
     },
     sandbox_daily_usage: createEmptySandboxUsage(Math.floor(initialTime.total_ke / 96)),
   };
 
   const meta = {
-    schema_version: "0.6.1",
+    schema_version: "0.6.2",
     slot_id: slotId,
     player_name: playerName,
     lang,

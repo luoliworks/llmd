@@ -36,19 +36,21 @@ function serializeRoomData(room, save, worldData, lang) {
       name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
     };
   });
-  const hasFetchQuest = (save.world.quests?.active || []).some((q) => q.id === "fetch_water");
-  if (
-    room.id === "well" &&
-    hasFetchQuest &&
-    !hasInvItem(save.player, "water_bucket") &&
-    !items.some((item) => item.id === "water_bucket")
-  ) {
-    const tpl = worldData.itemsById.water_bucket;
-    items.push({
-      id: "water_bucket",
-      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : "water_bucket",
-      action_hint: "take water_bucket",
-    });
+  for (const q of save.world.quests?.active || []) {
+    const qt = worldData.questsById[q.id];
+    if (
+      qt?.type === "fetch_action" &&
+      qt.action_room === room.id &&
+      !hasInvItem(save.player, qt.item_id) &&
+      !items.some((item) => item.id === qt.item_id)
+    ) {
+      const tpl = worldData.itemsById[qt.item_id];
+      items.push({
+        id: qt.item_id,
+        name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : qt.item_id,
+        action_hint: `take ${qt.item_id}`,
+      });
+    }
   }
 
   return {
@@ -105,13 +107,12 @@ export function handleLook({ args, save, worldData, activeSlot }) {
       };
     } else {
       const onGround = (save.world.ground_items?.[room.id] || []).includes(targetId);
-      const isVirtualWellBucket =
-        targetId === "water_bucket" &&
-        room.id === "well" &&
-        (save.world.quests?.active || []).some((q) => q.id === "fetch_water") &&
-        !hasInvItem(save.player, "water_bucket");
+      const isVirtualFetchItem = (save.world.quests?.active || []).some((q) => {
+        const qt = worldData.questsById[q.id];
+        return qt?.type === "fetch_action" && qt.action_room === room.id && qt.item_id === targetId && !hasInvItem(save.player, targetId);
+      });
       const invItem = findInvItem(save.player, targetId);
-      if (onGround || isVirtualWellBucket || invItem) {
+      if (onGround || isVirtualFetchItem || invItem) {
         const tpl = worldData.itemsById[targetId];
         data = {
           type: "item",
@@ -225,13 +226,14 @@ export function handleStatus({ save, worldData, activeSlot }) {
   for (const [skillId, state] of Object.entries(player.skills || {})) {
     const tpl = worldData.skillsById[skillId];
     const nextLvl = state.level + 1;
+    const skillCap = tpl?.max_level ?? 60;
     skills[skillId] = {
       name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : skillId,
       category: tpl?.category ?? "basic",
       slot: tpl?.slot ?? null,
       level: state.level,
       progress: state.progress ?? 0,
-      next_level_cost: state.level >= 30 ? null : calcPracticeCost(nextLvl, player.attrs.int),
+      next_level_cost: state.level >= skillCap ? null : calcPracticeCost(nextLvl, player.attrs.int),
     };
   }
 

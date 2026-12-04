@@ -113,19 +113,21 @@ export function buildContext(save, worldData) {
       name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
     };
   });
-  const hasFetchQuest = (world.quests?.active || []).some((q) => q.id === "fetch_water");
-  if (
-    player.room_id === "well" &&
-    hasFetchQuest &&
-    !hasInvItem(player, "water_bucket") &&
-    !roomItems.some((item) => item.id === "water_bucket")
-  ) {
-    const tpl = worldData.itemsById.water_bucket;
-    roomItems.push({
-      id: "water_bucket",
-      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : "water_bucket",
-      action_hint: "take water_bucket",
-    });
+  for (const q of world.quests?.active || []) {
+    const qt = worldData.questsById[q.id];
+    if (
+      qt?.type === "fetch_action" &&
+      qt.action_room === player.room_id &&
+      !hasInvItem(player, qt.item_id) &&
+      !roomItems.some((item) => item.id === qt.item_id)
+    ) {
+      const tpl = worldData.itemsById[qt.item_id];
+      roomItems.push({
+        id: qt.item_id,
+        name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : qt.item_id,
+        action_hint: `take ${qt.item_id}`,
+      });
+    }
   }
 
   return {

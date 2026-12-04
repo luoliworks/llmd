@@ -41,10 +41,10 @@ test("Static data templates: counts, bilingual anchors, symmetric exits, and cro
   assert.equal(world.regions.length, 5);
   assert.equal(world.routes.length, 4);
   assert.equal(world.rooms.length, 57);
-  assert.equal(world.skills.length, 6);
-  assert.equal(world.npcs.length, 28);
-  assert.equal(world.items.length, 8);
-  assert.equal(world.quests.length, 3);
+  assert.equal(world.skills.length, 9);
+  assert.equal(world.npcs.length, 35);
+  assert.equal(world.items.length, 14);
+  assert.equal(world.quests.length, 6);
   assert.deepEqual(Object.keys(world.guides).sort(), ["combat", "memory", "sandbox"]);
 
   const opposite = { north: "south", south: "north", east: "west", west: "east" };
@@ -93,7 +93,7 @@ test("Config defaults and RNG determinism under debugMode", () => {
 test("Enums and 23 subcommands completeness", () => {
   assert.equal(Object.keys(COMMANDS).length, 23);
   assert.equal(Object.keys(ERROR_CODES).length, 27);
-  assert.equal(Object.keys(EVENT_TYPES).length, 25);
+  assert.equal(Object.keys(EVENT_TYPES).length, 26);
 });
 
 test("CLI entrypoints: llmd.cmd works from both root and game_play CWD, llmd has LF endings", () => {

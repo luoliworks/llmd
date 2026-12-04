@@ -24,11 +24,12 @@ function findRoomMerchant(save, worldData) {
   return null;
 }
 
-function getBuyPrice(tpl, merchantNpcId, merchantState) {
+function getBuyPrice(tpl, merchantTpl, merchantState) {
   let price = tpl.price;
   let discounted = false;
-  if (merchantNpcId === "shopkeeper" && (merchantState?.affinity ?? 0) >= 10) {
-    price = Math.max(1, Math.floor(price * 0.8));
+  const perk = merchantTpl?.affinity_perk;
+  if (perk?.type === "discount" && (merchantState?.affinity ?? 0) >= perk.threshold) {
+    price = Math.max(1, Math.floor(price * (perk.rate ?? 0.8)));
     discounted = true;
   }
   return { price, discounted };
@@ -44,12 +45,13 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
     );
   }
 
+  const itemTpl = worldData.itemsById[itemId];
   const inCombat = Boolean(save.world.active_combat);
-  if (inCombat && (itemId !== "jinchuang_yao" || flags.refill)) {
+  if (inCombat && (!itemTpl?.usable_in_combat || flags.refill)) {
     throw new SoftError(
       ERROR_CODES.IN_COMBAT,
       `Cannot use '${itemId}' during combat.`,
-      "Only 'use jinchuang_yao' is allowed during combat."
+      "Only combat-usable healing items (e.g. jinchuang_yao, yulu_wan) are allowed during combat."
     );
   }
 
@@ -83,10 +85,14 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
     player.turn_count = (player.turn_count ?? 0) + 1;
     persistSave(activeSlot, save, ["meta", "player", "world"]);
     const refillData = { used: itemId, action: "refill", charges: 3 };
-    const hasFetchQuest = (save.world.quests?.active || []).some((q) => q.id === "fetch_water");
-    if (player.room_id === "well" && hasFetchQuest && !hasInvItem(player, "water_bucket")) {
+    const pendingFetch = (save.world.quests?.active || []).find((q) => {
+      const qt = worldData.questsById[q.id];
+      return qt?.type === "fetch_action" && qt.action_room === player.room_id && !hasInvItem(player, qt.item_id);
+    });
+    if (pendingFetch) {
+      const qt = worldData.questsById[pendingFetch.id];
       refillData.quest_reminder =
-        "Active quest 'fetch_water' requires drawing well water separately with: take water_bucket";
+        `Active quest '${qt.id}' requires drawing water separately with: take ${qt.item_id}`;
     }
     return buildSuccessEnvelope({
       activeSlot,
@@ -110,26 +116,28 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
   const events = [];
   let data = { used: itemId };
 
-  if (itemId === "iron_sword") {
-    player.equipped_weapon = "iron_sword";
-    data = { used: itemId, action: "equip", equipped_weapon: "iron_sword" };
-  } else if (itemId === "jinchuang_yao") {
-    removeInvItem(player, "jinchuang_yao", 1);
-    const beforeHp = player.stats.hp;
-    player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + 60);
-    data = { used: itemId, action: "heal", hp_gained: player.stats.hp - beforeHp };
-  } else if (itemId === "ration") {
-    removeInvItem(player, "ration", 1);
-    const beforeFood = player.stats.food;
-    const beforeJingli = player.stats.jingli;
-    player.stats.food = Math.min(100, player.stats.food + 40);
-    player.stats.jingli = Math.min(player.stats.jingli_max, player.stats.jingli + 20);
-    data = {
-      used: itemId,
-      action: "eat",
-      food_gained: player.stats.food - beforeFood,
-      jingli_gained: player.stats.jingli - beforeJingli,
-    };
+  if (itemTpl?.type === "weapon") {
+    player.equipped_weapon = itemId;
+    data = { used: itemId, action: "equip", equipped_weapon: itemId };
+  } else if (itemTpl?.type === "consumable") {
+    removeInvItem(player, itemId, 1);
+    const eff = itemTpl.effects || {};
+    data = { used: itemId, action: eff.hp ? "heal" : "eat" };
+    if (eff.hp) {
+      const beforeHp = player.stats.hp;
+      player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + eff.hp);
+      data.hp_gained = player.stats.hp - beforeHp;
+    }
+    if (eff.food) {
+      const beforeFood = player.stats.food;
+      player.stats.food = Math.min(100, player.stats.food + eff.food);
+      data.food_gained = player.stats.food - beforeFood;
+    }
+    if (eff.jingli) {
+      const beforeJingli = player.stats.jingli;
+      player.stats.jingli = Math.min(player.stats.jingli_max, player.stats.jingli + eff.jingli);
+      data.jingli_gained = player.stats.jingli - beforeJingli;
+    }
   } else if (itemId === "water_flask") {
     if ((invItem.charges ?? 0) <= 0) {
       throw new SoftError(
@@ -156,12 +164,12 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       `Item '${itemId}' cannot be used directly with 'use'.`,
-      "Usable items: iron_sword, jinchuang_yao, ration, water_flask"
+      "Use a weapon, consumable, or water_flask."
     );
   }
 
-  // In-combat jinchuang_yao counterattack / busy negation
-  if (inCombat && itemId === "jinchuang_yao") {
+  // In-combat healing counterattack / busy negation
+  if (inCombat && itemTpl?.usable_in_combat) {
     const combat = save.world.active_combat;
     const npcState = save.world.npcs[combat.npc_id];
     const npcTpl = worldData.npcsById[combat.npc_id];
@@ -253,33 +261,37 @@ export function handleTake({ args, save, worldData, config, activeSlot }) {
   const player = save.player;
   const events = [];
 
-  if (itemId === "water_bucket") {
-    if (player.room_id !== "well") {
+  const fetchQuestTpl = worldData.quests.find((q) => q.type === "fetch_action" && q.item_id === itemId);
+  if (fetchQuestTpl) {
+    if (player.room_id !== fetchQuestTpl.action_room) {
       throw new SoftError(
         ERROR_CODES.ENTITY_NOT_FOUND,
-        "There is no well here to draw water.",
-        "Go to East Village Well (well) to run: take water_bucket"
+        `Cannot draw ${itemId} here.`,
+        `Go to ${fetchQuestTpl.action_room} to run: take ${itemId}`
       );
     }
-    const hasFetchQuest = (save.world.quests?.active || []).some((q) => q.id === "fetch_water");
-    if (!hasFetchQuest || hasInvItem(player, "water_bucket")) {
+    const hasFetchQuest = (save.world.quests?.active || []).some((q) => q.id === fetchQuestTpl.id);
+    if (!hasFetchQuest || hasInvItem(player, itemId)) {
       throw new SoftError(
         ERROR_CODES.QUEST_NOT_ACTIVE,
-        "You do not have an active water-fetching task (or already carry a bucket).",
-        "Accept the quest from Xiao'er at Yuelai Inn: talk xiaoer quest"
+        `You do not have an active '${fetchQuestTpl.id}' task (or already carry ${itemId}).`,
+        `Accept the quest from ${fetchQuestTpl.giver}: talk ${fetchQuestTpl.giver} quest`
       );
     }
-    if (player.stats.food < 15 || player.stats.jingli < 10) {
+    const costFood = fetchQuestTpl.action_cost?.food ?? 15;
+    const costJingli = fetchQuestTpl.action_cost?.jingli ?? 10;
+    const costKe = fetchQuestTpl.action_cost?.ke ?? 2;
+    if (player.stats.food < costFood || player.stats.jingli < costJingli) {
       throw new SoftError(
         ERROR_CODES.INSUFFICIENT_RESOURCE,
-        "Drawing well water requires at least 15 Food and 10 Jingli.",
+        `Drawing water requires at least ${costFood} Food and ${costJingli} Jingli.`,
         "Eat rations, drink water, or rest before drawing water."
       );
     }
-    player.stats.food -= 15;
-    player.stats.jingli -= 10;
-    addInvItem(player, "water_bucket", 1, { undroppable: true });
-    const timeRes = advanceTime(save.world, player, 2, { inCombat: false, worldData });
+    player.stats.food -= costFood;
+    player.stats.jingli -= costJingli;
+    addInvItem(player, itemId, 1, { undroppable: true });
+    const timeRes = advanceTime(save.world, player, costKe, { inCombat: false, worldData });
     events.push(...timeRes.events);
   } else {
     const roomGround = save.world.ground_items?.[player.room_id] || [];
@@ -337,7 +349,7 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
   if (sub === "list") {
     const catalog = merchant.tpl.merchant_items.map((itemId) => {
       const tpl = worldData.itemsById[itemId];
-      const { price, discounted } = getBuyPrice(tpl, merchant.npcId, merchant.npcState);
+      const { price, discounted } = getBuyPrice(tpl, merchant.tpl, merchant.npcState);
       return {
         id: itemId,
         name: tpl.name[lang] ?? tpl.name.zh,
@@ -398,7 +410,7 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
       );
     }
     const tpl = worldData.itemsById[itemId];
-    const { price, discounted } = getBuyPrice(tpl, merchant.npcId, merchant.npcState);
+    const { price, discounted } = getBuyPrice(tpl, merchant.tpl, merchant.npcState);
     const totalCost = price * qty;
     if (player.silver < totalCost) {
       throw new SoftError(
