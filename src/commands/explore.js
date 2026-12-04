@@ -1,4 +1,5 @@
-import { getAffinityTier, getAffinityTierLabel } from "../affinity.js";
+import { getAffinityTier, getAffinityTierLabel, getAlignmentLabel } from "../affinity.js";
+import { getItemName, getNpcName, getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import {
@@ -16,15 +17,16 @@ import { advanceTime } from "../time.js";
 const VALID_DIRS = new Set(["north", "south", "east", "west"]);
 
 function serializeRoomData(room, save, worldData, lang) {
+  const regionTheme = worldData.regionsById?.[room.region_id]?.theme ?? "wuxia";
   const npcs = [];
   for (const [npcId, npcState] of Object.entries(save.world.npcs || {})) {
-    if (npcState.alive && npcState.room_id === room.id) {
-      const tpl = worldData.npcsById[npcId];
+    if (isNpcInWorldRoom(npcState, room.id)) {
+      const tpl = getNpcTemplate(save.world, npcId, worldData);
       if (tpl) {
         const aff = npcState.affinity ?? 0;
         npcs.push({
           id: npcId,
-          name: tpl.name[lang] ?? tpl.name.zh,
+          name: getNpcName(npcState, tpl, lang),
           affinity: aff,
           affinity_tier: getAffinityTier(aff),
           allowed_modes: tpl.allowed_modes,
@@ -37,7 +39,7 @@ function serializeRoomData(room, save, worldData, lang) {
     const tpl = worldData.itemsById[itemId];
     return {
       id: itemId,
-      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
+      name: tpl ? getItemName(tpl, lang, regionTheme) : itemId,
     };
   });
   for (const q of save.world.quests?.active || []) {
@@ -51,7 +53,7 @@ function serializeRoomData(room, save, worldData, lang) {
       const tpl = worldData.itemsById[qt.item_id];
       items.push({
         id: qt.item_id,
-        name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : qt.item_id,
+        name: tpl ? getItemName(tpl, lang, regionTheme) : qt.item_id,
         action_hint: `take ${qt.item_id}`,
       });
     }
@@ -89,19 +91,20 @@ export function handleLook({ args, save, worldData, activeSlot }) {
   const room = worldData.roomsById[save.player.room_id];
   const targetId = args[0];
 
+  const regionTheme = worldData.regionsById?.[room.region_id]?.theme ?? "wuxia";
   let data;
   if (!targetId || targetId === room.id) {
     data = serializeRoomData(room, save, worldData, lang);
   } else {
     const npcState = save.world.npcs?.[targetId];
-    if (npcState && npcState.alive && npcState.room_id === room.id) {
-      const tpl = worldData.npcsById[targetId];
+    if (isNpcInWorldRoom(npcState, room.id)) {
+      const tpl = getNpcTemplate(save.world, targetId, worldData);
       const aff = npcState.affinity ?? 0;
       const tier = getAffinityTier(aff);
       data = {
         type: "npc",
         id: targetId,
-        name: tpl.name[lang] ?? tpl.name.zh,
+        name: getNpcName(npcState, tpl, lang),
         voice: tpl.voice[lang] ?? tpl.voice.zh,
         allowed_modes: tpl.allowed_modes,
         hp: npcState.hp,
@@ -125,7 +128,7 @@ export function handleLook({ args, save, worldData, activeSlot }) {
         data = {
           type: "item",
           id: targetId,
-          name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : targetId,
+          name: tpl ? getItemName(tpl, lang, regionTheme) : targetId,
           desc: tpl ? (tpl.desc[lang] ?? tpl.desc.zh) : "",
           item_type: tpl?.type ?? "misc",
           qty: invItem ? invItem.qty : 1,
@@ -265,6 +268,8 @@ export function handleStatus({ save, worldData, activeSlot }) {
     context: buildContext(save, worldData),
     data: {
       name: player.name,
+      alignment: player.alignment ?? 0,
+      alignment_label: getAlignmentLabel(player.alignment ?? 0, lang),
       attrs: { ...player.attrs },
       stats: { ...player.stats },
       exp: player.exp,
@@ -289,6 +294,8 @@ export function handleStatus({ save, worldData, activeSlot }) {
 
 export function handleBag({ save, worldData, activeSlot }) {
   const lang = save.meta.lang === "en" ? "en" : "zh";
+  const room = worldData.roomsById[save.player.room_id];
+  const regionTheme = worldData.regionsById?.[room?.region_id]?.theme ?? "wuxia";
   const items = [];
   const questItems = [];
 
@@ -296,7 +303,7 @@ export function handleBag({ save, worldData, activeSlot }) {
     const tpl = worldData.itemsById[entry.id];
     const formatted = {
       id: entry.id,
-      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : entry.id,
+      name: tpl ? getItemName(tpl, lang, regionTheme) : entry.id,
       type: tpl?.type ?? "misc",
       qty: entry.qty,
       charges: entry.charges ?? null,

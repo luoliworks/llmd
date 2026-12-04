@@ -25,7 +25,13 @@
       "en": "Warm, talkative, and motherly; frets over neighbors and worries young wanderers go hungry"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "xiaoer",
@@ -55,7 +61,13 @@
       "en": "Street-smart, observant, and well-informed; greets every guest with a practiced smile"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "shopkeeper",
@@ -84,7 +96,13 @@
       "en": "Shrewd, composed, and well-spoken on medicine; values trust and loyal regulars"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "master_lin",
@@ -119,7 +137,13 @@
       "en": "Stern, steady, and sparing with words; prizes martial discipline over empty talk"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "righteous",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "thug",
@@ -149,7 +173,39 @@
       "potential": 50,
       "silver": 5
     },
-    "respawn_shichen": 2
+    "respawn_shichen": 2,
+    "recruitable": false,
+    "capturable": true,
+    "initial_affinity": -30,
+    "alignment_tag": "evil",
+    "trait": null,
+    "fav_items": [
+      "ration",
+      "jinchuang_yao"
+    ],
+    "repeatable": true,
+    "nickname_pool": [
+      {
+        "zh": "瘦猴泼皮",
+        "en": "Skinny Ruffian"
+      },
+      {
+        "zh": "独耳混混",
+        "en": "One-Ear Thug"
+      },
+      {
+        "zh": "疤脸无赖",
+        "en": "Scarred Bully"
+      },
+      {
+        "zh": "短刀地痞",
+        "en": "Dagger Hoodlum"
+      },
+      {
+        "zh": "醉眼恶少",
+        "en": "Bleary-Eyed Punk"
+      }
+    ]
   },
   {
     "id": "bandit_boss",
@@ -194,7 +250,17 @@
       "potential": 80,
       "silver": 50
     },
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": true,
+    "initial_affinity": -50,
+    "alignment_tag": "evil",
+    "trait": null,
+    "defeat_flag": "boss_defeated",
+    "fav_items": [
+      "ration",
+      "iron_sword"
+    ]
   },
   {
     "id": "ca_storyteller",
@@ -205,8 +271,8 @@
     },
     "room_id": "ca_square",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
+    "effective_level": 6,
+    "hp_max": 70,
     "neili_max": 0,
     "weapon_atk": 0,
     "default_jiali": 0,
@@ -217,7 +283,19 @@
       "en": "Rhythmic and theatrical; fans himself while spinning tales of Guanzhong Jianghu and Zhongnan legends (chat only, no wares)."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int"
+    ],
+    "fav_items": [
+      "hubing",
+      "spiced_tea"
+    ]
   },
   {
     "id": "ca_drunkard",
@@ -228,11 +306,11 @@
     },
     "room_id": "ca_inn",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 12,
+    "hp_max": 130,
+    "neili_max": 20,
+    "weapon_atk": 4,
+    "default_jiali": 2,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -240,7 +318,16 @@
       "en": "Flushed and slurring; boasts loudly to anyone nearby about single-handedly routing mountain bandits."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 25,
+    "alignment_tag": "neutral",
+    "trait": "field_care",
+    "fav_items": [
+      "hubing",
+      "ration"
+    ]
   },
   {
     "id": "ca_hu_merchant",
@@ -251,10 +338,10 @@
     },
     "room_id": "ca_west_market",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
+    "effective_level": 10,
+    "hp_max": 100,
     "neili_max": 0,
-    "weapon_atk": 0,
+    "weapon_atk": 2,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
@@ -263,7 +350,16 @@
       "en": "Hearty with a Western accent; loves chatting about desert winds and curios on the road to Tianyuan (chat only, does not trade)."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "neutral",
+    "trait": "guide",
+    "fav_items": [
+      "spiced_tea",
+      "hubing"
+    ]
   },
   {
     "id": "ca_west_sentry",
@@ -274,11 +370,11 @@
     },
     "room_id": "ca_west_gate",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 20,
+    "hp_max": 200,
+    "neili_max": 60,
+    "weapon_atk": 8,
+    "default_jiali": 4,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -286,7 +382,16 @@
       "en": "Squints down the western post road; reminds travelers heading to Tianyuan to pack plenty of rations."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 0,
+    "alignment_tag": "righteous",
+    "trait": "guide",
+    "fav_items": [
+      "ration",
+      "jinchuang_yao"
+    ]
   },
   {
     "id": "ca_alley_beggar",
@@ -297,11 +402,11 @@
     },
     "room_id": "ca_back_alley",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 32,
+    "hp_max": 310,
+    "neili_max": 180,
+    "weapon_atk": 12,
+    "default_jiali": 10,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -309,7 +414,20 @@
       "en": "Slouched in a sunny corner with sharp eyes; mutters cryptic Jianghu slang now and then."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -10,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "dex",
+      "int"
+    ],
+    "fav_items": [
+      "hubing",
+      "yulu_wan"
+    ]
   },
   {
     "id": "ty_silk_broker",
@@ -320,8 +438,8 @@
     },
     "room_id": "ty_teahouse",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
+    "effective_level": 8,
+    "hp_max": 80,
     "neili_max": 0,
     "weapon_atk": 0,
     "default_jiali": 0,
@@ -332,7 +450,18 @@
       "en": "Shrewd and polite; sips tea while comparing silk prices between Chang'an and King's City (chat only, no trade)."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 10,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int"
+    ],
+    "fav_items": [
+      "spiced_tea"
+    ]
   },
   {
     "id": "ty_caravan_guide",
@@ -343,11 +472,11 @@
     },
     "room_id": "ty_bazaar",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 16,
+    "hp_max": 160,
+    "neili_max": 40,
+    "weapon_atk": 6,
+    "default_jiali": 3,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -355,7 +484,16 @@
       "en": "Raspy-voiced and well-traveled; shares tales of desert storms and East-West rarities."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "neutral",
+    "trait": "guide",
+    "fav_items": [
+      "spiced_tea",
+      "ration"
+    ]
   },
   {
     "id": "ty_abacus_clerk",
@@ -366,8 +504,8 @@
     },
     "room_id": "ty_exchange",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
+    "effective_level": 5,
+    "hp_max": 65,
     "neili_max": 0,
     "weapon_atk": 0,
     "default_jiali": 0,
@@ -378,7 +516,19 @@
       "en": "Clacks an abacus briskly; explains how eastern taels and western silver coins exchange seamlessly here."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 5,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int"
+    ],
+    "fav_items": [
+      "spiced_tea",
+      "hubing"
+    ]
   },
   {
     "id": "ty_mercenary_boaster",
@@ -389,11 +539,11 @@
     },
     "room_id": "ty_tavern",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 22,
+    "hp_max": 220,
+    "neili_max": 70,
+    "weapon_atk": 10,
+    "default_jiali": 5,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -401,7 +551,16 @@
       "en": "Slams his ale mug laughing, bragging about seeing dragons and fireballs out west."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "neutral",
+    "trait": "spar_partner",
+    "fav_items": [
+      "knight_greatsword",
+      "hubing"
+    ]
   },
   {
     "id": "ty_spark_novice",
@@ -412,11 +571,11 @@
     },
     "room_id": "ty_arcane_hall",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 18,
+    "hp_max": 160,
+    "neili_max": 110,
+    "weapon_atk": 6,
+    "default_jiali": 4,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -424,7 +583,16 @@
       "en": "Stares at floating candles, excitedly debating whether eastern Neili and western Mana share one root."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 10,
+    "alignment_tag": "righteous",
+    "trait": "spar_partner",
+    "fav_items": [
+      "oak_staff",
+      "arcane_elixir"
+    ]
   },
   {
     "id": "ty_west_scout",
@@ -435,11 +603,11 @@
     },
     "room_id": "ty_west_gate",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 26,
+    "hp_max": 250,
+    "neili_max": 90,
+    "weapon_atk": 11,
+    "default_jiali": 6,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -447,7 +615,16 @@
       "en": "Cloaked against the sand and alert; warns that King's City lies far west and favors a carriage."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 5,
+    "alignment_tag": "neutral",
+    "trait": "guide",
+    "fav_items": [
+      "spiced_tea",
+      "yulu_wan"
+    ]
   },
   {
     "id": "kc_gate_halberdier",
@@ -458,11 +635,11 @@
     },
     "room_id": "kc_east_gate",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 30,
+    "hp_max": 310,
+    "neili_max": 100,
+    "weapon_atk": 14,
+    "default_jiali": 8,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -470,7 +647,16 @@
       "en": "Ramrod-straight and stern; challenges newcomers briefly before warning against brawling inside the walls."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -10,
+    "alignment_tag": "righteous",
+    "trait": "spar_partner",
+    "fav_items": [
+      "ration",
+      "yulu_wan"
+    ]
   },
   {
     "id": "kc_bard",
@@ -481,10 +667,10 @@
     },
     "room_id": "kc_royal_square",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
+    "effective_level": 10,
+    "hp_max": 95,
+    "neili_max": 30,
+    "weapon_atk": 2,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
@@ -493,7 +679,19 @@
       "en": "Plucks a lute with florid verse, singing of Silver Knight glory and royal gossip."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 20,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int",
+      "dex"
+    ],
+    "fav_items": [
+      "spiced_tea"
+    ]
   },
   {
     "id": "kc_quiet_pilgrim",
@@ -504,9 +702,9 @@
     },
     "room_id": "kc_cathedral",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
+    "effective_level": 8,
+    "hp_max": 85,
+    "neili_max": 40,
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
@@ -516,7 +714,16 @@
       "en": "Soft-spoken and devout; remarks how the stained glass soothes a traveler's weariness."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 10,
+    "alignment_tag": "righteous",
+    "trait": "field_care",
+    "fav_items": [
+      "ration",
+      "jinchuang_yao"
+    ]
   },
   {
     "id": "kc_gossip_squire",
@@ -527,11 +734,11 @@
     },
     "room_id": "kc_inn",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 24,
+    "hp_max": 240,
+    "neili_max": 80,
+    "weapon_atk": 10,
+    "default_jiali": 6,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -539,7 +746,16 @@
       "en": "Chewing roast meat excitedly; loves gossiping about knightly tourneys and oddities at the Arcane Spire."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "righteous",
+    "trait": "spar_partner",
+    "fav_items": [
+      "knight_greatsword",
+      "yulu_wan"
+    ]
   },
   {
     "id": "kc_hooded_drinker",
@@ -550,11 +766,11 @@
     },
     "room_id": "kc_under_tavern",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 28,
+    "hp_max": 260,
+    "neili_max": 100,
+    "weapon_atk": 12,
+    "default_jiali": 8,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -562,7 +778,19 @@
       "en": "Hood pulled low, raspy voice; murmurs rumors of dark alleys and black-market whispers."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -10,
+    "alignment_tag": "evil",
+    "trait": "check_assist",
+    "assist_skills": [
+      "dex"
+    ],
+    "fav_items": [
+      "hubing",
+      "arcane_elixir"
+    ]
   },
   {
     "id": "scar_fair_bard",
@@ -573,11 +801,11 @@
     },
     "room_id": "scar_fair",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 12,
+    "hp_max": 110,
+    "neili_max": 50,
+    "weapon_atk": 4,
+    "default_jiali": 2,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -585,7 +813,18 @@
       "en": "Gentle and riddling; hums old ballads of parsley, sage, rosemary, and thyme."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 25,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int"
+    ],
+    "fav_items": [
+      "spiced_tea"
+    ]
   },
   {
     "id": "scar_herb_sorter",
@@ -596,9 +835,9 @@
     },
     "room_id": "scar_herb_shop",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
+    "effective_level": 6,
+    "hp_max": 75,
+    "neili_max": 20,
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
@@ -608,7 +847,16 @@
       "en": "Fragrant and soft-spoken; proudly describes the shop's four signature dried herbs (chat only, does not sell)."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "righteous",
+    "trait": "field_care",
+    "fav_items": [
+      "yulu_wan",
+      "jinchuang_yao"
+    ]
   },
   {
     "id": "scar_old_sailor",
@@ -619,11 +867,11 @@
     },
     "room_id": "scar_inn",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 22,
+    "hp_max": 230,
+    "neili_max": 60,
+    "weapon_atk": 9,
+    "default_jiali": 5,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -631,7 +879,16 @@
       "en": "Pipe clenched in teeth, gruff voice; spins tall tales of ghost ships and sea monsters in the mist."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 25,
+    "alignment_tag": "neutral",
+    "trait": "guide",
+    "fav_items": [
+      "ration",
+      "hubing"
+    ]
   },
   {
     "id": "scar_fisherman",
@@ -642,10 +899,10 @@
     },
     "room_id": "scar_harbor",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
+    "effective_level": 10,
+    "hp_max": 110,
     "neili_max": 0,
-    "weapon_atk": 0,
+    "weapon_atk": 3,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
@@ -654,7 +911,15 @@
       "en": "Plainspoken and chatty; mends nets while talking of shifting tides and strange echoes from the ruins."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "neutral",
+    "trait": "field_care",
+    "fav_items": [
+      "ration"
+    ]
   },
   {
     "id": "scar_lamp_keeper",
@@ -665,11 +930,11 @@
     },
     "room_id": "scar_lighthouse",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 14,
+    "hp_max": 130,
+    "neili_max": 50,
+    "weapon_atk": 4,
+    "default_jiali": 2,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -677,7 +942,19 @@
       "en": "Unhurried and calm; tends the rotating arcane beacon and recalls sights seen in the thickest sea fog."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 10,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "con"
+    ],
+    "fav_items": [
+      "spiced_tea",
+      "jinchuang_yao"
+    ]
   },
   {
     "id": "scar_ruin_scholar",
@@ -688,11 +965,11 @@
     },
     "room_id": "scar_ruins",
     "allowed_modes": [],
-    "effective_level": 0,
-    "hp_max": 50,
-    "neili_max": 0,
-    "weapon_atk": 0,
-    "default_jiali": 0,
+    "effective_level": 20,
+    "hp_max": 170,
+    "neili_max": 120,
+    "weapon_atk": 6,
+    "default_jiali": 4,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
     "voice": {
@@ -700,13 +977,30 @@
       "en": "Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 5,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int"
+    ],
+    "fav_items": [
+      "arcane_elixir",
+      "spiced_tea"
+    ]
   },
   {
     "id": "ca_master_qiu",
-    "name": { "zh": "丘道长", "en": "Master Qiu" },
+    "name": {
+      "zh": "丘道长",
+      "en": "Master Qiu"
+    },
     "room_id": "ca_sword_hall",
-    "allowed_modes": ["spar"],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 35,
     "hp_max": 380,
     "neili_max": 200,
@@ -714,21 +1008,39 @@
     "default_jiali": 10,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
-    "teaches_skills": ["zhongnan_force", "zhongnan_sword", "yanyun_dodge"],
+    "teaches_skills": [
+      "zhongnan_force",
+      "zhongnan_sword",
+      "yanyun_dodge"
+    ],
     "teach_requires_flag": "boss_defeated",
-    "daily_spar_rewards": { "exp": 45, "potential": 60 },
+    "daily_spar_rewards": {
+      "exp": 45,
+      "potential": 60
+    },
     "voice": {
       "zh": "仙风道骨、沉静淡泊，言谈间尽显终南全真门庭气象",
       "en": "Serene, poised, and austere in Taoist robes; speaks with the quiet gravity of Zhongnan Pavilion"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "righteous",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ca_escort_chief",
-    "name": { "zh": "赵总镖头", "en": "Chief Escort Zhao" },
+    "name": {
+      "zh": "赵总镖头",
+      "en": "Chief Escort Zhao"
+    },
     "room_id": "ca_escort",
-    "allowed_modes": ["spar"],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 30,
     "hp_max": 320,
     "neili_max": 150,
@@ -736,17 +1048,29 @@
     "default_jiali": 8,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
-    "daily_spar_rewards": { "exp": 35, "potential": 45 },
+    "daily_spar_rewards": {
+      "exp": 35,
+      "potential": 45
+    },
     "voice": {
       "zh": "豪爽干练、嗓音洪亮，最重信义与走镖规矩",
       "en": "Brisk, booming, and dependable; prizes trustworthiness and the rules of the escort trail"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ca_innkeeper",
-    "name": { "zh": "醉仙楼掌柜", "en": "Drunken Innkeeper" },
+    "name": {
+      "zh": "醉仙楼掌柜",
+      "en": "Drunken Innkeeper"
+    },
     "room_id": "ca_inn",
     "allowed_modes": [],
     "effective_level": 0,
@@ -755,7 +1079,10 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["ration", "hubing"],
+    "merchant_items": [
+      "ration",
+      "hubing"
+    ],
     "affinity_perk": {
       "threshold": 10,
       "type": "intel",
@@ -768,11 +1095,20 @@
       "en": "Smooth-talking and hospitable; keeps a sharp ear on every rumor in Chang'an's alleys"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ca_apothecary",
-    "name": { "zh": "济世堂大夫", "en": "Physician Shen" },
+    "name": {
+      "zh": "济世堂大夫",
+      "en": "Physician Shen"
+    },
     "room_id": "ca_pharmacy",
     "allowed_modes": [],
     "effective_level": 0,
@@ -781,7 +1117,10 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["jinchuang_yao", "yulu_wan"],
+    "merchant_items": [
+      "jinchuang_yao",
+      "yulu_wan"
+    ],
     "affinity_perk": {
       "threshold": 10,
       "type": "discount",
@@ -792,11 +1131,20 @@
       "en": "Gentle, learned, and compassionate; gladly offers loyal patrons a fair discount"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ca_blacksmith",
-    "name": { "zh": "长安铁匠", "en": "Chang'an Smith" },
+    "name": {
+      "zh": "长安铁匠",
+      "en": "Chang'an Smith"
+    },
     "room_id": "ca_smithy",
     "allowed_modes": [],
     "effective_level": 0,
@@ -805,19 +1153,34 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["iron_sword", "steel_sword"],
+    "merchant_items": [
+      "iron_sword",
+      "steel_sword"
+    ],
     "voice": {
       "zh": "敞着怀挥锤打铁，只认好钢好剑，说话直来直去",
       "en": "Bare-chested by the forge; blunt, proud of tempered steel, and wastes no words"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ca_desert_raider",
-    "name": { "zh": "沙盗斥候", "en": "Desert Raider" },
+    "name": {
+      "zh": "沙盗斥候",
+      "en": "Desert Raider"
+    },
     "room_id": "ca_west_gate",
-    "allowed_modes": ["spar", "kill"],
+    "allowed_modes": [
+      "spar",
+      "kill"
+    ],
     "effective_level": 18,
     "hp_max": 160,
     "neili_max": 40,
@@ -830,14 +1193,55 @@
       "zh": "眼神阴鸷、带着西域风沙气，专在关门外窥伺落单旅人",
       "en": "Hard-eyed and sand-worn; prowls outside the western gate watching for lone travelers"
     },
-    "rewards": { "exp": 75, "potential": 90, "silver": 12 },
-    "respawn_shichen": 2
+    "rewards": {
+      "exp": 75,
+      "potential": 90,
+      "silver": 12
+    },
+    "respawn_shichen": 2,
+    "recruitable": false,
+    "capturable": true,
+    "initial_affinity": -35,
+    "alignment_tag": "evil",
+    "trait": null,
+    "fav_items": [
+      "hubing",
+      "yulu_wan"
+    ],
+    "repeatable": true,
+    "nickname_pool": [
+      {
+        "zh": "黑纱沙盗",
+        "en": "Black-Veil Raider"
+      },
+      {
+        "zh": "断刃斥候",
+        "en": "Broken-Blade Scout"
+      },
+      {
+        "zh": "秃鹫沙匪",
+        "en": "Vulture Brigand"
+      },
+      {
+        "zh": "独狼流寇",
+        "en": "Lone-Wolf Bandit"
+      },
+      {
+        "zh": "风尘响马",
+        "en": "Dust-Cloaked Marauder"
+      }
+    ]
   },
   {
     "id": "ca_outlaw_boss",
-    "name": { "zh": "铁面判官", "en": "Iron-Mask Outlaw" },
+    "name": {
+      "zh": "铁面判官",
+      "en": "Iron-Mask Outlaw"
+    },
     "room_id": "ca_back_alley",
-    "allowed_modes": ["kill"],
+    "allowed_modes": [
+      "kill"
+    ],
     "effective_level": 32,
     "hp_max": 380,
     "neili_max": 180,
@@ -849,19 +1253,46 @@
     "defeat_flag": "changan_crisis_cleared",
     "merchant_items": [],
     "boss_skills": {
-      "cleave": { "hp_ratio_below": 0.5, "neili_cost": 30, "dmg_multiplier": 1.5, "max_uses": 1 },
-      "recover": { "hp_ratio_below": 0.35, "chance": 0.5, "neili_cost": 25, "heal_hp": 55, "max_uses": 1 }
+      "cleave": {
+        "hp_ratio_below": 0.5,
+        "neili_cost": 30,
+        "dmg_multiplier": 1.5,
+        "max_uses": 1
+      },
+      "recover": {
+        "hp_ratio_below": 0.35,
+        "chance": 0.5,
+        "neili_cost": 25,
+        "heal_hp": 55,
+        "max_uses": 1
+      }
     },
     "voice": {
       "zh": "铁面遮颜、声如寒铁，盘踞暗巷操纵长安地下黑市，遭暗算则怒极狂攻",
       "en": "Iron-masked and cold as steel; rules Chang'an's underworld from the shadowed alley and rages if ambushed"
     },
-    "rewards": { "exp": 220, "potential": 180, "silver": 120 },
-    "respawn_shichen": null
+    "rewards": {
+      "exp": 220,
+      "potential": 180,
+      "silver": 120
+    },
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": true,
+    "initial_affinity": -55,
+    "alignment_tag": "evil",
+    "trait": null,
+    "fav_items": [
+      "hubing",
+      "steel_sword"
+    ]
   },
   {
     "id": "ty_tea_host",
-    "name": { "zh": "听雨掌柜", "en": "Teahouse Proprietor" },
+    "name": {
+      "zh": "听雨掌柜",
+      "en": "Teahouse Proprietor"
+    },
     "room_id": "ty_teahouse",
     "allowed_modes": [],
     "effective_level": 0,
@@ -870,19 +1301,34 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["ration", "hubing", "spiced_tea"],
+    "merchant_items": [
+      "ration",
+      "hubing",
+      "spiced_tea"
+    ],
     "voice": {
       "zh": "温文尔雅、茶香绕袖，最懂丝路往来客商的口味",
       "en": "Refined and welcoming; knows the tastes of travelers from both ends of the Silk Road"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ty_guild_elder",
-    "name": { "zh": "沈青崖", "en": "Elder Shen Qingya" },
+    "name": {
+      "zh": "沈青崖",
+      "en": "Elder Shen Qingya"
+    },
     "room_id": "ty_guildhall",
-    "allowed_modes": ["spar"],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 38,
     "hp_max": 420,
     "neili_max": 220,
@@ -890,19 +1336,33 @@
     "default_jiali": 12,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
-    "daily_spar_rewards": { "exp": 55, "potential": 70 },
+    "daily_spar_rewards": {
+      "exp": 55,
+      "potential": 70
+    },
     "voice": {
       "zh": "气度雍容、剑意内敛，喜与各方高手切磋印证",
       "en": "Composed and dignified; welcomes sparring bouts to exchange East-West martial insights"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ty_archmage_lin",
-    "name": { "zh": "星火导师艾琳", "en": "Magister Aylin" },
+    "name": {
+      "zh": "星火导师艾琳",
+      "en": "Magister Aylin"
+    },
     "room_id": "ty_arcane_hall",
-    "allowed_modes": ["spar"],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 36,
     "hp_max": 360,
     "neili_max": 260,
@@ -910,39 +1370,75 @@
     "default_jiali": 12,
     "jiali_reserve_neili": 0,
     "merchant_items": [],
-    "teaches_skills": ["basic_magic", "spark_bolt"],
-    "daily_spar_rewards": { "exp": 55, "potential": 70 },
+    "teaches_skills": [
+      "basic_magic",
+      "spark_bolt"
+    ],
+    "daily_spar_rewards": {
+      "exp": 55,
+      "potential": 70
+    },
     "voice": {
       "zh": "目光清亮、言辞严谨，常将东方的“气”与西方的“奥术魔力”相互参详",
       "en": "Sharp-eyed and scholarly; delights in comparing eastern Qi with western arcane mana"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "righteous",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ty_merc_captain",
-    "name": { "zh": "佣兵教官罗兰", "en": "Captain Roland" },
+    "name": {
+      "zh": "佣兵教官罗兰",
+      "en": "Captain Roland"
+    },
     "room_id": "ty_west_street",
-    "allowed_modes": ["spar"],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 36,
     "hp_max": 400,
     "neili_max": 180,
     "weapon_atk": 18,
     "default_jiali": 12,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["oak_staff", "knight_greatsword"],
-    "teaches_skills": ["knight_aura", "crusader_blade", "windstep_dodge"],
-    "daily_spar_rewards": { "exp": 50, "potential": 65 },
+    "merchant_items": [
+      "oak_staff",
+      "knight_greatsword"
+    ],
+    "teaches_skills": [
+      "knight_aura",
+      "crusader_blade",
+      "windstep_dodge"
+    ],
+    "daily_spar_rewards": {
+      "exp": 50,
+      "potential": 65
+    },
     "voice": {
       "zh": "甲胄齐整、言简意赅，乐于向远来侠客传授西方骑士斗气与重剑之术",
       "en": "Armored and crisp-spoken; gladly trains travelers in western Knight's Aura and greatsword forms"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "righteous",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ty_alchemist",
-    "name": { "zh": "炼金师巴尔", "en": "Alchemist Bal" },
+    "name": {
+      "zh": "炼金师巴尔",
+      "en": "Alchemist Bal"
+    },
     "room_id": "ty_alchemy",
     "allowed_modes": [],
     "effective_level": 0,
@@ -951,7 +1447,10 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["yulu_wan", "arcane_elixir"],
+    "merchant_items": [
+      "yulu_wan",
+      "arcane_elixir"
+    ],
     "affinity_perk": {
       "threshold": 10,
       "type": "discount",
@@ -962,11 +1461,20 @@
       "en": "Dusty with alembic powder and eccentric; generous with discounts to reliable regulars"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ty_tavern_keeper",
-    "name": { "zh": "黑麦老板娘", "en": "Rye Tavern Matron" },
+    "name": {
+      "zh": "黑麦老板娘",
+      "en": "Rye Tavern Matron"
+    },
     "room_id": "ty_tavern",
     "allowed_modes": [],
     "effective_level": 0,
@@ -975,7 +1483,10 @@
     "weapon_atk": 0,
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
-    "merchant_items": ["hubing", "spiced_tea"],
+    "merchant_items": [
+      "hubing",
+      "spiced_tea"
+    ],
     "affinity_perk": {
       "threshold": 10,
       "type": "intel",
@@ -988,13 +1499,24 @@
       "en": "Brisk and sharp-tongued; knows all the weaknesses of the Spellblade lurking at the West Frontier Gate"
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": false,
+    "initial_affinity": 0,
+    "alignment_tag": "neutral",
+    "trait": null,
+    "fav_items": []
   },
   {
     "id": "ty_sand_warlord",
-    "name": { "zh": "大漠魔剑客卡里姆", "en": "Desert Spellblade Karim" },
+    "name": {
+      "zh": "大漠魔剑客卡里姆",
+      "en": "Desert Spellblade Karim"
+    },
     "room_id": "ty_west_gate",
-    "allowed_modes": ["kill"],
+    "allowed_modes": [
+      "kill"
+    ],
     "effective_level": 40,
     "hp_max": 480,
     "neili_max": 240,
@@ -1006,14 +1528,446 @@
     "defeat_flag": "tianyuan_crisis_cleared",
     "merchant_items": [],
     "boss_skills": {
-      "cleave": { "hp_ratio_below": 0.5, "neili_cost": 35, "dmg_multiplier": 1.5, "max_uses": 1 },
-      "recover": { "hp_ratio_below": 0.35, "chance": 0.5, "neili_cost": 30, "heal_hp": 75, "max_uses": 1 }
+      "cleave": {
+        "hp_ratio_below": 0.5,
+        "neili_cost": 35,
+        "dmg_multiplier": 1.5,
+        "max_uses": 1
+      },
+      "recover": {
+        "hp_ratio_below": 0.35,
+        "chance": 0.5,
+        "neili_cost": 30,
+        "heal_hp": 75,
+        "max_uses": 1
+      }
     },
     "voice": {
       "zh": "沙暴斗篷下剑气与火光交织，傲慢冷冽，最恨他人以阴谋暗算",
       "en": "Cloaked in desert sand with blade and spark alike; proud, icy, and furious when outsmarted"
     },
-    "rewards": { "exp": 320, "potential": 260, "silver": 180 },
+    "rewards": {
+      "exp": 320,
+      "potential": 260,
+      "silver": 180
+    },
+    "respawn_shichen": null,
+    "recruitable": false,
+    "capturable": true,
+    "initial_affinity": -60,
+    "alignment_tag": "evil",
+    "trait": null,
+    "fav_items": [
+      "spiced_tea",
+      "knight_greatsword"
+    ]
+  },
+  {
+    "id": "su_xiaowan",
+    "name": {
+      "zh": "苏小婉",
+      "en": "Su Xiaowan"
+    },
+    "room_id": "square",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 12,
+    "hp_max": 140,
+    "neili_max": 60,
+    "weapon_atk": 6,
+    "default_jiali": 4,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 45,
+    "alignment_tag": "righteous",
+    "trait": "spar_partner",
+    "fav_items": [
+      "jinchuang_yao",
+      "ration"
+    ],
+    "voice": {
+      "zh": "初出茅庐的青衣小女侠；爽朗灵动、爱打抱不平，一见如故。",
+      "en": "A spirited young swordswoman in green; lively, forthright, and an instant friend."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "shen_qinghe",
+    "name": {
+      "zh": "沈清禾",
+      "en": "Shen Qinghe"
+    },
+    "room_id": "well",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 8,
+    "hp_max": 110,
+    "neili_max": 40,
+    "weapon_atk": 4,
+    "default_jiali": 2,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 25,
+    "alignment_tag": "righteous",
+    "trait": "field_care",
+    "fav_items": [
+      "jinchuang_yao",
+      "yulu_wan"
+    ],
+    "voice": {
+      "zh": "游方采药小医女；温柔细心、轻声细语，见人受伤就碎碎念。",
+      "en": "A gentle wandering herbalist; soft-spoken, attentive, and frets over every scratch."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "liu_ruyan",
+    "name": {
+      "zh": "柳如烟",
+      "en": "Liu Ruyan"
+    },
+    "room_id": "ca_inn",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 26,
+    "hp_max": 260,
+    "neili_max": 120,
+    "weapon_atk": 10,
+    "default_jiali": 8,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int",
+      "dex"
+    ],
+    "fav_items": [
+      "spiced_tea",
+      "hubing"
+    ],
+    "voice": {
+      "zh": "琵琶名伶兼暗器高手；温婉妩媚、话里藏针，极通市井消息。",
+      "en": "A famed pipa courtesan and hidden-weapon adept; graceful, razor-sharp, and plugged into every rumor."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "leng_yueshuang",
+    "name": {
+      "zh": "冷月霜",
+      "en": "Leng Yueshuang"
+    },
+    "room_id": "ca_sword_hall",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 30,
+    "hp_max": 310,
+    "neili_max": 150,
+    "weapon_atk": 14,
+    "default_jiali": 10,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -10,
+    "alignment_tag": "righteous",
+    "trait": "spar_partner",
+    "fav_items": [
+      "steel_sword",
+      "yulu_wan"
+    ],
+    "voice": {
+      "zh": "孤傲独行女剑客；清冷话少、外冷内热，嘴嫌体正直。",
+      "en": "An aloof lone swordswoman; terse and frosty on the surface, fiercely loyal beneath."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "yin_hongling",
+    "name": {
+      "zh": "殷红绫",
+      "en": "Yin Hongling"
+    },
+    "room_id": "ca_well",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 28,
+    "hp_max": 280,
+    "neili_max": 140,
+    "weapon_atk": 12,
+    "default_jiali": 9,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 45,
+    "alignment_tag": "evil",
+    "trait": "check_assist",
+    "assist_skills": [
+      "dex",
+      "int"
+    ],
+    "fav_items": [
+      "hubing",
+      "yulu_wan"
+    ],
+    "voice": {
+      "zh": "赤衣魔门小妖女；娇俏腹黑、爱看热闹拱火，对主角一见钟情。",
+      "en": "A playful crimson-clad demoness; wickedly teasing, loves stirring trouble, and smitten at first sight."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "ayiguli",
+    "name": {
+      "zh": "阿依古丽",
+      "en": "Ayiguli"
+    },
+    "room_id": "ty_bazaar",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 32,
+    "hp_max": 340,
+    "neili_max": 160,
+    "weapon_atk": 14,
+    "default_jiali": 10,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 25,
+    "alignment_tag": "neutral",
+    "trait": "guide",
+    "fav_items": [
+      "spiced_tea",
+      "hubing"
+    ],
+    "voice": {
+      "zh": "西域明艳弯刀女镖师；豪爽泼辣、爱饮烈酒，熟知丝路风土。",
+      "en": "A fiery Western Regions scimitar escort; bold, hard-drinking, and master of Silk Road trails."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "luo_xiaoli",
+    "name": {
+      "zh": "洛小璃",
+      "en": "Luo Xiaoli"
+    },
+    "room_id": "ty_alchemy",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 26,
+    "hp_max": 240,
+    "neili_max": 150,
+    "weapon_atk": 10,
+    "default_jiali": 8,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 30,
+    "alignment_tag": "neutral",
+    "trait": "field_care",
+    "fav_items": [
+      "arcane_elixir",
+      "yulu_wan"
+    ],
+    "voice": {
+      "zh": "呆萌炼金天才少女；元气脱线、常炸炉，随手能搓奇效药瓶。",
+      "en": "An upbeat, scatterbrained alchemy prodigy; blows up cauldrons yet brews miracle vials on a whim."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "cecilia",
+    "name": {
+      "zh": "塞西莉亚",
+      "en": "Cecilia"
+    },
+    "room_id": "kc_cathedral",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 40,
+    "hp_max": 440,
+    "neili_max": 220,
+    "weapon_atk": 18,
+    "default_jiali": 14,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 10,
+    "alignment_tag": "righteous",
+    "trait": "field_care",
+    "fav_items": [
+      "yulu_wan",
+      "knight_greatsword"
+    ],
+    "voice": {
+      "zh": "白银骑士团女圣骑；英姿飒爽、庄重正直，痛恨强捉良民。",
+      "en": "A noble paladin of the Silver Knights; dignified, upright, and abhors abducting the innocent."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "vivian",
+    "name": {
+      "zh": "薇薇安",
+      "en": "Vivian"
+    },
+    "room_id": "kc_arcane_ward",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 42,
+    "hp_max": 390,
+    "neili_max": 260,
+    "weapon_atk": 18,
+    "default_jiali": 15,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -5,
+    "alignment_tag": "neutral",
+    "trait": "spar_partner",
+    "fav_items": [
+      "oak_staff",
+      "arcane_elixir"
+    ],
+    "voice": {
+      "zh": "秘法高塔傲娇女法师；毒舌挑剔却痴迷东方内力学说。",
+      "en": "A sharp-tongued, prideful spire mage secretly obsessed with eastern Neili theory."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "stella",
+    "name": {
+      "zh": "丝黛拉",
+      "en": "Stella"
+    },
+    "room_id": "kc_under_tavern",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 44,
+    "hp_max": 420,
+    "neili_max": 200,
+    "weapon_atk": 20,
+    "default_jiali": 14,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -15,
+    "alignment_tag": "evil",
+    "trait": "check_assist",
+    "assist_skills": [
+      "dex",
+      "str"
+    ],
+    "fav_items": [
+      "arcane_elixir",
+      "spiced_tea"
+    ],
+    "voice": {
+      "zh": "冷艳暗影女刺客；慵懒危险、把玩双匕，只认实力与筹码。",
+      "en": "A languid, lethal shadow assassin twirling twin daggers; respects only strength and coin."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "evelyn",
+    "name": {
+      "zh": "伊芙琳",
+      "en": "Evelyn"
+    },
+    "room_id": "scar_inn",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 48,
+    "hp_max": 480,
+    "neili_max": 240,
+    "weapon_atk": 22,
+    "default_jiali": 16,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -10,
+    "alignment_tag": "evil",
+    "trait": "guide",
+    "fav_items": [
+      "spiced_tea",
+      "knight_greatsword"
+    ],
+    "voice": {
+      "zh": "迷雾海魅惑女船长；飒爽不羁、亦正亦邪，对魔典兴致勃勃。",
+      "en": "A dashing, roguish Mist Sea captain; untamed and deeply intrigued by the Grimoire."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "serena",
+    "name": {
+      "zh": "瑟琳娜",
+      "en": "Serena"
+    },
+    "room_id": "scar_lighthouse",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 52,
+    "hp_max": 500,
+    "neili_max": 300,
+    "weapon_atk": 24,
+    "default_jiali": 18,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 50,
+    "alignment_tag": "neutral",
+    "trait": "spar_partner",
+    "fav_items": [
+      "arcane_elixir",
+      "spiced_tea"
+    ],
+    "voice": {
+      "zh": "空灵迷雾魔女；神秘温柔、常念香草与星象箴言，宿命重逢（彩蛋）。",
+      "en": "An ethereal witch of the sea mist; gentle, prophetic, and bound by a fated reunion."
+    },
+    "rewards": null,
     "respawn_shichen": null
   }
 ]

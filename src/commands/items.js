@@ -3,6 +3,7 @@ import {
   AFFINITY_RESENTFUL_THRESHOLD,
   getAffinityTier,
 } from "../affinity.js";
+import { getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import {
   grantMasterLinDailySpar,
   handlePlayerDefeatedRescued,
@@ -19,8 +20,8 @@ import { advanceTime } from "../time.js";
 function findRoomMerchant(save, worldData) {
   const roomId = save.player.room_id;
   for (const [npcId, npcState] of Object.entries(save.world.npcs || {})) {
-    if (npcState.alive && npcState.room_id === roomId) {
-      const tpl = worldData.npcsById[npcId];
+    if (isNpcInWorldRoom(npcState, roomId)) {
+      const tpl = getNpcTemplate(save.world, npcId, worldData);
       if (tpl && Array.isArray(tpl.merchant_items) && tpl.merchant_items.length > 0) {
         return { npcId, npcState, tpl };
       }
@@ -89,7 +90,15 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
       );
     }
     invItem.charges = 3;
-    const events = [];
+    if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
+    );
+  }
+
+  const events = [];
     const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
     events.push(...timeRes.events);
     player.turn_count = (player.turn_count ?? 0) + 1;
@@ -120,6 +129,14 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
       ERROR_CODES.ENTITY_NOT_FOUND,
       `Item '${itemId}' is not in your bag.`,
       "Run: bag"
+    );
+  }
+
+  if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
     );
   }
 
@@ -269,6 +286,14 @@ export function handleTake({ args, save, worldData, config, activeSlot }) {
 
   const lang = save.meta.lang === "en" ? "en" : "zh";
   const player = save.player;
+  if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
+    );
+  }
+
   const events = [];
 
   const fetchQuestTpl = worldData.quests.find((q) => q.type === "fetch_action" && q.item_id === itemId);
@@ -418,6 +443,14 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
       ERROR_CODES.INVALID_ARGS,
       `Invalid quantity '${args[2]}'.`,
       "Quantity must be a positive integer."
+    );
+  }
+
+  if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
     );
   }
 

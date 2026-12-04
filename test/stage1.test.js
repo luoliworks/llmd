@@ -42,8 +42,8 @@ test("Static data templates: counts, bilingual anchors, symmetric exits, and cro
   assert.equal(world.routes.length, 4);
   assert.equal(world.rooms.length, 57);
   assert.equal(world.skills.length, 14);
-  assert.equal(world.npcs.length, 42);
-  assert.equal(world.items.length, 21);
+  assert.equal(world.npcs.length, 54);
+  assert.equal(world.items.length, 22);
   assert.equal(world.quests.length, 9);
   assert.deepEqual(Object.keys(world.guides).sort(), ["combat", "memory", "sandbox"]);
 
@@ -61,8 +61,13 @@ test("Static data templates: counts, bilingual anchors, symmetric exits, and cro
   for (const npc of world.npcs) {
     assert.ok(npc.name.zh && npc.name.en);
     assert.ok(world.roomsById[npc.room_id], `npc ${npc.id} room exists`);
+    assert.equal(typeof npc.recruitable, "boolean", `npc ${npc.id} recruitable boolean`);
+    assert.equal(typeof npc.capturable, "boolean", `npc ${npc.id} capturable boolean`);
     for (const itemId of npc.merchant_items) {
       assert.ok(world.itemsById[itemId], `merchant item ${itemId} exists`);
+    }
+    for (const itemId of npc.fav_items || []) {
+      assert.ok(world.itemsById[itemId], `fav_item ${itemId} on ${npc.id} exists`);
     }
   }
 
@@ -90,10 +95,10 @@ test("Config defaults and RNG determinism under debugMode", () => {
   assert.equal(r1.getTrace().length, 3);
 });
 
-test("Enums and 23 subcommands completeness", () => {
-  assert.equal(Object.keys(COMMANDS).length, 23);
-  assert.equal(Object.keys(ERROR_CODES).length, 28);
-  assert.equal(Object.keys(EVENT_TYPES).length, 27);
+test("Enums and 26 subcommands completeness", () => {
+  assert.equal(Object.keys(COMMANDS).length, 26);
+  assert.equal(Object.keys(ERROR_CODES).length, 41);
+  assert.equal(Object.keys(EVENT_TYPES).length, 46);
 });
 
 test("CLI entrypoints: llmd.cmd works from both root and game_play CWD, llmd has LF endings", () => {
@@ -133,12 +138,12 @@ test("Guide topics and soft error protocol (exit code 0)", () => {
   assert.ok(badJson.error.usage_hint);
 });
 
-test("--help works globally and for all 23 subcommands", () => {
+test("--help works globally and for all 26 subcommands", () => {
   const globalRes = runCmd(["--help"]);
   assert.equal(globalRes.status, 0);
   const globalJson = JSON.parse(globalRes.stdout.trim());
   assert.equal(globalJson.ok, true);
-  assert.equal(globalJson.data.commands.length, 23);
+  assert.equal(globalJson.data.commands.length, 26);
 
   for (const cmd of Object.keys(COMMANDS)) {
     const res = runCmd([cmd, "--help"]);

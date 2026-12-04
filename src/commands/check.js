@@ -1,4 +1,5 @@
 import { handlePlayerDefeatedRescued, resolveNpcStrike } from "../combat.js";
+import { getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { calcEffectiveLevel } from "../formulas.js";
@@ -145,8 +146,8 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
       );
     }
     targetNpc = save.world.npcs?.[flags.target];
-    targetTpl = worldData.npcsById[flags.target];
-    if (!targetNpc || !targetTpl || !targetNpc.alive || targetNpc.room_id !== player.room_id) {
+    targetTpl = getNpcTemplate(save.world, flags.target, worldData);
+    if (!isNpcInWorldRoom(targetNpc, player.room_id) || !targetTpl) {
       throw new SoftError(
         ERROR_CODES.ENTITY_NOT_FOUND,
         `Target '${flags.target}' is not present here.`,

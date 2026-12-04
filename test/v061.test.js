@@ -66,39 +66,28 @@ test.beforeEach(() => {
   fs.rmSync(TEST_IMAGE_DIR, { recursive: true, force: true });
 });
 
-test("T12: 0.5.1->0.6.1 save migration, boss_defeated lock, and 5-city travel", () => {
-  assert.equal(runCmd(["save", "new", "t12", "--name", "行者"]).ok, true);
+test("T12: Legacy 0.6.3 save rejection/bypass, boss_defeated lock, and 5-city travel", () => {
+  assert.equal(runCmd(["save", "new", "t12_old", "--name", "旧档行者"]).ok, true);
 
-  // Downgrade save to 0.5.1 shape (remove region_id, time_format, explored_regions, and ambient NPCs)
-  const meta = readSlotJson("t12", "meta");
-  meta.schema_version = "0.5.1";
-  delete meta.region_id;
-  delete meta.time_format;
-  writeSlotJson("t12", "meta", meta);
+  // Downgrade save to 0.6.3
+  const meta = readSlotJson("t12_old", "meta");
+  meta.schema_version = "0.6.3";
+  writeSlotJson("t12_old", "meta", meta);
 
-  const player = readSlotJson("t12", "player");
-  delete player.explored_regions;
-  writeSlotJson("t12", "player", player);
-
-  const world = readSlotJson("t12", "world");
-  for (const id of Object.keys(world.npcs)) {
-    if (/^(ca|ty|kc|scar)_/.test(id)) delete world.npcs[id];
-  }
-  writeSlotJson("t12", "world", world);
-
-  // save list tolerates legacy meta and triggers migration
+  // save list bypasses loadSave() and marks compatible: false
   const listRes = runCmd(["save", "list"]);
   assert.equal(listRes.ok, true);
-  assert.equal(listRes.data.saves[0].region_id, "pingan");
+  assert.equal(listRes.data.saves[0].compatible, false);
+  assert.equal(listRes.data.saves[0].schema_version, "0.6.3");
 
-  const migratedMeta = readSlotJson("t12", "meta");
-  const migratedPlayer = readSlotJson("t12", "player");
-  const migratedWorld = readSlotJson("t12", "world");
-  assert.equal(migratedMeta.schema_version, "0.6.3");
-  assert.equal(migratedMeta.region_id, "pingan");
-  assert.equal(migratedMeta.time_format, "shichen");
-  assert.deepEqual(migratedPlayer.explored_regions, ["pingan"]);
-  assert.equal(Object.keys(migratedWorld.npcs).length, loadWorldData().npcs.length);
+  // load / copy / reset reject legacy save with SAVE_VERSION_INCOMPATIBLE
+  assert.equal(runCmd(["save", "load", "t12_old"]).error.code, "SAVE_VERSION_INCOMPATIBLE");
+  assert.equal(runCmd(["save", "copy", "t12_old", "t12_copy"]).error.code, "SAVE_VERSION_INCOMPATIBLE");
+  assert.equal(runCmd(["save", "reset", "--confirm"]).error.code, "SAVE_VERSION_INCOMPATIBLE");
+
+  // save delete and save new still work even while active.json points to legacy save
+  assert.equal(runCmd(["save", "delete", "t12_old", "--confirm"]).ok, true);
+  assert.equal(runCmd(["save", "new", "t12", "--name", "行者"]).ok, true);
 
   // Move to road via west_street; try go west at road (hints travel changan), try travel changan before boss_defeated
   assert.equal(runCmd(["go", "west"]).ok, true); // alley

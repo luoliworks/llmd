@@ -339,5 +339,26 @@
       "zh": "盛满十字喷泉清水的陶罐，正待送回听雨茶楼煮茶。",
       "en": "An earthen jar filled with clear water from Crossroads Fountain for the teahouse."
     }
+  },
+  {
+    "id": "spirit_scroll",
+    "name": { "zh": "山河百灵卷", "en": "Scroll of Myriad Spirits" },
+    "name_by_theme": {
+      "wuxia": { "zh": "山河百灵卷", "en": "Scroll of Myriad Spirits" },
+      "crossroads": { "zh": "山河百灵卷", "en": "Scroll of Myriad Spirits" },
+      "western_fantasy": { "zh": "回响魔典", "en": "Grimoire of Echoes" }
+    },
+    "type": "artifact",
+    "price": null,
+    "sell_price": null,
+    "shop_npc": null,
+    "undroppable": true,
+    "is_quest_item": false,
+    "usable_in_combat": false,
+    "effects": {},
+    "desc": {
+      "zh": "一卷流光隐现的古物，内蕴画中界（禁制区与客居区），可用 scroll open 展卷入画。",
+      "en": "An ancient artifact housing a pocket realm (Containment & Guest Quarters). Use 'scroll open' to enter."
+    }
   }
 ]

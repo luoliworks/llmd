@@ -1,3 +1,4 @@
+import { getNpcTemplate } from "./data.js";
 import { EVENT_TYPES } from "./errors.js";
 
 export const KE_PER_SHICHEN = 8;
@@ -130,28 +131,47 @@ export function advanceTime(world, player, deltaKe, { inCombat = false, worldDat
     world.quests.quests_daily_usage = {};
     world.sandbox_daily_usage = createEmptySandboxUsage(newDayIndex);
     world.talk_affinity_daily = createEmptyTalkAffinityDaily(newDayIndex);
+    if (!world.scroll) {
+      world.scroll = { daily_spar_reward_done: false, daily_alignment_templates: [], clone_seq: {} };
+    } else {
+      world.scroll.daily_spar_reward_done = false;
+      world.scroll.daily_alignment_templates = [];
+    }
 
     for (const [npcId, npcState] of Object.entries(world.npcs || {})) {
       npcState.daily_spar_done = false;
       npcState.daily_gift_done = false;
+      npcState.daily_player_gift_done = false;
+      npcState.daily_capture_locked = false;
       npcState.alerted = false;
 
-      const tpl = worldData?.npcsById?.[npcId];
-      if (!npcState.alive && tpl && tpl.respawn_shichen !== null) {
+      if (npcState.membership === "scroll_prison") {
+        npcState.neili = npcState.neili_max;
+      }
+
+      const tpl = getNpcTemplate(world, npcId, worldData);
+      if (!npcState.alive && (npcState.membership ?? "world_room") === "world_room" && tpl && tpl.respawn_shichen !== null) {
         npcState.alive = true;
         npcState.hp = tpl.hp_max;
         npcState.neili = tpl.neili_max;
+        npcState.affinity = tpl.initial_affinity ?? 0;
+        npcState.tactical_debuff = null;
         npcState.respawn_at_ke = null;
       }
     }
   }
 
   for (const [npcId, npcState] of Object.entries(world.npcs || {})) {
-    if (!npcState.alive && npcState.respawn_at_ke !== null && newTotalKe >= npcState.respawn_at_ke) {
-      const tpl = worldData?.npcsById?.[npcId];
+    if (!npcState.alive && (npcState.membership ?? "world_room") === "world_room" && npcState.respawn_at_ke !== null && newTotalKe >= npcState.respawn_at_ke) {
+      const tpl = getNpcTemplate(world, npcId, worldData);
       npcState.alive = true;
       npcState.hp = tpl ? tpl.hp_max : npcState.hp_max;
       npcState.neili = tpl ? tpl.neili_max : npcState.neili_max;
+      npcState.affinity = tpl?.initial_affinity ?? 0;
+      npcState.alerted = false;
+      npcState.daily_capture_locked = false;
+      npcState.daily_player_gift_done = false;
+      npcState.tactical_debuff = null;
       npcState.respawn_at_ke = null;
     }
 

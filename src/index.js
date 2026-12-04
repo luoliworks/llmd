@@ -12,6 +12,7 @@ import {
 import { handleEventEffect } from "./commands/event_effect.js";
 import { handleBag, handleGo, handleLook, handleStatus } from "./commands/explore.js";
 import { handleFight } from "./commands/fight.js";
+import { handleGift } from "./commands/gift.js";
 import { handleTake, handleTrade, handleUse } from "./commands/items.js";
 import { handleLang } from "./commands/lang.js";
 import { handleMemory } from "./commands/memory.js";
@@ -22,12 +23,12 @@ import { buildErrorEnvelope, buildSuccessEnvelope, writeEnvelope } from "./envel
 import { ERROR_CODES, SoftError } from "./errors.js";
 import { buildContext, buildHud } from "./presenter.js";
 import { createRng } from "./rng.js";
-import { loadSave, readActiveSlot, saveExists } from "./storage.js";
+import { CURRENT_SCHEMA_VERSION, loadSave, readActiveSlot, readSaveMeta, saveExists } from "./storage.js";
 
 function buildHelpData(command) {
   if (!command) {
     return {
-      overview: "LLMD CLI v0.6.3 (23 subcommands)",
+      overview: "LLMD CLI v0.7.5 (26 subcommands)",
       commands: Object.entries(COMMANDS).map(([name, meta]) => ({
         name,
         group: meta.group,
@@ -41,7 +42,7 @@ function buildHelpData(command) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       `Unknown command: ${command}`,
-      "Run --help to list all 23 available subcommands."
+      "Run --help to list all 26 available subcommands."
     );
   }
   return {
@@ -53,16 +54,28 @@ function buildHelpData(command) {
 function getActiveContextMeta(config, worldData = null) {
   const activeSlot = readActiveSlot();
   if (activeSlot && saveExists(activeSlot)) {
+    const metaInfo = readSaveMeta(activeSlot);
+    if (!metaInfo?.compatible) {
+      return {
+        activeSlot,
+        save: null,
+        incompatible: true,
+        schemaVersion: metaInfo?.meta?.schema_version ?? "unknown",
+        lang: metaInfo?.meta?.lang === "en" ? "en" : (config.default_language === "en" ? "en" : "zh"),
+      };
+    }
     const save = loadSave(activeSlot, { worldData, config });
     return {
       activeSlot,
       save,
+      incompatible: false,
       lang: save.meta.lang === "en" ? "en" : "zh",
     };
   }
   return {
     activeSlot: null,
     save: null,
+    incompatible: false,
     lang: config.default_language === "en" ? "en" : "zh",
   };
 }
@@ -135,7 +148,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       throw new SoftError(
         ERROR_CODES.INVALID_ARGS,
         `Unknown subcommand: ${command}`,
-        "Run --help to list all 23 available subcommands."
+        "Run --help to list all 26 available subcommands."
       );
     }
 
@@ -148,6 +161,12 @@ export async function runCli(argv = process.argv.slice(2)) {
       env = handleGuide({ args, config, worldData });
     } else if (command === "save") {
       env = handleSave({ args, flags, config, worldData });
+    } else if (activeMeta.incompatible) {
+      throw new SoftError(
+        ERROR_CODES.SAVE_VERSION_INCOMPATIBLE,
+        `Active save slot '${activeMeta.activeSlot}' uses incompatible schema version '${activeMeta.schemaVersion}' (requires ${CURRENT_SCHEMA_VERSION}).`,
+        "Create a new save with: save new [slot_id] --name \"<name>\" or delete the old slot with: save delete <slot_id> --confirm"
+      );
     } else if (command === "lang") {
       env = handleLang({ args, config, worldData });
     } else if (!activeMeta.save) {
@@ -199,6 +218,9 @@ export async function runCli(argv = process.argv.slice(2)) {
           break;
         case "talk":
           env = handleTalk(ctx);
+          break;
+        case "gift":
+          env = handleGift(ctx);
           break;
         case "enable":
           env = handleEnable(ctx);

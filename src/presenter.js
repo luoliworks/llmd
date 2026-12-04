@@ -1,4 +1,6 @@
-import { getAffinityTier } from "./affinity.js";
+import { getAffinityTier, getAlignmentLabel } from "./affinity.js";
+import { getItemName, getNpcName, getNpcTemplate, isNpcInWorldRoom } from "./data.js";
+import { calcMaxSkillLevel } from "./formulas.js";
 import { hasInvItem } from "./inventory.js";
 import { renderAsciiMap } from "./map.js";
 import { formatMemoryTime } from "./memories.js";
@@ -31,6 +33,14 @@ export function buildHud(save, worldData) {
   const timeFormat = meta.time_format ?? "shichen";
   const regionTheme = region?.theme ?? "wuxia";
 
+  const npcsList = Object.values(world.npcs || {});
+  const partyCount = npcsList.filter((n) => n.membership === "party").length;
+  const prisonCount = npcsList.filter((n) => n.membership === "scroll_prison").length;
+  const guestCount = npcsList.filter((n) => n.membership === "scroll_guest").length;
+  const maxLevel = calcMaxSkillLevel(player.exp ?? 0);
+  const prisonCap = 1 + Math.floor(maxLevel / 10);
+  const alignment = player.alignment ?? 0;
+
   return {
     player_name: player.name,
     region_name: regionName,
@@ -41,6 +51,11 @@ export function buildHud(save, worldData) {
     jingli: `${player.stats.jingli}/${player.stats.jingli_max}`,
     food: player.stats.food,
     silver: player.silver,
+    alignment,
+    alignment_label: getAlignmentLabel(alignment, lang),
+    party_count: partyCount,
+    scroll_prison: `${prisonCount}/${prisonCap}`,
+    scroll_guest: guestCount,
   };
 }
 
@@ -95,13 +110,13 @@ export function buildContext(save, worldData) {
 
   const roomNpcs = [];
   for (const [npcId, npcState] of Object.entries(world.npcs || {})) {
-    if (npcState.alive && npcState.room_id === player.room_id) {
-      const tpl = worldData.npcsById[npcId];
+    if (isNpcInWorldRoom(npcState, player.room_id)) {
+      const tpl = getNpcTemplate(world, npcId, worldData);
       if (tpl) {
         const aff = npcState.affinity ?? 0;
         roomNpcs.push({
           id: npcId,
-          name: tpl.name[lang] ?? tpl.name.zh,
+          name: getNpcName(npcState, tpl, lang),
           affinity: aff,
           affinity_tier: getAffinityTier(aff),
         });
@@ -114,7 +129,7 @@ export function buildContext(save, worldData) {
     const tpl = worldData.itemsById[itemId];
     return {
       id: itemId,
-      name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : itemId,
+      name: tpl ? getItemName(tpl, lang, regionTheme) : itemId,
     };
   });
   for (const q of world.quests?.active || []) {
@@ -128,7 +143,7 @@ export function buildContext(save, worldData) {
       const tpl = worldData.itemsById[qt.item_id];
       roomItems.push({
         id: qt.item_id,
-        name: tpl ? (tpl.name[lang] ?? tpl.name.zh) : qt.item_id,
+        name: tpl ? getItemName(tpl, lang, regionTheme) : qt.item_id,
         action_hint: `take ${qt.item_id}`,
       });
     }

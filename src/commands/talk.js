@@ -1,5 +1,6 @@
 import {
   adjustNpcAffinity,
+  adjustPlayerAlignment,
   AFFINITY_RESENTFUL_THRESHOLD,
   getAffinityDeltaHint,
   getAffinityTier,
@@ -8,6 +9,7 @@ import {
   TALK_AFFINITY_MIN_DELTA,
   TALK_DAILY_AFFINITY_CAP,
 } from "../affinity.js";
+import { getNpcName, getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { addInvItem, hasInvItem, removeInvItem } from "../inventory.js";
@@ -62,6 +64,7 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
     save.player.exp += tpl.rewards.exp;
     save.player.potential += tpl.rewards.potential;
     save.player.silver += tpl.rewards.silver;
+    adjustPlayerAlignment(save.player, 2);
 
     if (save.world.npcs[tpl.giver]) {
       adjustNpcAffinity(save.world.npcs[tpl.giver], 2);
@@ -207,8 +210,14 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
   }
 
   const npcState = save.world.npcs?.[npcId];
-  const tpl = worldData.npcsById[npcId];
-  if (!npcState || !tpl || !npcState.alive || npcState.room_id !== save.player.room_id) {
+  const tpl = getNpcTemplate(save.world, npcId, worldData);
+  const membership = npcState?.membership ?? "world_room";
+  const inScroll = Boolean(save.world.active_scroll);
+  const validOutside = isNpcInWorldRoom(npcState, save.player.room_id) || membership === "party";
+  const validInScroll =
+    Boolean(npcState) &&
+    (membership === "party" || membership === "scroll_prison" || membership === "scroll_guest");
+  if (!npcState || !tpl || !(inScroll ? validInScroll : validOutside)) {
     throw new SoftError(
       ERROR_CODES.ENTITY_NOT_FOUND,
       `NPC '${npcId}' is not present here.`,
@@ -217,13 +226,20 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
   }
 
   const lang = save.meta.lang === "en" ? "en" : "zh";
-  const npcName = tpl.name[lang] ?? tpl.name.zh;
+  const npcName = getNpcName(npcState, tpl, lang);
   const events = [];
   let affinityDeltaApplied = 0;
   let affinityCapped = false;
   let affinityHint = null;
 
   if (flags?.affinity !== undefined) {
+    if (membership === "world_room" && Array.isArray(tpl.allowed_modes) && tpl.allowed_modes.includes("kill")) {
+      throw new SoftError(
+        ERROR_CODES.COMBAT_MODE_FORBIDDEN,
+        `Cannot adjust affinity via talk for hostile NPC '${npcName}' in the world.`,
+        "Capture them into the scroll first if you wish to talk."
+      );
+    }
     const requestedDelta = parseTalkAffinityDelta(flags.affinity);
     const dayIndex = Math.floor((save.world.time?.total_ke ?? 0) / KE_PER_DAY);
     if (!save.world.talk_affinity_daily || save.world.talk_affinity_daily.day_index !== dayIndex) {

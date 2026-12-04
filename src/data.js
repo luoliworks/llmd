@@ -100,3 +100,31 @@ export function loadWorldData() {
     guides,
   });
 }
+
+export function getItemName(itemTpl, lang = "zh", regionTheme = "wuxia") {
+  if (!itemTpl) return "";
+  const themed = itemTpl.name_by_theme?.[regionTheme];
+  if (themed) {
+    return themed[lang] ?? themed.zh ?? themed.en ?? itemTpl.id;
+  }
+  return itemTpl.name?.[lang] ?? itemTpl.name?.zh ?? itemTpl.id;
+}
+
+export function getNpcTemplate(world, npcId, worldData) {
+  if (!worldData?.npcsById) return null;
+  const tplId = world?.npcs?.[npcId]?.template_id ?? npcId;
+  return worldData.npcsById[tplId] ?? worldData.npcsById[npcId] ?? null;
+}
+
+export function getNpcName(npcState, npcTpl, lang = "zh") {
+  if (npcState?.custom_name) {
+    return npcState.custom_name[lang] ?? npcState.custom_name.zh ?? npcState.custom_name.en ?? npcTpl?.id ?? "";
+  }
+  return npcTpl?.name?.[lang] ?? npcTpl?.name?.zh ?? npcTpl?.id ?? "";
+}
+
+export function isNpcInWorldRoom(npcState, roomId) {
+  if (!npcState || !npcState.alive) return false;
+  const membership = npcState.membership ?? "world_room";
+  return membership === "world_room" && npcState.room_id === roomId;
+}

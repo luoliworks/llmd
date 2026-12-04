@@ -1,3 +1,4 @@
+import { adjustNpcAffinity, adjustPlayerAlignment } from "../affinity.js";
 import {
   calcFleeRate,
   getActiveAttackProfile,
@@ -8,6 +9,7 @@ import {
   restoreNpcFull,
   STANCE_MODS,
 } from "../combat.js";
+import { getNpcName, getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { calcEffectiveLevel } from "../formulas.js";
@@ -56,50 +58,77 @@ function handleVictory({ save, npcState, npcTpl, combat, worldData, config, lang
       rewards,
       detail: `${npcTpl.name[lang] ?? npcTpl.name.zh} threw down their weapon, begged for mercy, and fled.`,
     });
-  } else if (npcTpl.id === "bandit_boss") {
-    save.world.flags.boss_defeated = true;
-    const daysElapsed = Math.floor(save.world.time.total_ke / 96) + 1;
-    const method = combat.debuff ? "tactical" : "direct";
-    const effSword = calcEffectiveLevel(save.player, "sword");
-    const note =
-      lang === "en"
-        ? `Defeated One-Eyed Saber Bandit at Ruined Temple (${method}) on Day ${daysElapsed}.`
-        : `于城郊破庙击败独眼刀客（${method === "tactical" ? "智取" : "硬刚"}），历经 ${daysElapsed} 日。`;
-    addMemoryEntry(save, "player", note, { pin: true, config, lang });
-    events.push({
-      type: EVENT_TYPES.DEMO_CLEARED,
-      npc_id: npcTpl.id,
-      days_elapsed: daysElapsed,
-      method,
-      effective_sword_level: effSword,
-      rewards,
-      detail: note,
-    });
-    events.push({
-      type: EVENT_TYPES.REGION_UNLOCKED,
-      region_id: "changan",
-      from_room: "road",
-      detail: "With the bandit defeated, the western post road to Chang'an is now open.",
-    });
-  } else if (npcTpl.defeat_flag) {
+  }
+
+  if (npcTpl.defeat_flag) {
     save.world.flags[npcTpl.defeat_flag] = true;
+    adjustPlayerAlignment(save.player, 15);
+
+    const bossRegionId = worldData.roomsById?.[npcTpl.room_id]?.region_id ?? "pingan";
+    for (const [otherId, otherState] of Object.entries(save.world.npcs || {})) {
+      if (otherState.membership === "gone" || otherState.membership === "scroll_prison") continue;
+      if (otherState.origin_region_id !== bossRegionId) continue;
+      const otherTpl = getNpcTemplate(save.world, otherId, worldData);
+      if (!otherTpl?.recruitable) continue;
+      if (otherTpl.alignment_tag === "righteous" || otherTpl.alignment_tag === "neutral") {
+        adjustNpcAffinity(otherState, 12);
+      }
+    }
+
     const daysElapsed = Math.floor(save.world.time.total_ke / 96) + 1;
     const method = combat.debuff ? "tactical" : "direct";
     const npcName = npcTpl.name[lang] ?? npcTpl.name.zh;
-    const note =
-      lang === "en"
-        ? `Defeated ${npcName} (${method}) on Day ${daysElapsed}.`
-        : `击败${npcName}（${method === "tactical" ? "智取" : "硬刚"}），历经 ${daysElapsed} 日。`;
-    addMemoryEntry(save, "player", note, { pin: true, config, lang });
-    events.push({
-      type: EVENT_TYPES.BOSS_DEFEATED,
-      npc_id: npcTpl.id,
-      defeat_flag: npcTpl.defeat_flag,
-      days_elapsed: daysElapsed,
-      method,
-      rewards,
-      detail: note,
-    });
+
+    if (npcTpl.id === "bandit_boss") {
+      const effSword = calcEffectiveLevel(save.player, "sword");
+      const note =
+        lang === "en"
+          ? `Defeated One-Eyed Saber Bandit at Ruined Temple (${method}) on Day ${daysElapsed}.`
+          : `于城郊破庙击败独眼刀客（${method === "tactical" ? "智取" : "硬刚"}），历经 ${daysElapsed} 日。`;
+      addMemoryEntry(save, "player", note, { pin: true, config, lang, onPinFull: "demote_oldest" });
+      events.push({
+        type: EVENT_TYPES.DEMO_CLEARED,
+        npc_id: npcTpl.id,
+        days_elapsed: daysElapsed,
+        method,
+        effective_sword_level: effSword,
+        rewards,
+        detail: note,
+      });
+      events.push({
+        type: EVENT_TYPES.REGION_UNLOCKED,
+        region_id: "changan",
+        from_room: "road",
+        detail: "With the bandit defeated, the western post road to Chang'an is now open.",
+      });
+    } else {
+      const note =
+        lang === "en"
+          ? `Defeated ${npcName} (${method}) on Day ${daysElapsed}.`
+          : `击败${npcName}（${method === "tactical" ? "智取" : "硬刚"}），历经 ${daysElapsed} 日。`;
+      addMemoryEntry(save, "player", note, { pin: true, config, lang, onPinFull: "demote_oldest" });
+      events.push({
+        type: EVENT_TYPES.BOSS_DEFEATED,
+        npc_id: npcTpl.id,
+        defeat_flag: npcTpl.defeat_flag,
+        days_elapsed: daysElapsed,
+        method,
+        rewards,
+        detail: note,
+      });
+    }
+  } else {
+    if (!save.world.scroll) {
+      save.world.scroll = { daily_spar_reward_done: false, daily_alignment_templates: [], clone_seq: {} };
+    }
+    if (!Array.isArray(save.world.scroll.daily_alignment_templates)) {
+      save.world.scroll.daily_alignment_templates = [];
+    }
+    const tplId = npcTpl.id;
+    if (!save.world.scroll.daily_alignment_templates.includes(tplId)) {
+      save.world.scroll.daily_alignment_templates.push(tplId);
+      adjustPlayerAlignment(save.player, 5);
+    }
   }
 
   return { ended: true, outcome: "kill_win", rewards, events };
@@ -120,8 +149,8 @@ export function handleFight({ args, flags, save, worldData, config, rng, activeS
   }
 
   const npcState = save.world.npcs?.[npcId];
-  const npcTpl = worldData.npcsById[npcId];
-  if (!npcState || !npcTpl || !npcState.alive || npcState.room_id !== player.room_id) {
+  const npcTpl = getNpcTemplate(save.world, npcId, worldData);
+  if (!isNpcInWorldRoom(npcState, player.room_id) || !npcTpl) {
     throw new SoftError(
       ERROR_CODES.ENTITY_NOT_FOUND,
       `NPC '${npcId}' is not present here.`,
