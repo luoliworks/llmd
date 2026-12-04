@@ -5,7 +5,8 @@
 
 | 文档 | 内容定位 | 适用场景（新会话按需读取） |
 | :--- | :--- | :--- |
-| [LLMD (Large Language Model Dungeon) Game Design Document.md](./LLMD%20(Large%20Language%20Model%20Dungeon)%20Game%20Design%20Document.md) | **主设计文档**：愿景架构、机制流程、世界/NPC/任务设计、CLI 指令集与 JSON 契约、验收清单 | 讨论玩法、机制迭代、世界扩充、CLI 协议或验收标准时读取 |
+| [LLMD (Large Language Model Dungeon) Game Design Document.md](./LLMD%20(Large%20Language%20Model%20Dungeon)%20Game%20Design%20Document.md) | **主设计文档（v0.6.3 基线）**：愿景架构、机制流程、世界/NPC/任务设计、CLI 指令集与 JSON 契约、验收清单 | 讨论基础玩法、v0.6.3 底层机制、世界扩充或既有 CLI 协议时读取 |
+| [LLMD_v0.7.5_Incremental_GDD.md](./LLMD_v0.7.5_Incremental_GDD.md) | **v0.7.5 增量设计规格（工程定稿版）**：同伴结伴、善恶向性与山河百灵卷双区系统、上下文防爆架构与三批次拆包路线 | 实施 v0.7.5 开发、拆包与验收（T24~T30）时读取 |
 | [Formulas_and_Schema.md](./Formulas_and_Schema.md) | **核心数值与 Schema（原附录 A / B）**：属性/战斗/修炼/消耗公式、Boss AI、蒙特卡洛验算、`src/data/*.json` 示例 | 调整战斗平衡、修改成长/消耗公式或新增静态数据字段时读取 |
 
 ## 仓库关联文件
