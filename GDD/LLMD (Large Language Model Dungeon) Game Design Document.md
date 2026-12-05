@@ -525,7 +525,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | `crusader_blade` | 十字斩剑术 | Cross-Slash Blade | 特殊剑法（西方） | `basic_sword` | 60 | 罗兰教官传授；需装备剑；18 级解锁 `perform cross_slash`（32 内力，1.95x + 1 `busy`）。 |
 | `windstep_dodge` | 疾风步 | Zephyr Step | 特殊轻功（西方） | `basic_dodge` | 60 | 罗兰教官传授；西方迅捷身法，上限 60 级。 |
 
-## **6.5 NPC 清单（共 54 名：平安镇 6 名 + 长安 7 名 + 天元城 7 名功能/战斗 + 22 名氛围 NPC + 12 名特色女伴）**
+## **6.5 NPC 清单（共 59 名：平安镇 6 名 + 长安 7 名 + 天元城 7 名功能/战斗 + 22 名氛围 NPC + 12 名特色女伴 + 5 名西域/西境高阶男伴）**
 
 ### **6.5.1 平安镇核心 NPC（6 名）**
 
@@ -564,7 +564,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 
 ### **6.5.4 四座新城核心氛围 NPC（22 名 · `src/data/npcs.json`）**
 
-统一模板约定：`"role": "ambient"`、`allowed_modes: []`（执行 `fight` 返回 `NON_COMBAT_NPC`）、`merchant_items: []`（无商店、无任务）、`recruitable: true`、`capturable: true`、`respawn_shichen: null`，并按人设与城池梯度配置 `effective_level`、`hp_max`、`neili_max`、`weapon_atk`、`default_jiali`、`alignment_tag`、`initial_affinity`、`trait`（及 `assist_skills`）与 `fav_items`（12 名跨五城女伴清单详见 [Companions_and_Scroll.md](./Companions_and_Scroll.md) §5）。
+统一模板约定：`"role": "ambient"`、`allowed_modes` 为 12 名武人/施法者 `["spar"]`、10 名纯市井文职 `[]`（执行 `fight` 返回 `NON_COMBAT_NPC`）、`merchant_items: []`（无商店、无任务）、`recruitable: true`、`capturable: true`、`respawn_shichen: null`，并按人设与城池梯度配置 `effective_level`、`hp_max`、`neili_max`、`weapon_atk`、`default_jiali`、`alignment_tag`、`initial_affinity`、`trait`（及 `assist_skills`）与 `fav_items`（12 名跨五城女伴清单详见 [Companions_and_Scroll.md](./Companions_and_Scroll.md) §5）。
 
 | 城池 | 所在房间 | NPC ID | 中英文名 | `voice`（中 / 英） |
 | :--- | :--- | :--- | :--- | :--- |

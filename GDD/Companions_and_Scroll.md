@@ -303,7 +303,7 @@
 
 ## **5.1 原有 22 名氛围 NPC 武功补全原则**
 
-22 名市井氛围 NPC 均补齐符合人设与城池梯度的 `effective_level`、`hp_max`、`neili_max`、`weapon_atk`、`default_jiali`、`alignment_tag`、`initial_affinity`、`recruitable: true`、`capturable: true`、`trait`（及 `assist_skills`）与 `fav_items`（普通市井如说书人/晒草学徒为 `4 ~ 10` 级；兵士/佣兵/斥候为 `18 ~ 34` 级；隐世高手如长安暗巷老乞丐设为 `32` 级制造探索惊喜）。全库所有 NPC 的 `fav_items` 均从现有可购常规物品（如 `ration`、`hubing`、`jinchuang_yao`、`yulu_wan`、`spiced_tea`、`arcane_elixir` 等）中选取，严禁引用未定义物品 ID。
+22 名市井氛围 NPC 均补齐符合人设与城池梯度的 `effective_level`、`hp_max`、`neili_max`、`weapon_atk`、`default_jiali`、`alignment_tag`、`initial_affinity`、`recruitable: true`、`capturable: true`、`trait`（及 `assist_skills`）与 `fav_items`（普通市井如说书人/晒草学徒为 `4 ~ 10` 级；兵士/佣兵/斥候为 `18 ~ 34` 级；隐世高手如长安暗巷老乞丐设为 `32` 级制造探索惊喜）。其中 12 名武人/施法者（`ca_drunkard`、`ca_west_sentry`、`ca_alley_beggar`、`ty_caravan_guide`、`ty_mercenary_boaster`、`ty_spark_novice`、`ty_west_scout`、`kc_gate_halberdier`、`kc_gossip_squire`、`kc_hooded_drinker`、`scar_old_sailor`、`scar_ruin_scholar`）开放 **`allowed_modes: ["spar"]`**（允许大世界 1v1 切磋试招，无导师每日经验奖励），其余 10 名纯市井文职保留 `allowed_modes: []`。全库所有 NPC 的 `fav_items` 均从现有可购常规物品（如 `ration`、`hubing`、`jinchuang_yao`、`yulu_wan`、`spiced_tea`、`arcane_elixir` 等）中选取，严禁引用未定义物品 ID。
 
 ## **5.2 新增 12 位特色女性可结伴 NPC 清单（`src/data/npcs.json`）**
 
@@ -323,3 +323,15 @@
 | 君王城 | `kc_under_tavern` | `stella` | 丝黛拉 / Stella | 冷艳暗影女刺客；慵懒危险、把玩双匕，只认实力与筹码。 | `-15` / `evil` | 44 / 420 / 200 / +20 / 14 | `check_assist` (`dex/str`) |
 | 斯卡布罗 | `scar_inn` | `evelyn` | 伊芙琳 / Evelyn | 迷雾海魅惑女船长；飒爽不羁、亦正亦邪，对魔典兴致勃勃。 | `-10` / `evil` | 48 / 480 / 240 / +22 / 16 | `guide` |
 | 斯卡布罗 | `scar_lighthouse` | `serena` | 瑟琳娜 / Serena | 空灵迷雾魔女；神秘温柔、常念香草与星象箴言，宿命重逢（彩蛋）。 | `+50` / `neutral` | 52 / 500 / 300 / +24 / 18 | `spar_partner` |
+
+## **5.3 西域与西境 5 位高阶特色男性可结伴 NPC 清单（`src/data/npcs.json`）**
+
+与 12 名女伴一致，以下 5 名中后期男性同伴同样统一配置 **`allowed_modes: ["spar"]`**、`recruitable: true`、`capturable: true`（并通过 `loadSave()` 对已有 `0.7.5` 存档自动补录），填补天元城、君王城与斯卡布罗 `Lv36 ~ Lv54` 高阶男性战力与地标空房：
+
+| 城池 | 房间 | NPC ID | 中文名 / 英文名 | 人设与口吻 (`voice`) | 初始好感 / 向性 | 有效等级 / HP / 内力 / 攻 / 加力 | 被动特质 (`trait`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 天元城 | `ty_east_street` | `huo_liancheng` | 霍连城 / Huo Liancheng | 镇守丝路多年的大漠断刀游侠；豪爽重义、嗓音洪亮，最熟西域险道与风沙规矩。 | `+10` / `righteous` | 36 / 370 / 180 / +15 / 12 | `guide` |
+| 君王城 | `kc_knight_hall` | `garand` | 加兰德 / Garand | 白银骑士团退役剑圣；白须如戟、沉稳如山，重诺守礼，最看重危难时的担当。 | `+5` / `righteous` | 44 / 480 / 220 / +20 / 15 | `field_care` |
+| 君王城 | `kc_mage_tower` | `aldric` | 奥德里奇 / Aldric | 秘法高塔首席星界术士；冷峻孤傲、言辞犀利，痴迷星界法则与异域功法源流。 | `-5` / `neutral` | 46 / 410 / 310 / +20 / 17 | `check_assist` (`int/dex`) |
+| 斯卡布罗 | `scar_rune_shop` | `soren` | 索伦 / Soren | 隐居西海的符文铸剑大师；粗豪爱酒、臂力惊人，谈起神兵锻造便眉飞色舞，只敬硬汉。 | `+15` / `neutral` | 48 / 490 / 240 / +22 / 16 | `check_assist` (`str/con`) |
+| 斯卡布罗 | `scar_cove` | `cassius` | 卡修斯 / Cassius | 独步迷雾海的传奇流亡剑豪；寡言危险、剑气森寒，不问正邪，唯独敬重能接下他三剑的强者。 | `-15` / `evil` | 54 / 530 / 300 / +25 / 19 | `spar_partner` |

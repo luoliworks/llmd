@@ -12,6 +12,7 @@ process.env.LLMD_LLMD_DIR = TEST_LLMD_DIR;
 process.env.LLMD_IMAGE_DIR = TEST_IMAGE_DIR;
 
 const { ROOT_DIR } = await import("../src/paths.js");
+const { loadWorldData } = await import("../src/data.js");
 
 function runCmd(args) {
   const res = spawnSync(process.execPath, [path.join(ROOT_DIR, "src", "index.js"), ...args], {
@@ -206,4 +207,32 @@ test("T24: 0.7.5 init, spirit_scroll dual-theme, legacy bypass, functional NPCs,
   assert.equal(rst.ok, true);
   assert.equal(rst.hud.alignment, 0);
   assert.equal(readSlotJson("b2", "world").active_scroll, null);
+
+  // 7. 5 high-level western male companions & loadSave() auto-backfill for existing saves
+  const expectedHighMale = [
+    ["huo_liancheng", "ty_east_street", 36],
+    ["garand", "kc_knight_hall", 44],
+    ["aldric", "kc_mage_tower", 46],
+    ["soren", "scar_rune_shop", 48],
+    ["cassius", "scar_cove", 54],
+  ];
+  const worldData = loadWorldData();
+  const wBackfill = readSlotJson("b2", "world");
+  for (const [id, roomId, lvl] of expectedHighMale) {
+    assert.ok(wBackfill.npcs[id], `missing ${id}`);
+    assert.equal(wBackfill.npcs[id].room_id, roomId);
+    const tpl = worldData.npcsById[id];
+    assert.equal(tpl.effective_level, lvl);
+    assert.equal(tpl.recruitable, true);
+    assert.equal(tpl.capturable, true);
+    assert.deepEqual(tpl.allowed_modes, ["spar"]);
+  }
+  delete wBackfill.npcs.cassius;
+  writeSlotJson("b2", "world", wBackfill);
+  const pCove = readSlotJson("b2", "player");
+  pCove.room_id = "scar_cove";
+  writeSlotJson("b2", "player", pCove);
+  const lookCove = runCmd(["look"]);
+  assert.equal(lookCove.ok, true);
+  assert.ok(lookCove.context.npcs.some((n) => n.id === "cassius"));
 });

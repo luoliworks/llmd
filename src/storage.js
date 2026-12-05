@@ -157,6 +157,13 @@ export function loadSave(slotId, { worldData = null, config = null } = {}) {
     world: readJsonFile(path.join(dir, "world.json")),
     memories: readJsonFile(path.join(dir, "memories.json")),
   };
+  if (worldData?.npcs && save.world?.npcs) {
+    for (const npc of worldData.npcs) {
+      if (!save.world.npcs[npc.id]) {
+        save.world.npcs[npc.id] = createNpcState(npc, worldData);
+      }
+    }
+  }
   return save;
 }
 

@@ -205,9 +205,12 @@ test("T13: World fog-of-war anti-spoiler, dual SVG lifecycle, 56-room symmetry, 
   assert.equal(fs.existsSync(path.join(TEST_IMAGE_DIR, "map.svg")), true);
   assert.equal(fs.existsSync(path.join(TEST_IMAGE_DIR, "world_map.svg")), true);
 
-  // Ambient NPCs: 22 new, all support look/talk and reject fight with NON_COMBAT_NPC
+  // Ambient NPCs: 22 total (10 civilian allowed_modes: [], 12 martial/caster allowed_modes: ["spar"])
   const ambientNpcs = worldData.npcs.filter((n) => n.role === "ambient");
   assert.equal(ambientNpcs.length, 22);
+  assert.equal(ambientNpcs.filter((n) => n.allowed_modes.length === 0).length, 10);
+  assert.equal(ambientNpcs.filter((n) => n.allowed_modes.length === 1 && n.allowed_modes[0] === "spar").length, 12);
+
   const p = readSlotJson("t13", "player");
   p.room_id = "ca_square";
   writeSlotJson("t13", "player", p);
@@ -216,6 +219,23 @@ test("T13: World fog-of-war anti-spoiler, dual SVG lifecycle, 56-room symmetry, 
   const fightAmb = runCmd(["fight", "ca_storyteller"]);
   assert.equal(fightAmb.ok, false);
   assert.equal(fightAmb.error.code, "NON_COMBAT_NPC");
+
+  // Martial/caster ambient NPC supports spar and rejects kill
+  const pSpar = readSlotJson("t13", "player");
+  pSpar.room_id = "ca_west_gate";
+  writeSlotJson("t13", "player", pSpar);
+  const killSentry = runCmd(["fight", "ca_west_sentry", "--mode", "kill"]);
+  assert.equal(killSentry.ok, false);
+  assert.equal(killSentry.error.code, "COMBAT_MODE_FORBIDDEN");
+  const sparSentry = runCmd(["fight", "ca_west_sentry", "--mode", "spar", "--seed", "7"]);
+  assert.equal(sparSentry.ok, true);
+  let inCombat = Boolean(sparSentry.context.active_combat);
+  for (let i = 0; i < 10 && inCombat; i += 1) {
+    const fleeRes = runCmd(["fight", "ca_west_sentry", "--action", "flee", "--seed", String(20 + i)]);
+    assert.equal(fleeRes.ok, true);
+    inCombat = Boolean(fleeRes.context.active_combat);
+  }
+  assert.equal(inCombat, false);
 
   // Delete active save cleans up both SVGs
   assert.equal(runCmd(["save", "delete", "t13", "--confirm"]).ok, true);

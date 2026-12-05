@@ -307,7 +307,9 @@
       "en": "Boasting Drinker"
     },
     "room_id": "ca_inn",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 12,
     "hp_max": 130,
     "neili_max": 20,
@@ -371,7 +373,9 @@
       "en": "West Gate Veteran"
     },
     "room_id": "ca_west_gate",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 20,
     "hp_max": 200,
     "neili_max": 60,
@@ -403,7 +407,9 @@
       "en": "Alley Beggar"
     },
     "room_id": "ca_back_alley",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 32,
     "hp_max": 310,
     "neili_max": 180,
@@ -473,7 +479,9 @@
       "en": "Caravan Guide"
     },
     "room_id": "ty_bazaar",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 16,
     "hp_max": 160,
     "neili_max": 40,
@@ -540,7 +548,9 @@
       "en": "Boastful Mercenary"
     },
     "room_id": "ty_tavern",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 22,
     "hp_max": 220,
     "neili_max": 70,
@@ -572,7 +582,9 @@
       "en": "Arcane Novice"
     },
     "room_id": "ty_arcane_hall",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 18,
     "hp_max": 160,
     "neili_max": 110,
@@ -604,7 +616,9 @@
       "en": "Frontier Scout"
     },
     "room_id": "ty_west_gate",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 26,
     "hp_max": 250,
     "neili_max": 90,
@@ -636,7 +650,9 @@
       "en": "Lionheart Halberdier"
     },
     "room_id": "kc_east_gate",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 30,
     "hp_max": 310,
     "neili_max": 100,
@@ -735,7 +751,9 @@
       "en": "Off-Duty Squire"
     },
     "room_id": "kc_inn",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 24,
     "hp_max": 240,
     "neili_max": 80,
@@ -767,7 +785,9 @@
       "en": "Hooded Drinker"
     },
     "room_id": "kc_under_tavern",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 28,
     "hp_max": 260,
     "neili_max": 100,
@@ -868,7 +888,9 @@
       "en": "Old Sailor"
     },
     "room_id": "scar_inn",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 22,
     "hp_max": 230,
     "neili_max": 60,
@@ -966,7 +988,9 @@
       "en": "Relic Scholar"
     },
     "room_id": "scar_ruins",
-    "allowed_modes": [],
+    "allowed_modes": [
+      "spar"
+    ],
     "effective_level": 20,
     "hp_max": 170,
     "neili_max": 120,
@@ -1971,6 +1995,180 @@
     "voice": {
       "zh": "空灵迷雾魔女；神秘温柔、常念香草与星象箴言，宿命重逢（彩蛋）。",
       "en": "An ethereal witch of the sea mist; gentle, prophetic, and bound by a fated reunion."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "huo_liancheng",
+    "name": {
+      "zh": "霍连城",
+      "en": "Huo Liancheng"
+    },
+    "room_id": "ty_east_street",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 36,
+    "hp_max": 370,
+    "neili_max": 180,
+    "weapon_atk": 15,
+    "default_jiali": 12,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 10,
+    "alignment_tag": "righteous",
+    "trait": "guide",
+    "fav_items": [
+      "steel_sword",
+      "spiced_tea",
+      "roast_chicken"
+    ],
+    "voice": {
+      "zh": "镇守丝路多年的大漠断刀游侠；豪爽重义、嗓音洪亮，最熟西域险道与风沙规矩。",
+      "en": "A veteran desert saber wanderer guarding the Silk Road for years; hearty, honorable, and versed in every western trail."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "garand",
+    "name": {
+      "zh": "加兰德",
+      "en": "Garand"
+    },
+    "room_id": "kc_knight_hall",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 44,
+    "hp_max": 480,
+    "neili_max": 220,
+    "weapon_atk": 20,
+    "default_jiali": 15,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 5,
+    "alignment_tag": "righteous",
+    "trait": "field_care",
+    "fav_items": [
+      "knight_greatsword",
+      "yulu_wan"
+    ],
+    "voice": {
+      "zh": "白银骑士团退役剑圣；白须如戟、沉稳如山，重诺守礼，最看重危难时的担当。",
+      "en": "A retired blademaster of the Silver Knights; gray-bearded, steadfast as stone, bound by oaths and quick to shield allies."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "aldric",
+    "name": {
+      "zh": "奥德里奇",
+      "en": "Aldric"
+    },
+    "room_id": "kc_mage_tower",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 46,
+    "hp_max": 410,
+    "neili_max": 310,
+    "weapon_atk": 20,
+    "default_jiali": 17,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -5,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "int",
+      "dex"
+    ],
+    "fav_items": [
+      "oak_staff",
+      "arcane_elixir"
+    ],
+    "voice": {
+      "zh": "秘法高塔首席星界术士；冷峻孤傲、言辞犀利，痴迷星界法则与异域功法源流。",
+      "en": "Chief Astral Arcanist of the Mage Tower; aloof, razor-tongued, and obsessed with planar laws and eastern inner-art origins."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "soren",
+    "name": {
+      "zh": "索伦",
+      "en": "Soren"
+    },
+    "room_id": "scar_rune_shop",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 48,
+    "hp_max": 490,
+    "neili_max": 240,
+    "weapon_atk": 22,
+    "default_jiali": 16,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": 15,
+    "alignment_tag": "neutral",
+    "trait": "check_assist",
+    "assist_skills": [
+      "str",
+      "con"
+    ],
+    "fav_items": [
+      "knight_greatsword",
+      "spiced_tea"
+    ],
+    "voice": {
+      "zh": "隐居西海的符文铸剑大师；粗豪爱酒、臂力惊人，谈起神兵锻造便眉飞色舞，只敬硬汉。",
+      "en": "A reclusive runic master bladesmith of the western sea; boisterous, iron-armed, passionate about great blades, and respects grit."
+    },
+    "rewards": null,
+    "respawn_shichen": null
+  },
+  {
+    "id": "cassius",
+    "name": {
+      "zh": "卡修斯",
+      "en": "Cassius"
+    },
+    "room_id": "scar_cove",
+    "allowed_modes": [
+      "spar"
+    ],
+    "effective_level": 54,
+    "hp_max": 530,
+    "neili_max": 300,
+    "weapon_atk": 25,
+    "default_jiali": 19,
+    "jiali_reserve_neili": 0,
+    "merchant_items": [],
+    "recruitable": true,
+    "capturable": true,
+    "initial_affinity": -15,
+    "alignment_tag": "evil",
+    "trait": "spar_partner",
+    "fav_items": [
+      "knight_greatsword",
+      "arcane_elixir"
+    ],
+    "voice": {
+      "zh": "独步迷雾海的传奇流亡剑豪；寡言危险、剑气森寒，不问正邪，唯独敬重能接下他三剑的强者。",
+      "en": "A legendary exiled blademaster of the Mist Sea; terse, lethal, indifferent to morals, respecting only those who can withstand his blade."
     },
     "rewards": null,
     "respawn_shichen": null
