@@ -5,12 +5,12 @@
 <text x="40" y="48" font-size="22" font-weight="bold" font-family="'Noto Serif SC', Georgia, serif" fill="#2b231b">九州丝路舆图</text>
 <text x="820" y="46" text-anchor="end" font-size="13" font-family="'Noto Serif SC', Georgia, serif" fill="#6b5d4d">朱红：当前所在 · 虚线？：未探迷雾</text>
 <line x1="176" y1="153" x2="200" y2="153" stroke="#b5a898" stroke-width="3" stroke-dasharray="5,4"/>
-<line x1="336" y1="153" x2="360" y2="153" stroke="#4a3f35" stroke-width="3"/>
-<line x1="496" y1="153" x2="520" y2="153" stroke="#4a3f35" stroke-width="3"/>
+<line x1="336" y1="153" x2="360" y2="153" stroke="#b5a898" stroke-width="3" stroke-dasharray="5,4"/>
+<line x1="496" y1="153" x2="520" y2="153" stroke="#b5a898" stroke-width="3" stroke-dasharray="5,4"/>
 <line x1="656" y1="153" x2="680" y2="153" stroke="#4a3f35" stroke-width="3"/>
 <g><rect x="40" y="120" width="136" height="66" rx="8" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="108" y="159" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
-<g><rect x="200" y="120" width="136" height="66" rx="8" fill="#fbf7ee" stroke="#3c3228" stroke-width="1.8"/><text x="268" y="158" text-anchor="middle" font-size="15" font-weight="normal" font-family="'Noto Serif SC', Georgia, serif" fill="#2b231b">君王城</text></g>
-<g><rect x="360" y="120" width="136" height="66" rx="8" fill="#fdf2ee" stroke="#b83b2a" stroke-width="3"/><circle cx="484" cy="132" r="4.5" fill="#b83b2a"/><text x="428" y="158" text-anchor="middle" font-size="15" font-weight="bold" font-family="'Noto Serif SC', Georgia, serif" fill="#a32919">天元城</text></g>
+<g><rect x="200" y="120" width="136" height="66" rx="8" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="268" y="159" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
+<g><rect x="360" y="120" width="136" height="66" rx="8" fill="#efe6d5" stroke="#9a8b7a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="428" y="159" text-anchor="middle" font-size="18" font-family="serif" fill="#8b7d6b">?</text></g>
 <g><rect x="520" y="120" width="136" height="66" rx="8" fill="#fbf7ee" stroke="#3c3228" stroke-width="1.8"/><text x="588" y="158" text-anchor="middle" font-size="15" font-weight="normal" font-family="'Noto Serif SC', Georgia, serif" fill="#2b231b">长安</text></g>
-<g><rect x="680" y="120" width="136" height="66" rx="8" fill="#fbf7ee" stroke="#3c3228" stroke-width="1.8"/><text x="748" y="158" text-anchor="middle" font-size="15" font-weight="normal" font-family="'Noto Serif SC', Georgia, serif" fill="#2b231b">平安镇</text></g>
+<g><rect x="680" y="120" width="136" height="66" rx="8" fill="#fdf2ee" stroke="#b83b2a" stroke-width="3"/><circle cx="804" cy="132" r="4.5" fill="#b83b2a"/><text x="748" y="158" text-anchor="middle" font-size="15" font-weight="bold" font-family="'Noto Serif SC', Georgia, serif" fill="#a32919">平安镇</text></g>
 </svg>

@@ -1,7 +1,8 @@
 # **LLMD — 核心数值公式与静态 Schema 规格**
 
-**文档版本**：v0.6.3  
-**所属主文档**：[LLMD (Large Language Model Dungeon) Game Design Document.md](./LLMD%20(Large%20Language%20Model%20Dungeon)%20Game%20Design%20Document.md)
+**文档版本**：v0.7.5  
+**所属主文档**：[LLMD (Large Language Model Dungeon) Game Design Document.md](./LLMD%20(Large%20Language%20Model%20Dungeon)%20Game%20Design%20Document.md)  
+**关联模块文档**：[Companions_and_Scroll.md](./Companions_and_Scroll.md)
 
 ---
 
@@ -37,6 +38,31 @@
 * **自然回复**：非战斗状态不自动回血；每推进 1 时辰（每满 8 刻）自然回复 **\+5 精力、+3 内力**（免费打盹推进 2 时辰同样正常计入 \+10 精力、+6 内力；战斗中不触发）。  
 * **城际旅行（travel）消耗与防软锁力竭公式**：按路线消耗 `travel_shichen` 时辰、`food_cost` 饱食与 `jingli_cost` 精力；使用 `--carriage` 时耗时及饱食/精力消耗减半（`floor(cost / 2)`）并扣除 `carriage_silver`。若饱食或精力不足，扣至 `0` 后照常出发，总缺口 `d = food_deficit + jingli_deficit` 折算为 `floor(d / 2)` 点气血力竭损伤（`hp = max(1, hp - floor(d / 2))`，绝不致死）并触发 `travel_exhausted`。旅途推进时间正常触发跨日重置、NPC 刷新与 `+3 内力/时辰` 自然回复，**不触发自然精力回复**。
 * **开发验算建议**：实现战斗模块时附带编写一个轻量蒙特卡洛模拟脚本（跑 1000 局），验证目标胜率（下列等级均指**单门武功等级，三套均练至此级，对应有效等级 15 / 18 / 22 级**）：10 级硬刚 Boss 胜率 \~10%\~15%，12 级智取 \+ 2\~3 金创药胜率 \~65%，15 级硬刚 \+ 绝招 \+ 2\~3 金创药胜率 \~55%\~65%。
+
+## **A.4 同伴结伴、捕获与山河百灵卷公式（v0.7.5）**
+
+* **善恶向性区间**：`player.alignment` 钳位在 `[-100, +100]`，新建存档初始 `0`；`>= +25` 为 `righteous`，`[-24, +24]` 为 `neutral`，`<= -25` 为 `evil`。
+* **招募好感门槛与向性修正**：
+  * 基础门槛按目标 `effective_level` 分三档：`<= 15` 需 **`50`**、`16 ~ 35` 需 **`65`**、`>= 36` 需 **`80`**。
+  * 向性相合（同为 `righteous` 或同为 `evil`）：门槛 **`-10`**。
+  * 向性相悖（正道 ↔ 邪派）：`effective_level < 30` 时门槛 **`+15`**；`effective_level >= 30` 时直接返回 `ALIGNMENT_INCOMPATIBLE`（持有 `personal_bond: true` 者豁免全部向性修正与拒招）。
+* **主战三姿态与四类生活特质**：
+  * `assist`（协攻）：段末（未提前结束/未首触 `<30%` 捕捉窗）按主战者真实属性补出 1 招（扣自身 `min(default_jiali, ally.neili)`），伤害为 **`0.65x`** 基础伤害；若本段敌方至少发动 1 次攻击，段末 **`30%`** 概率波及主战者（承受 **`50%`** 单招伤害）。
+  * `guard`（护主）：常规敌方招式对主角伤害减免 **`floor(dmg * 0.25)`** 并由主战者代承（免费抢攻惩罚直接作用于主角，不触发分摊）。
+  * `support`（掠阵）：本段敌方命中 **`-10%`**，段末 **`25%`** 概率附加 `npc_busy = max(npc_busy, 1)`；若本段敌方至少发动 1 次攻击，段末 **`10%`** 概率被反击波及（承受 **`50%`** 单招伤害）。
+  * 主战伙伴气血钳位为 `max(1, hp)`，跌破 `<= 20%` 触发 `companion_retreat` 退场；死斗战败抬回安全点时，`party` 成员保底恢复 `max(hp, floor(hp_max * 0.2))`。
+  * 四类生活特质（全队同时生效、同类不叠加）：`guide`（`travel` 饱食/精力 **`× 0.75`**，先算 `--carriage` 减半再乘 `0.75` 向下取整）、`spar_partner`（`train practice` 潜能转化效率 **`+15%`**）、`check_assist`（匹配 `assist_skills` 命中时 `check` 骰值 **`+2`**）、`field_care`（外界 `kill` 胜利/捕获脱战后为主角回复 **`floor(hp_max * 0.20)`** 气血）。
+* **山河百灵卷容量、捕获率与囚徒驱使**：
+  * **禁制区容量**：$\text{prison\_capacity} = 1 + \lfloor \text{max\_level} / 10 \rfloor$（1 \~ 6 格）；`scroll_guest` 无硬容量上限。
+  * **战中捕获率**（前置硬门槛 `hp / hp_max < 0.30`）：
+    $$\text{CaptureRate}_{\text{combat}} = \text{clamp}\Big(0.35 + \big(1 - \frac{\text{hp}}{\text{hp\_max}}\big)\times 0.45 + (\text{max\_level} - \text{npc\_eff})\times 0.03 + \text{busy\_bonus},\ 0.05,\ 0.90\Big)$$
+    其中 `npc_busy > 0` 时 `busy_bonus = +0.15`，否则为 `0`。
+  * **战外捕获率**（`world_room` 非敌对良民，前置软拦截 `npc_eff > max_level + 12`）：
+    $$\text{CaptureRate}_{\text{out}} = \text{clamp}\Big(0.55 + (\text{max\_level} - \text{npc\_eff})\times 0.04,\ 0.05,\ 0.95\Big)$$
+  * **囚徒初始顺从度**：$\text{obedience}_0 = \text{clamp}(30 + (\text{max\_level} - \text{npc\_eff})\times 2,\ 10,\ 70)$。
+  * **囚徒段末驱使扣蓝**（仅 `attack` / `exert` 且未反噬时）：$\text{neili\_cost} = \max(6, \lfloor \text{npc\_eff} / 3 \rfloor)$。
+  * **囚徒抗命与反噬**：`obedience >= 60` 100% 听命；`30 ~ 59` 每段 `20%` 概率 `prisoner_disobey`（取消本段姿态效果，仍扣驱使内力）；`< 30` 每段 `30%` 概率抗命，其中 `10%` 升级为 `prisoner_backlash`（主角受 $\max(5, \lfloor \text{hp\_max} \times 0.08 \rfloor)$ 气血伤害并强制 `hp >= 1`，取消姿态、收回画卷且本段不扣驱使内力）。
+  * **卷中 `scroll spar` 每日首胜奖励**（`world.scroll.daily_spar_reward_done`）：$\text{exp} = \text{clamp}(\text{npc\_eff},\ 10,\ 60)$、$\text{potential} = \text{clamp}(\lfloor \text{npc\_eff} \times 1.3 \rfloor,\ 15,\ 80)$。
 
 # **附录 B：静态模板（src/data/\*.json）字段 Schema 示例**
 
@@ -91,7 +117,7 @@
   }
 }
 
-// npcs.json 核心 NPC 单项示例
+// npcs.json 核心 Boss NPC 单项示例（含 v0.7.5 向性/捕获/偏好/Flag 字段）
 {
   "id": "bandit_boss",
   "name": { "zh": "独眼刀客", "en": "One-Eyed Saber Bandit" },
@@ -103,6 +129,13 @@
   "weapon_atk": 10,
   "default_jiali": 10,
   "jiali_reserve_neili": 25,
+  "recruitable": false,
+  "capturable": true,
+  "initial_affinity": -50,
+  "alignment_tag": "evil",
+  "trait": null,
+  "fav_items": ["ration", "jinchuang_yao"],
+  "defeat_flag": "boss_defeated",
   "merchant_items": [],
   "voice": {
     "zh": "粗鄙暴躁、江湖草莽气，吃暗亏必破口大骂，识破偷袭则冷笑嘲讽",
@@ -112,19 +145,26 @@
   "respawn_shichen": null
 }
 
-// npcs.json 新城氛围 NPC 单项示例（role: "ambient"）
+// npcs.json 可刷新杂兵克隆与氛围 NPC 示例（v0.7.5）
 {
   "id": "ca_storyteller",
   "role": "ambient",
   "name": { "zh": "茶棚说书人", "en": "Teahouse Storyteller" },
   "room_id": "ca_square",
   "allowed_modes": [],
-  "effective_level": 0,
-  "hp_max": 50,
-  "neili_max": 0,
-  "weapon_atk": 0,
-  "default_jiali": 0,
-  "jiali_reserve_neili": 0,
+  "effective_level": 8,
+  "hp_max": 110,
+  "neili_max": 40,
+  "weapon_atk": 4,
+  "default_jiali": 2,
+  "jiali_reserve_neili": 10,
+  "recruitable": true,
+  "capturable": true,
+  "initial_affinity": 10,
+  "alignment_tag": "neutral",
+  "trait": "check_assist",
+  "assist_skills": ["int"],
+  "fav_items": ["spiced_tea", "ration"],
   "merchant_items": [],
   "voice": {
     "zh": "摇扇拍木、抑扬顿挫，专讲关中江湖与终南旧闻（只说书闲聊，不卖货）。",
@@ -132,4 +172,17 @@
   },
   "respawn_shichen": null
 }
+
+// 可刷新野怪克隆模板补充字段（如 thug / ca_desert_raider）
+// "repeatable": true,
+// "nickname_pool": [{ "zh": "瘦猴泼皮", "en": "Skinny Ruffian" }, ...]
+
+// items.json 双文化异名示例（spirit_scroll）
+// "id": "spirit_scroll",
+// "type": "artifact",
+// "undroppable": true,
+// "name": { "zh": "山河百灵卷", "en": "Scroll of Myriad Spirits" },
+// "name_by_theme": {
+//   "western_fantasy": { "zh": "回响魔典", "en": "Grimoire of Echoes" }
+// }
 ```

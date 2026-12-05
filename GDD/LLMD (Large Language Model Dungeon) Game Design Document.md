@@ -1,8 +1,8 @@
 # **LLMD (Large Language Model Dungeon) 游戏设计文档 (GDD)**
 
-**文档版本**：v0.6.3（天元城东西两区内容、`basic_magic` 与魔武混搭规格版）  
-**更新日期**：2026-12-03  
-文档状态：已落地实现（v0.6.3 内核与全部自动化/验收测试通过，持续演进维护）  
+**文档版本**：v0.7.5（同伴结伴、善恶向性与山河百灵卷双区系统版）  
+**更新日期**：2026-12-04  
+文档状态：已落地实现（v0.7.5 内核与全部自动化/验收测试通过，持续演进维护）  
 核心定位：基于 BYO-Agent（自带现成 AI Agent 作为交互运行时）与极简确定性 CLI 内核的单机文字 RPG（中文默认，支持无缝切换英文，东武侠西玄幻双文化走廊）
 
 # **1\. 项目概述与核心设计哲学**
@@ -71,6 +71,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 ├── GDD/                                # 权威设计文档目录（日常维护唯一真理源）
 │   ├── README.md                       # 设计文档导航索引
 │   ├── LLMD (Large Language Model Dungeon) Game Design Document.md  # 主设计文档
+│   ├── Companions_and_Scroll.md        # 同伴结伴、善恶向性与山河百灵卷系统规格
 │   └── Formulas_and_Schema.md          # 核心数值公式与静态 Schema 规格（原附录 A / B）
 ├── docs/                               # 低 Token 精简速查卡片（大版本发布时统一同步）
 │   ├── GDD.md                          # 游戏设计、玩法与数值公式速查
@@ -82,16 +83,16 @@ LLMD/                                   # 项目根目录（开发工作区，�
 │       ├── regions.json                # 五城世界拓扑、文化基调、复活点与双向城际路线矩阵
 │       ├── rooms.json                  # 57 个房间拓扑、所属区域、坐标、能力矩阵、环境提示与氛围闲人提示
 │       ├── skills.json                 # 基本功、特殊武功、双语名称与招式参数
-│       ├── npcs.json                   # 28 名 NPC（平安镇 6 名核心 + 新城 22 名氛围 NPC）模板与双语 voice
-│       ├── items.json                  # 5 类常规物品与任务物件属性、价格、所属商店与双语名称
-│       ├── quests.json                 # 3 个日常微任务模板、奖励与每日限次规则
-│       └── guides.json                 # guide {topic} 对应的规则细则文本
+│       ├── npcs.json                   # 54 名 NPC（15 核心功能 + 5 敌对/Boss + 22 氛围 + 12 女伴）模板与双语 voice
+│       ├── items.json                  # 13 类常规物品（含 spirit_scroll）与 9 件任务物件属性、价格与双语名称
+│       ├── quests.json                 # 日常微任务模板、奖励与每日限次规则
+│       └── guides.json                 # guide {topic} 对应的规则细则文本（5 大主题）
 ├── test/                               # 自动化单元与验收测试套件
 └── game_play/                          # 游玩工作区（AI Agent 游玩时唯一允许打开的目录）
     ├── AGENTS.md                       # 通用 Coding Agent 自动加载入口
     ├── CLAUDE.md                       # Claude Code 自动加载入口（与 AGENTS.md 同内容）
     ├── GEMINI.md                       # Gemini 客户端自动加载入口（与 AGENTS.md 同内容）
-    ├── game_master.md                  # 核心 GM 宪章（单文件双语适配，控制在 6KB / 6144 字节以内）
+    ├── game_master.md                  # 核心 GM 宪章（单文件双语适配，控制在 8KB / 8192 字节以内）
     ├── llmd.cmd                        # Windows 平台唯一合法 CLI 入口（PowerShell/cmd 均用 .\llmd.cmd）
     ├── llmd                            # macOS/Linux 平台唯一合法 CLI 可执行入口（./llmd）
     ├── image/                          # 视觉媒体目录
@@ -125,7 +126,8 @@ LLMD/                                   # 项目根目录（开发工作区，�
     "max_silver_loss": 20,
     "max_hp_change": 30,
     "max_neili_change": 30,
-    "max_affinity_change": 15
+    "max_affinity_gain": 8,
+    "max_affinity_loss": 15
   },
   "memory_limit_per_entity": 6,
   "max_pinned_memories_per_entity": 2,
@@ -141,7 +143,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 * **sandbox\_daily\_caps**（对象）：定位为**单虚拟日防 AI 讨好护栏**（结合免费打盹要求 `food >= 10` 并扣除 10 饱食度的自然节流，避免原地零成本无限刷日），统计口径明确如下：  
   * `max_silver_gain` / `max_silver_loss`：当日单向累计增加或扣除的银两上限。  
   * `max_hp_change` / `max_neili_change`：当日**累计绝对值上限**（例如 \+20 气血与 \-10 气血合计消耗 30 额度）。  
-  * `max_affinity_change`：**单个 NPC 每日累计绝对值上限**（按 `npc_id` 独立计费）。  
+  * `max_affinity_gain` / `max_affinity_loss`：**单个 NPC 每日非对称累计好感度上限**（按 `npc_id` 独立计费，正向每日最多 `+8`、负向每日最多 `-15`）。  
 * **memory\_limit\_per\_entity**（整数，默认 6）：单个实体保留的普通近期纪事条数上限（FIFO 淘汰）；**max\_pinned\_memories\_per\_entity**（整数，默认 2）：单实体允许置顶（`--pin`）且免于淘汰的核心事实条数上限。  
 * **gm\_hint\_interval**（整数，默认 8）：长会话防宪章漂移间隔，每隔 N 次成功调用或在开战/切语节点自动附带顶层 `gm_hint`。  
 * **debug\_mode**（布尔值）：开启时 JSON 附加 `debug` 字段（含骰子点数、公式明细），并允许命令附加可选 `--seed <n>` 复现随机结果；关闭时隐藏底层细节且忽略 `--seed`。
@@ -163,10 +165,10 @@ LLMD/                                   # 项目根目录（开发工作区，�
 | 文件路径 | 所属层级 | 核心字段与职责说明 |
 | :---- | :---- | :---- |
 | `game_play/.llmd/active.json` | 全局指针 | `{"active_slot": "xiaoyao"}`。无激活存档时为 `{"active_slot": null}`。日常游玩指令自动读取此指针。 |
-| `game_play/.llmd/saves/{slot}/meta.json` | 存档摘要 | `schema_version`（当前 `"0.6.1"`）、`slot_id`、`player_name`、`lang`（`"zh"` / `"en"`）、`time_format`（`"shichen"` / `"clock"` / `"auto"`，默认继承 `config.default_time_format`）、`region_id`（由 `room_id` 所属区域自动同步）、`room_id`、`virtual_time`（`{year, month, day, shichen, ke, total_ke}`）、`exp`、`created_at`、`updated_at`。不缓存本地化字符串，`save list` 按各档 `lang` 与 `time_format` 实时渲染，并兼容缺省上述新增字段的 `0.5.1` 老档。 |
-| `game_play/.llmd/saves/{slot}/player.json` | 角色模块 | `name`、`room_id`、`attrs`（先天四维 `str/int/con/dex`，总和 80）、`stats`（`hp/hp_max/neili/neili_max/jingli/jingli_max/food`）、`exp`、`potential`、`silver`、`skills`（含 `level` 与熟练度缓存 `progress`）、`enabled`（`force/sword/dodge`）、`jiali`、`equipped_weapon`、`inventory`（支持 `undroppable` 与水壶 `charges`）、`explored_rooms`、`explored_regions`（默认 `["pingan"]`）、`turn_count`（用于触发 `gm_hint`）。 |
-| `game_play/.llmd/saves/{slot}/world.json` | 江湖模块 | `time`（`{year, month, day, shichen, ke, total_ke}`，其中 `total_ke` 为单调递增刻数游标，以元年三月初一子时一刻为 0，开局辰时二刻为 33）、`npcs`（血量/内力/存活/好感度/`respawn_at_ke`/`alerted`/`daily_spar_done`/`daily_gift_done`/`tactical_debuff` 含 `expires_at_ke` 与房间 ID）、`active_combat`（`{npc_id, mode, round, player_busy, npc_busy, enemy_initiative, boss_cleave_used, boss_recover_used, debuff}`；非战斗时 `null`）、`quests`（`active` 数组支持多任务并发，含收件人、地面任务物、`quests_daily_usage`）、`flags`（系统保留键如 `boss_defeated`、`temple_intel_known`、`temple_intel_used` 及 `sb_` 前缀沙盒标记）、`sandbox_daily_usage`（按虚拟日记录的银两、气血/内力绝对值及分 NPC 好感度额度）。 |
-| `game_play/.llmd/saves/{slot}/memories.json` | 纪事模块 | 按实体键分组：`{"player": [...], "npc:xiaoer": [...], "room:inn": [...]}`。每条含 `{total_ke, text, pinned}`（展示时按当前 `lang` 与 `time_format` 动态格式化；`0.5.1` 旧条目若仅有 `time` 字符串则直接回退显示）；置顶项（每实体最多 2 条）免于 FIFO 淘汰，普通项按 `memory_limit_per_entity` 自动裁剪；支持中英混合存储由 LLM 直译。 |
+| `game_play/.llmd/saves/{slot}/meta.json` | 存档摘要 | `schema_version`（当前 `"0.7.5"`）、`slot_id`、`player_name`、`lang`（`"zh"` / `"en"`）、`time_format`（`"shichen"` / `"clock"` / `"auto"`，默认继承 `config.default_time_format`）、`region_id`（由 `room_id` 所属区域自动同步）、`room_id`、`virtual_time`（`{year, month, day, shichen, ke, total_ke}`）、`exp`、`created_at`、`updated_at`。`save list` 通过只读 `readSaveMeta()` 实时渲染各档摘要（不拒读旧档）。 |
+| `game_play/.llmd/saves/{slot}/player.json` | 角色模块 | `name`、`room_id`、`attrs`（先天四维 `str/int/con/dex`，总和 80）、`stats`（`hp/hp_max/neili/neili_max/jingli/jingli_max/food`）、`alignment`（善恶向性 `[-100, +100]`，初始 `0`）、`exp`、`potential`、`silver`、`skills`（含 `level` 与熟练度缓存 `progress`）、`enabled`（`force/sword/dodge/magic`）、`jiali`、`equipped_weapon`、`inventory`（含 `spirit_scroll`、`undroppable` 与水壶 `charges`）、`explored_rooms`、`explored_regions`（默认 `["pingan"]`）、`turn_count`（用于触发 `gm_hint`）。 |
+| `game_play/.llmd/saves/{slot}/world.json` | 江湖模块 | `time`（`{year, month, day, shichen, ke, total_ke}`，其中 `total_ke` 为单调递增刻数游标，以元年三月初一子时一刻为 0，开局辰时二刻为 33）、`npcs`（血量/内力/存活/好感度/`membership`/`obedience`/`personal_bond`/`template_id`/`custom_name`/`origin_room_id`/`origin_region_id`/`respawn_at_ke`/`alerted`/`daily_capture_locked`/`daily_player_gift_done`/`daily_spar_done`/`daily_gift_done`/`tactical_debuff`）、`party`（`{ combat_ally_id, stance }`）、`scroll`（`{ daily_spar_reward_done, daily_alignment_templates, clone_seq }`）、`active_scroll`（`{ spotlight, scene_hook }`；非入画时 `null`）、`active_combat`（含 `ally_id`、`retreated_ally_ids`、`capture_window_shown`、`combat_scene` 等；非战斗时 `null`）、`quests`、`flags`（系统保留键含各城 `defeat_flag`、`*_intel_*` 及 `sb_` 前缀沙盒标记）、`talk_affinity_daily`（每日对话好感额度）、`sandbox_daily_usage`（按虚拟日记录的银两、气血/内力绝对值及分 NPC 正负好感度额度）。 |
+| `game_play/.llmd/saves/{slot}/memories.json` | 纪事模块 | 按实体键分组：`{"player": [...], "npc:xiaoer": [...], "room:inn": [...]}`。每条含 `{total_ke, text, pinned}`（展示时按当前 `lang` 与 `time_format` 动态格式化）；置顶项（每实体最多 2 条）免于 FIFO 淘汰，系统自动写入置顶记忆采用 `onPinFull: "demote_oldest"` 降级最早置顶项而不抛错，普通项按 `memory_limit_per_entity` 自动裁剪。 |
 
 # **3.3 多存档生命周期、自动备份与防呆规则**
 
@@ -179,7 +181,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 * **不可逆操作自动静默备份与激活档清理**：  
   * 执行 `save reset --confirm`（保留当前 `slot_id`、`player_name`、`lang` 与原始四维重置回 Day 1 寒舍）或 `save delete {slot} --confirm` 之前，内核**必须自动将该槽位完整备份至 `game_play/.llmd/backups/{slot}_{timestamp}/`**，彻底防止 LLM 误判玩家意图导致永久丢档。  
   * 执行 `save delete {slot} --confirm` 时，若被删除槽位正是当前 `active.json.active_slot`，内核须同步将 `active.json.active_slot` 置为 `null` 并清理旧的 `game_play/image/map.svg` 与 `game_play/image/world_map.svg`，杜绝悬空指针与残图。  
-* **存档平滑升级 (`0.5.1 → 0.6.1`)**：在统一的 `loadSave()` 中幂等执行迁移——检测到缺失字段或 `schema_version: "0.5.1"` 时，自动补全 `meta.region_id`（由 `room_id` 推导，默认 `"pingan"`）、`meta.time_format`（默认继承 `config.default_time_format`）、`player.explored_regions`（默认 `["pingan"]`），并泛化补齐所有在 `npcs.json` 中新增但 `world.npcs` 尚缺失的 NPC 初始状态，随后将 `schema_version` 升级为 `"0.6.1"`。`persistSave()` 写回时始终以 `roomsById[player.room_id].region_id` 作为 `meta.region_id` 的唯一真源。
+* **存档版本严格校验（v0.7.5 不兼容旧档平滑迁移）**：`loadSave()` 严格校验 `meta.schema_version === "0.7.5"`，遇到更早版本存档一律返回软错误 **`SAVE_VERSION_INCOMPATIBLE`**（`usage_hint` 引导玩家使用 `save new` 开立新档或 `save delete` 清理旧档）；`save list` 通过只读 `readSaveMeta()` 正常列出旧档供用户识别与清理，`persistSave()` 写回时始终以 `roomsById[player.room_id].region_id` 作为 `meta.region_id` 的唯一真源。
 * **未选档防呆与跨档地图同步**：无有效 `active_slot` 时，非 `save` / `guide` 命令返回 `NO_ACTIVE_SAVE` 软错误；每次执行 `save new`、`save load`、`save reset` 或 `lang` 时，内核必须立即按目标存档的 `explored_rooms`、`explored_regions` 与 `lang` 同步重绘 `game_play/image/map.svg` 与 `game_play/image/world_map.svg`。
 
 # **3.4 新游戏冷启动与续玩交互流程**
@@ -500,7 +502,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 
 * **初始位置**：`home`（寒舍 / Humble Cottage），`explored_rooms: ["home"]`，`explored_regions: ["pingan"]`。
 * **先天四维**：开局 80 点自由分配（每项 10~30，省略则默认 `20, 20, 20, 20`）；默认面板气血 `100/100`、内力 `30/30`、精力 `80/80`、饱食度 `80/100`（若自定义根骨，气血上限与精力上限按 [Formulas_and_Schema.md](./Formulas_and_Schema.md) 公式实时计算）。
-* **初始成长与资产**：`exp: 0`、`potential: 50`、银两 **30 两**（货币字段）；初始背包含干粮 x2、**麻绳 x1**（不可掉落/出售）、**水壶 x1**（不可掉落/出售，盛水 3/3）。
+* **初始成长与资产**：`exp: 0`、`potential: 50`、银两 **30 两**（货币字段）；初始背包含干粮 x2、**麻绳 x1**（不可掉落/出售）、**水壶 x1**（不可掉落/出售，盛水 3/3）、**山河百灵卷 / 回响魔典（`spirit_scroll`）x1**（不可掉落/出售）。
 * **初始武功**：基本内功 5 级、基本剑法 5 级、基本轻功 5 级（未激发特殊武功）。
 
 ## **6.4 武学清单（4 基本功 + 10 特殊武学/法术，上限 30/60 级，`skills.json` 数据驱动）**
@@ -524,7 +526,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | `crusader_blade` | 十字斩剑术 | Cross-Slash Blade | 特殊剑法（西方） | `basic_sword` | 60 | 罗兰教官传授；需装备剑；18 级解锁 `perform cross_slash`（32 内力，1.95x + 1 `busy`）。 |
 | `windstep_dodge` | 疾风步 | Zephyr Step | 特殊轻功（西方） | `basic_dodge` | 60 | 罗兰教官传授；西方迅捷身法，上限 60 级。 |
 
-## **6.5 NPC 清单（共 42 名：平安镇 6 名核心 + 长安 7 名 + 天元城 7 名功能/战斗 + 新城 22 名核心氛围 NPC）**
+## **6.5 NPC 清单（共 54 名：平安镇 6 名 + 长安 7 名 + 天元城 7 名功能/战斗 + 22 名氛围 NPC + 12 名特色女伴）**
 
 ### **6.5.1 平安镇核心 NPC（6 名）**
 
@@ -563,7 +565,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 
 ### **6.5.4 四座新城核心氛围 NPC（22 名 · `src/data/npcs.json`）**
 
-统一模板约定：`"role": "ambient"`、`allowed_modes: []`（执行 `fight` 返回 `NON_COMBAT_NPC`）、`merchant_items: []`（无商店、无任务、仅支持 `look` / `talk` / `memory add` 闲聊）、`effective_level: 0`、`hp_max: 50`、`neili_max: 0`、`weapon_atk: 0`、`default_jiali: 0`、`jiali_reserve_neili: 0`、`respawn_shichen: null`。
+统一模板约定：`"role": "ambient"`、`allowed_modes: []`（执行 `fight` 返回 `NON_COMBAT_NPC`）、`merchant_items: []`（无商店、无任务）、`recruitable: true`、`capturable: true`、`respawn_shichen: null`，并按人设与城池梯度配置 `effective_level`、`hp_max`、`neili_max`、`weapon_atk`、`default_jiali`、`alignment_tag`、`initial_affinity`、`trait`（及 `assist_skills`）与 `fav_items`（12 名跨五城女伴清单详见 [Companions_and_Scroll.md](./Companions_and_Scroll.md) §5）。
 
 | 城池 | 所在房间 | NPC ID | 中英文名 | `voice`（中 / 英） |
 | :--- | :--- | :--- | :--- | :--- |
@@ -590,9 +592,9 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | 斯卡布罗 | `scar_lighthouse` | `scar_lamp_keeper` | 添油灯塔仆役 / Lighthouse Keeper | 说话慢悠悠，守着旋转魔法灯火讲起海雾最浓时的奇景。 / Unhurried and calm; tends the rotating arcane beacon and recalls sights seen in the thickest sea fog. |
 | 斯卡布罗 | `scar_ruins` | `scar_ruin_scholar` | 拓碑老学者 / Relic Scholar | 戴着单边镜临摹残破星图，喃喃自语这处海蚀遗迹绝非寻常建筑。 / Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework. |
 
-## **6.6 核心物品清单（12 类常规物品 + 9 件任务物件；银两为货币字段）**
+## **6.6 核心物品清单（13 类常规物品 + 9 件任务物件；银两为货币字段）**
 
-v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（星火法杖，+18 攻，40 银，法杖类）、`knight_greatsword`（骑士大剑，+28 攻，80 银，剑类）、`arcane_elixir`（星辉秘药，18 银，8 折 14 银，战中回 160 HP）、`spiced_tea`（西域香茶，6 银，+45 饱食/+55 精力）；任务物件 `guild_seal`、`alchemy_vial`、`fountain_jar`。
+v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（星火法杖，+18 攻，40 银，法杖类）、`knight_greatsword`（骑士大剑，+28 攻，80 银，剑类）、`arcane_elixir`（星辉秘药，18 银，8 折 14 银，战中回 160 HP）、`spiced_tea`（西域香茶，6 银，+45 饱食/+55 精力）；任务物件 `guild_seal`、`alchemy_vial`、`fountain_jar`。v0.7.5 新增随身法宝 `spirit_scroll`（类型 `artifact`，`undroppable: true`，随 `region_theme` 动态显示为「山河百灵卷」/「回响魔典」）。
 
 | 物品 ID | 中英文名 | 类型与售卖点 | 价格（银两） | 效果说明 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -627,7 +629,7 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 
 # 7. CLI 指令集、JSON 信封与枚举契约
 
-## 7.1 核心子命令清单（共 23 个顶层子命令，按 5 组归类）
+## 7.1 核心子命令清单（共 26 个顶层子命令，按 5 组归类）
 
 所有子命令均支持 `--help` 自解释参数（Windows 用 `.\llmd.cmd`，macOS/Linux 用 `./llmd`；`debug_mode: true` 下均支持附加 `--seed <n>`）：
 
@@ -647,15 +649,18 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 | | `jiali` | `.\llmd.cmd jiali {value}` | 设定战斗出招附带并消耗的内力值（`0 ~ 有效内功等级`）。 |
 | | `rest` | `.\llmd.cmd rest` | 推进 2 时辰歇息：客栈 3 两全满；免费安全点需 `food >= 10`，耗 10 饱食、回 30% 气血并结算 2 时辰自然回复（+10 精力/+6 内力）。 |
 | | `exert` | `.\llmd.cmd exert recover` | 战外独立运功疗伤（须激发 `tuna_force`，耗 15 内力回 35 气血，推 1 刻）。 |
-| **交互与战斗 (5)** | `use` | `.\llmd.cmd use {item_id} [--refill]` | 装备武器、吃药、吃干粮、喝水或灌满水壶（`well` 携 `fetch_water` 未取水桶时附带 `quest_reminder`）；战中服药触发抢攻判定（对手 `busy` 免伤并减 1 `npc_busy`）。 |
+| **交互与战斗 (8)** | `use` | `.\llmd.cmd use {item_id} [--refill]` | 装备武器、吃药、吃干粮、喝水或灌满水壶（`well` 携 `fetch_water` 未取水桶时附带 `quest_reminder`）；战中服药触发抢攻判定（对手 `busy` 免伤并减 1 `npc_busy`）。 |
 | | `take` | `.\llmd.cmd take {item_id}` | 拾取地面物品，或于古井执行 `take water_bucket` 完成打水任务动作。 |
 | | `trade` | `.\llmd.cmd trade {list/buy/sell} [item_id] [qty]` | 绑定当前房间商人（武馆/客栈/药铺）查看货单或买卖（原价 50% 回收，药铺好感≥10享8折）。 |
-| | `talk` | `.\llmd.cmd talk {npc_id} [quest [quest_id]]` | 触发 NPC 硬交互（免费学艺、按优先级接交微任务并在接取时返回 `name`/`item_id`/`desc`/`action_hint`、普通 `talk` 触发张阿婆赠粮与店小二破庙弱点、通关庆贺）并拉取专属记忆。 |
-| | `fight` | `.\llmd.cmd fight {npc_id} [--mode {spar/kill}] [--stance {aggro/defend/evade}] [--action {attack/perform/exert/flee}]` | 发起或继续分段战斗（续战可省 `--mode`），持久化 `active_combat`，返回 3~5 招战报与垃圾话/通关事件。 |
+| | `talk` | `.\llmd.cmd talk {npc_id} [quest [quest_id]] [--affinity <-3..+3>]` | 触发 NPC 硬交互（免费学艺、接交微任务、好感福利与通关庆贺）、每日好感微调（上限 ±6）并拉取专属记忆。 |
+| | `gift` | `.\llmd.cmd gift {npc_id} {item_id}` | 每日赠礼（+2/+4 好感，囚徒另 +8 顺从度）；`item.effects.hp > 0` 伤药对受伤 `party`/`scroll_guest`/`scroll_prison` 成员喂药回血不受每日 1 次限制。 |
+| | `party` | `.\llmd.cmd party {list/recruit/dismiss/swap/set-combat/stance} ...` | 管理 3 人随行小队、入卷客居轮换、指定主战位及切换三姿态（`assist`/`guard`/`support`，`stance` 与 `list` 战中放行）。 |
+| | `scroll` | `.\llmd.cmd scroll {open/close/focus/capture/spar/release} ...` | 展卷入画、切焦、`world_room` 战外强捉、禁制区 1v1 幻境切磋驯服，以及达标私交解禁或放逐。 |
+| | `fight` | `.\llmd.cmd fight {npc_id} [--mode {spar/kill}] [--stance {aggro/defend/evade}] [--action {attack/perform/exert/flee/capture/summon}] [--target {npc_id}]` | 发起或继续分段战斗（续战可省 `--mode`），支持战中残血 `capture` 与 `summon` 临阵换人，持久化 `active_combat`，返回 3~5 招战报与垃圾话/通关事件。 |
 | **沙盒与辅助 (4)** | `check` | `.\llmd.cmd check --skill {attr/skill} --diff {easy/normal/hard} [--target {npc_id} --tactic {ambush/impaired/unbalanced}] [--cost {neili:n/jingli:n}]` | 执行 TRPG 检定；带 `--target --tactic` 时校验在场死斗 NPC、强制最低 DC 14、成功直挂战术劣势、成败均写 `alerted`；战中仅允许 `impaired/unbalanced`。 |
-| | `event-effect` | `.\llmd.cmd event-effect [--silver {n}] [--hp {n}] [--neili {n}] [--affinity {npc:n}] [--flag {k=v}]` | 落实即兴支线奖惩，受每日硬上限与 `sb_` Flag 前缀约束（不再处理 debuff）。 |
+| | `event-effect` | `.\llmd.cmd event-effect [--silver {n}] [--hp {n}] [--neili {n}] [--affinity {npc:n}] [--flag {k=v}]` | 落实即兴支线奖惩，受每日非对称好感上限（+8/-15）与 `sb_` Flag 前缀约束。 |
 | | `memory` | `.\llmd.cmd memory add --target {id} [--pin] [--stdin] "{纪事}"` | 写入长线江湖软纪事，支持 `--pin` 置顶与 `--stdin` 安全输入。 |
-| | `guide` | `.\llmd.cmd guide {combat/sandbox/memory}` | 按需读取详细规则模块（正文挂载于顶层 `data`，战斗中同样放行）。 |
+| | `guide` | `.\llmd.cmd guide {combat/companion/memory/sandbox/scroll}` | 按需读取详细规则模块（正文挂载于顶层 `data`，战斗中同样放行）。 |
 
 ## 7.2 统一 JSON 通信信封协议
 
@@ -711,59 +716,71 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 * **context.ascii\_map**：数据驱动渲染的带 `|` 纵向连线紧凑字符地图（按当前 `region_id` 过滤房间、动态计算包围盒并从 `exits` 自动推导连线；输出 `2 * rows - 1` 行：平安镇 5 行、四座大城 9 行），按当前 `lang` 与 `explored_rooms` 实时生成，供不支持本地 SVG 渲染的 CLI 客户端直接内联展示。中文版宽度严格不超过 72 列（80 列终端零折行）。
 * **context.travel\_routes & context.ambient\_hints**：非城门房间 `travel_routes` 为 `[]`；城门房间列出可出发的目标城 ID、名称、建议等级、是否解锁、徒步与马车消耗。`ambient_hints` 为当前语言下的街头闲人氛围提示数组（未配置时为 `[]`）。
 * **context.items（动态任务物件提示）**：当 `fetch_water` 处于激活状态、玩家位于 `well` 且背包尚无 `water_bucket` 时，`context.items` 与 `look` 自动露出 `{ id: "water_bucket", name, action_hint: "take water_bucket" }`，执行 `take water_bucket` 后自动移除。
+* **context.scroll_scene & 三级投影**：`in_scroll` 模式下挂载 `context.scroll_scene`（`spotlight` 上限 4 张完整卡、`other_roster` 极简名册、`scene_hook`），并隔离外界 `exits`/`npcs`/`items`；`bag`、`jiali`、`enable`、`train`、`use`、`rest` 等纯数值指令采用 `projection: "minimal"` 省略队友与画卷 `voice`/记忆。
 
 # **7.3 统一错误码与事件类型枚举表**
 
-## **错误码枚举（ok: false，退出码一律为 0，共 27 个）**
+## **错误码枚举（ok: false，退出码一律为 0，共 41 个）**
 
 | 错误码 (error.code) | 触发条件 |
 | :---- | :---- |
 | `NO_ACTIVE_SAVE` | 无激活存档时调用游玩命令 |
-| `SAVE_NOT_FOUND` / `SAVE_ALREADY_EXISTS` | 读档/复制/删档目标不存在，或新建槽位重名 |
-| `INVALID_ARGS` / `INVALID_LANG` / `INVALID_ATTRS` / `INVALID_TIME_FORMAT` | 缺少必填参数、含路径穿越字符（`/` `\` `..`）、战中传入 `ambush`、不支持语言代码、四维配点超限或总和非 80、无效 `timefmt` 值或不存在的 `region_id`（错误提示不泄露未揭示城池 ID） |
+| `SAVE_NOT_FOUND` / `SAVE_ALREADY_EXISTS` / `SAVE_VERSION_INCOMPATIBLE` | 读档/复制/删档目标不存在、新建槽位重名，或存档 `schema_version` 非 `"0.7.5"` |
+| `INVALID_ARGS` / `INVALID_LANG` / `INVALID_ATTRS` / `INVALID_TIME_FORMAT` | 缺少必填参数、含路径穿越字符（`/` `\` `..`）、战中传入 `ambush`、不支持语言代码、四维配点超限或总和非 80、无效 `timefmt` 值或不存在的 `region_id` |
 | `IN_COMBAT` / `NOT_IN_COMBAT` | 战斗中调用非白名单命令，或在非战斗状态调用战中限定动作 |
-| `NON_COMBAT_NPC` / `COMBAT_MODE_FORBIDDEN` | 攻击非战斗 NPC、对非死斗 NPC 使用战术 `check`、对林教头死斗、对 Boss 切磋或战中切换模式 |
-| `NO_EXIT` / `ENTITY_NOT_FOUND` | 移动方向无路（若在城门且有出城路线则 `usage_hint` 提示 `travel`），或目标 NPC / 物品不在当前房间或背包 |
+| `IN_SCROLL` / `NOT_IN_SCROLL` | 画卷 `in_scroll` 模式下调用外界专属命令，或在外界调用画卷专属命令 |
+| `NON_COMBAT_NPC` / `COMBAT_MODE_FORBIDDEN` | 攻击非战斗 NPC、对非死斗 NPC 使用战术 `check`、对导师死斗、对 Boss 切磋、向外界死斗怪 `talk --affinity`/`gift`，或战中切换模式 |
+| `NO_EXIT` / `ENTITY_NOT_FOUND` | 移动方向无路（若在城门且有出城路线则 `usage_hint` 提示 `travel`），或目标 NPC / 物品不在当前作用域 |
 | `REGION_LOCKED` / `NO_TRAVEL_ROUTE` / `ALREADY_IN_REGION` | 目标路线存在未满足的 `unlock_flag`、当前房间非对应城门或无直达路线、试图 `travel` 至当前所在城池 |
 | `ACTION_FORBIDDEN_IN_ROOM` | 在不满足 `can_rest` / `can_train` / `can_refill` 的房间执行对应指令 |
-| `SKILL_REQUIREMENT_UNMET` | 未激发 `tuna_force` 调用 `exert`、未装备剑施展青云剑法、等级未达绝招门槛或超 `max_level` |
-| `INSUFFICIENT_RESOURCE` | 银两（含 `--carriage` 雇车费）、内力、精力、饱食度（含免费打盹 `food < 10`）、潜能或水壶水量不足 |
-| `ITEM_UNDROPPABLE` | 尝试出售或丢弃不可掉落道具（麻绳、水壶、任务物件） |
-| `TARGET_ALREADY_ALERTED` | 当日已对该目标发动过战术 `check`，禁止二次偷袭 |
+| `SKILL_REQUIREMENT_UNMET` | 未激发 `tuna_force` 调用 `exert`、未装备剑/法杖施展对应武学、等级未达绝招门槛或超 `max_level` |
+| `INSUFFICIENT_RESOURCE` | 银两（含 `--carriage` 雇车费）、内力（含驱使囚徒出战门槛）、精力、饱食度（含免费打盹 `food < 10`）、潜能或水壶水量不足 |
+| `ITEM_UNDROPPABLE` | 尝试出售、丢弃或赠送不可掉落道具（麻绳、水壶、山河百灵卷、任务物件或 `qty < 2` 的已装备武器） |
+| `TARGET_ALREADY_ALERTED` | 当日已对该目标发动过战术 `check`，或对其 `daily_capture_locked` 战外强捉失败过 |
 | `FEATURE_DISABLED` / `SANDBOX_CAP_EXCEEDED` | 对应 `config.json` 开关关闭，或 `event-effect` 超出当日上限 |
 | `RESERVED_FLAG_FORBIDDEN` | 试图通过 `event-effect --flag` 覆写系统保留键 |
 | `QUEST_LIMIT_REACHED` / `QUEST_NOT_ACTIVE` | 微任务达到当日上限、同 `quest_id` 重复接取，或未接任务直接执行 `take water_bucket` |
 | `PIN_LIMIT_EXCEEDED` | 单个实体置顶纪事已达 `max_pinned_memories_per_entity` 上限 |
+| `PARTY_FULL` / `SCROLL_PRISON_FULL` | `party swap` 满员且未指定替换对象，或禁制区已达 `1 + floor(max_level / 10)` 上限 |
+| `AFFINITY_TOO_LOW` / `ALIGNMENT_INCOMPATIBLE` | 好感度未达招募门槛，或 `effective_level >= 30` 且无 `personal_bond` 的目标与主角正邪相悖 |
+| `NPC_NON_RECRUITABLE` / `NPC_NON_CAPTURABLE` | 对不可招募（固定功能/未解禁死斗怪）或不可捕获（固定功能 NPC）目标执行招募/捕获 |
+| `TARGET_NOT_WEAKENED` / `TARGET_TOO_STRONG` | 战中捕获血量未 `< 30%`（或对死斗怪直接战外捕获），或战外目标 `effective_level > player.max_level + 12` |
+| `DAILY_GIFT_DONE` / `PRISONER_NOT_REFORMED` / `ALLY_ALREADY_RETREATED` | 当日已赠礼且目标满血或在 `world_room`、囚徒好感未达基础门槛试图解禁、或已退场伙伴本场不可再召唤 |
 
-## **事件类型枚举（events\[\].type，共 26 个）**
+## **事件类型枚举（events\[\].type，共 46 个）**
 
 | 事件类型 | 触发场景与 GM 演绎指引 |
 | :---- | :---- |
 | `train_complete` / `train_interrupt` / `qi_deviation` | 修炼完成、因资源耗尽/上限中断、或 2% 走火入魔扣血减蓝 |
 | `combat_segment` / `combat_flee` / `combat_spar_end` | 分段战报数组、逃跑成败结果、切磋点到为止收手 |
 | `combat_heal_counter` | 战中服金创药触发对手趁隙抢攻 1 招（或因对手 `busy` 免伤并扣减 1 招 `npc_busy`） |
-| `combat_boss_skill` | 独眼刀客触发重斩或运功回气 |
+| `combat_boss_skill` | 阶段 Boss 触发重斩或运功回气 |
 | `ambush_triggered` / `ambush_spotted` | 开战首段战术劣势生效 / 识破偷袭，**强制对手按 `voice` 飙 1\~2 句江湖垃圾话** |
-| `npc_beg_mercy` | 泼皮无赖 `kill` 血量 ≤10% 讨饶认输、当即结束战斗并结算奖励 |
+| `npc_beg_mercy` | 泼皮无赖等可刷新野怪 `kill` 血量 ≤10% 讨饶认输、当即结束战斗并结算奖励 |
 | `player_defeated_rescued` | 死斗归零重伤抬回当前城池 `rescue_room`、扣 30% 银两并自动写入战败纪事 |
-| `demo_cleared` / `region_unlocked` / `boss_defeated` | 击败独眼刀客一次性结算并解锁长安，或击败各地阶段 Boss（写入 `defeat_flag`） |
+| `demo_cleared` / `region_unlocked` / `boss_defeated` | 击败独眼刀客一次性结算并解锁长安，或击败/捕获各地阶段 Boss（写入 `defeat_flag`） |
 | `region_traveled` / `region_discovered` / `travel_exhausted` | 城际旅行完成、首次踏入新城镇、饱食/精力不足强行赶路触发力竭扣血（最低保留 1 HP） |
 | `timefmt_changed` | 历法格式切换成功 |
 | `check_result` / `debuff_applied` / `debuff_expired` | 检定四档结果、战术劣势直挂成功、离场或超 2 刻自动失效 |
-| `quest_accepted` / `quest_completed` / `affinity_perk` | 微任务接交、药铺 8 折、张阿婆赠粮、店小二透露破庙弱点 |
+| `quest_accepted` / `quest_completed` / `affinity_perk` | 微任务接交、药铺 8 折、张阿婆赠粮、店小二等透露 Boss 弱点 |
 | `save_reset_complete` | 歪脖子树挂剑归隐重开（已完成静默备份） |
+| `gift_given` / `party_recruited` / `party_dismissed` / `party_swapped` | 赠礼与喂药回血、招募入队或直入客居区、暂歇/送回、客居轮换 |
+| `companion_action` / `companion_retreat` / `companion_furious_leave` | 主战三姿态协同与 `field_care` 战后包扎、伙伴 `<= 20%` 安全退场、强捉良民致正道跟班震怒离队 |
+| `scroll_opened` / `scroll_closed` / `spotlight_shifted` | 展卷入画、收卷退回外界、`in_scroll` 下 4 卡 `spotlight` LRU 切焦 |
+| `capture_window_opened` / `capture_success` / `capture_failed` / `betrayal_triggered` | 首触 `<30%` 捕捉窗口提醒、捕获入禁制区/杂兵克隆、捕获失败（战中遭免费抢攻）、背刺熟人跌至 `-80` |
+| `prisoner_disobey` / `prisoner_backlash` / `scroll_ally_recalled` / `scroll_spar_complete` / `prisoner_released` | 囚徒抗命嘲讽、低顺从反噬扣血收回、段末缺蓝收回、幻境切磋结算、私交解禁或放逐 |
 
 # **8\. GM 宪章、多客户端自动加载与视觉媒体规范**
 
 # **8.1 多客户端入口与模块化 GM 宪章**
 
 * **多客户端自动加载入口（game\_play/AGENTS.md、CLAUDE.md、GEMINI.md）**：放置三份内容完全一致的 3 行入口文件，覆盖主流 Coding Agent 自动加载约定，要求开局必读 `game_master.md` 且严禁窥探脚本源码、`.llmd/` 与 `../`。  
-* **核心宪章（game\_play/game\_master.md，控制在 6KB / 6144 字节以内）**：采用清晰 5 大板块结构：  
+* **核心宪章（game\_play/game\_master.md，控制在 8KB / 8192 字节以内）**：采用清晰 5 大板块结构：  
   1. **绝对红线与安全传参**：唯一入口 `.\llmd.cmd` / `./llmd`，严禁读写 `.llmd/` 与上级目录，严格遵守软错误纪律；长文本优先使用全角引号或 `--stdin`（配合 PowerShell 单引号 here-string / Bash heredoc）。  
   2. **开局、配点、读档与挂剑重开**：开局先 `save list`，引导留名号与可选四维配点，歪脖子树仅以"挂剑归隐"触发 `save reset --confirm`。  
-  3. **语言跟随、区域文风与单货币异名**：严格跟随 JSON `"lang"` 与 `context.region_theme` 自动切换叙事笔法——`wuxia` 保持克制白描武侠风（英文用 Wuxiaworld 拼音风），`crossroads` 呈现丝路东西交汇感，`western_fantasy` 切换为冷峻剑与魔法奇幻风；`silver` 在 `wuxia`/`crossroads` 称“银两 / Silver taels”，在 `western_fantasy` 称“银币 / Silver coins”；明确氛围 NPC（`role: "ambient"`）与 `ambient_hints` 闲人仅作市井点缀、不提供交易或任务。  
-  4. **GM 姿态、经典 MUD 排版与防漂移**：冷峻天道、遵循 `gm_hint`、固定顶部单行 HUD（含精力/饱食）、白描正文、禁 1/2/3 菜单、支持 `ambush_triggered`/`ambush_spotted` 江湖骂阵、默认以代码块原样输出 `context.ascii_map`。  
-  5. **23 子命令速查表与按需 guide**：补齐 `world`、`travel {region_id} [--carriage]`、`timefmt {shichen|clock|auto}` 及 `train --skill`、`fight --mode` 等必填参数提示，按需读取 `guide combat / sandbox / memory`。
+  3. **语言跟随、区域文风与单货币异名**：严格跟随 JSON `"lang"` 与 `context.region_theme` 自动切换叙事笔法——`wuxia` 保持克制白描武侠风（英文用 Wuxiaworld 拼音风），`crossroads` 呈现丝路东西交汇感，`western_fantasy` 切换为冷峻剑与魔法奇幻风；`silver` 在 `wuxia`/`crossroads` 称“银两 / Silver taels”，在 `western_fantasy` 称“银币 / Silver coins”；`spirit_scroll` 随区域切为「山河百灵卷」/「回响魔典」；明确固定功能 NPC 与可结伴氛围/女伴 NPC 的交互边界。  
+  4. **GM 姿态、经典 MUD 排版与「无卡禁言」**：冷峻天道、遵循 `gm_hint`、固定顶部单行 HUD（含精力/饱食）、白描正文、禁 1/2/3 菜单、严守「无卡禁言」（未在本轮 JSON 拿到 `voice` 卡的角色严禁代生成台词）、支持 `ambush_triggered`/`ambush_spotted` 江湖骂阵、默认以代码块原样输出 `context.ascii_map`。  
+  5. **26 子命令速查表与按需 guide**：补齐 `world`、`travel {region_id} [--carriage]`、`timefmt {shichen|clock|auto}`、`gift`、`party`、`scroll` 及 `train --skill`、`fight --mode` 等必填参数提示，按需读取 `guide combat / companion / memory / sandbox / scroll`。
 
 # **8.2 视觉媒体双轨呈现（ascii\_map 默认 \+ map.svg / world\_map.svg）**
 
@@ -772,7 +789,7 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 
 # **9\. 验收清单与后续演进方向**
 
-# **9.1 核心验收用例（v0.5.1 T1～T11 + v0.6.1 T12～T15 + v0.6.2 T16～T19 + v0.6.3 T20～T23，共 23 条）**
+# **9.1 核心验收用例（T1～T30，共 30 条）**
 
 1. **沙箱隔离、多入口加载与四维配点验收**：在工作区仅打开 `game_play/`，验证自动加载 `game_master.md` 且写入 `.llmd/` 无沙箱越权拦截；`save new` 测试自定义 80 点四维、路径穿越字符拦截（返回 `INVALID_ARGS`）与省略 `slot_id` 自动生成，验证冷启动 `save list` 的 `data` 载荷与 `hud: null`，验证新版 HUD（30 两、精力/饱食）且无 1/2/3 菜单。  
 2. **Windows PowerShell 编码与特殊字符安全通道验收**：在 Windows PowerShell 7（及配置 UTF-8 的 5.1）下以 `.\llmd.cmd` 运行，通过单引号 here-string 管道测试含中文与英文引号/特殊字符的 `memory add --stdin` 与 `--name`，确认无乱码、无截断且 JSON 合法。  
@@ -782,11 +799,11 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 6. **战斗权限、白名单、动作节奏与服药/战中 check 验收**：验证非战斗 NPC 禁战、林教头仅 `spar`、Boss 仅 `kill`、泼皮 `kill` 至 ≤10% 讨饶当即胜出；验证 `jiali` 扣蓝与 Boss 25 蓝保底线；验证 `fight --action perform` 结算后暂停、战中服药遇对手 `busy` 免伤并扣减 `npc_busy`、逃跑后对手满血；战中尝试 `go` 返回 `IN_COMBAT`，而 `guide/lang/save copy/memory add` 正常放行。  
 7. **智取 Boss、护栏、垃圾话与通关闭环验收**：验证 `check` 修正公式、`--target` 合法性校验、战中禁 `ambush`、`--tactic` 强制最低 DC 14（含一次性破庙情报 DC \-2）、无论成败均写 `alerted` 禁二次偷袭、战外 Debuff 离场或超 2 刻失效而开战后移交 `active_combat` 停表、关 `enable_sandbox_effects` 仍可智取；验证 Boss 骂阵、重斩/回气 AI、击败结算、`demo_cleared` 结语与镇民庆贺。  
 8. **死斗抬回寒舍、删档清理与挂剑归隐静默备份验收**：死斗归零验证不扣 `exp`/武功、自动抬回寒舍（扣 30% 银两、推 2 时辰、自动写战败纪事）；古井歪脖子树"挂剑归隐"触发 `save reset --confirm`，验证 `.llmd/backups/` 生成静默备份且状态与地图重置回 Day 1；验证删除当前激活档时 `active_slot` 置空并清理旧 `map.svg` 与 `world_map.svg`。  
-9. **沙盒红线、绝对值上限与软错误验收**：验证 `max_hp_change` 累计绝对值、`max_affinity_change` 分 NPC 计费、`sb_` Flag 前缀及拒绝覆写 `boss_defeated` / `temple_intel_*`；所有拒绝均返回退出码 0。  
+9. **沙盒红线、绝对值上限与软错误验收**：验证 `max_hp_change` 累计绝对值、`max_affinity_gain`/`max_affinity_loss` 分 NPC 非对称计费、`sb_` Flag 前缀及拒绝覆写 `boss_defeated` / `temple_intel_*`；所有拒绝均返回退出码 0。  
 10. **置顶记忆、跨会话继承与 `gm_hint` 防漂移验收**：测试 `memory add --pin`（超 2 条返回 `PIN_LIMIT_EXCEEDED`）在 FIFO 淘汰中常驻；跨会话与多档切换无串档；长对话触发 `gm_hint` 提醒。  
 11. **双语切换、刻位精度与跨语记忆验收**：中文存档切英文验证 `Q1~Q8` 刻位、`save list` 实时渲染、`map.svg`/`ascii_map` 同步切换与 Wuxiaworld 译风直译旧记忆。
 
-12. **v0.6.1 存档平滑迁移与平安镇出镇门槛（T12）**：在 `loadSave()` 中幂等迁移 `0.5.1` 旧档，自动补全 `region_id`、`time_format`、`explored_regions` 及所有新增模板 NPC 状态并升级为 `0.6.1`（`save list` 兼容旧档摘要）；未击败独眼刀客在 `road` 执行 `travel changan` 返回 `REGION_LOCKED`；击败 Boss 触发 `region_unlocked` 后，`travel changan` 与 `--carriage` 正常通行，长安以西 3 条路线无硬锁直达斯卡布罗；无效 `region_id` 返回 `INVALID_ARGS` 且不泄露未揭示城名。
+12. **v0.6.1 存档兼容策略演进与平安镇出镇门槛（T12）**：v0.7.5 起 `loadSave()` 对旧版存档返回 `SAVE_VERSION_INCOMPATIBLE` 而 `save list` 正常列显；未击败独眼刀客在 `road` 执行 `travel changan` 返回 `REGION_LOCKED`；击败或捕获 Boss 触发 `region_unlocked` 后，`travel changan` 与 `--carriage` 正常通行，长安以西 3 条路线无硬锁直达斯卡布罗；无效 `region_id` 返回 `INVALID_ARGS` 且不泄露未揭示城名。
 13. **v0.6.1 双层舆图、邻接迷雾、全图对称性与氛围分层验收（T13）**：验证 `world` 仅在 `world_ascii_map`、`world_map.svg` 与 `data.regions` 中暴露已探索城池及其紧邻城池，`world_map.svg` 与局部 `map.svg` 互不覆盖且随 `save`/`lang` 同步刷新或清理；自动化脚本校验全图 57 个房间所有 `exits` 100% 双向对称、同城坐标无重叠、平安镇 `ascii_map` 为 5 行、四座大城为 9 行（中文 ≤72 列）；校验 22 名新城氛围 NPC 均支持 `look`/`talk` 且 `fight` 返回 `NON_COMBAT_NPC`，各新房间 `ambient_hints` 中英完备。
 14. **v0.6.1 跨城资源校验、防软锁与异地重伤复活（T14）**：验证 `--carriage` 银两不足返回 `INSUFFICIENT_RESOURCE` 且原位不动；验证饱食/精力不足时 `travel` 仍可出发并触发 `travel_exhausted`（最低保留 1 HP，绝不软锁）；验证 `travel` 期间跨日重置生效、保留 `+3 内力/时辰` 但不白嫖自然精力回复，抵达后记录 `entry_room` 并清除战前 debuff；通过状态注入/单元测试验证在长安、天元城、君王城、斯卡布罗死斗战败分别抬回各自 `rescue_room`。
 15. **v0.6.1 双历法实时切换、纪事动态格式化与零回归（T15）**：测试 `timefmt clock` / `shichen` / `auto` 在中英文下的输出格式，校验 `total_ke = 33` 严格对应 `辰时二刻` / `08:15`，跨 `total_ke = 96` 时两种历法日期同步进位；校验新写入纪事按当前语言与历法动态渲染而老条目平滑回退；`acceptance.test.js` 全部 T1～T11 用例 100% 保持零行为回归（`stage1.test.js` 静态数量断言同步更新为 57 房 / 28 NPC / 23 命令 / 27 错误码 / 25 事件类型）。
@@ -798,16 +815,24 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 21. **v0.6.3 东西方魔武混搭构筑（T21）**：验证 `zhongnan_force` + `spark_bolt` + `yanyun_dodge` 与 `knight_aura` + `zhongnan_sword` + `windstep_dodge` 混搭生效，`knight_aura` 运功耗 22 内力回 70 HP、`crusader_blade` 施展 `cross_slash`。
 22. **v0.6.3 天元城东西两区导师、商店与微任务（T22）**：验证艾琳导师、罗兰教官与沈青崖传艺/切磋；`arcane_elixir` 战中回 160 HP 与炼金师好感 8 折、`spiced_tea` 恢复；`ty_lost_seal`、`ty_deliver_vial`、`ty_brew_tea` 并发与交付。
 23. **v0.6.3 天元城阶段 Boss 与零回归（T23）**：验证黑麦老板娘好感 ≥10 触发 `tianyuan_intel_known` 一次性 DC -2，击败大漠魔剑客卡里姆写入 `tianyuan_crisis_cleared` 且永久退场；全套 T1～T19 零回归。
+24. **v0.7.5 善恶向性、分级招募与向性拒招（T24）**：验证 `alignment` 触发源与 11 档好感区间；验证 `gift` 每日限次与喂伤药不限次回血、向性相合 `-10` / 低阶相悖 `+15` / 高阶（`>= 30`）相悖返回 `ALIGNMENT_INCOMPATIBLE`、以及固定功能 NPC 与死斗怪 `NPC_NON_RECRUITABLE`。
+25. **v0.7.5 三人小队、三姿态与四类特质（T25）**：验证 3 人上限与超员直入 `scroll_guest`、`party swap` 空位拉人/满员互换、`party dismiss` 暂歇与 `--return` 送回/远遁及 `combat_ally_id` 级联清理；验证 `assist`/`guard`/`support`、20% 退场与 `summon` 换人；验证 `guide`/`spar_partner`/`check_assist`/`field_care` 生效。
+26. **v0.7.5 战中捕 Boss、杂兵克隆与统一结算（T26）**：验证 `<30%` 捕捉窗口与 `TARGET_NOT_WEAKENED` 前置拦截、捕获失败免费抢攻、捕获 `bandit_boss` 与击杀共享 `defeat_flag` 及全城 `+12` 好感；验证 `thug` 捕获克隆 `thug_1`、迁移旧纪事、原槽位刷新及 `repeatable` 槽位互不串号。
+27. **v0.7.5 战外强捉、背刺与正道离队（T27）**：验证对 `effective_level > max_level + 12` 目标返回 `TARGET_TOO_STRONG` 零副作用、失败写 `daily_capture_locked`；验证背刺触发 `betrayal_triggered`（`-80` 好感、`-30` 向性）、同房目击 `-15` 与正道跟班 `companion_furious_leave` 离队及 `demote_oldest` 置顶防溢出。
+28. **v0.7.5 囚徒驱使、抗命反噬与卷中切磋解禁（T28）**：验证禁制区容量 `1 + floor(max_level / 10)`、开战缺蓝跳过入场、低顺从 `prisoner_disobey` / `prisoner_backlash`（`hp >= 1`）与段末缺蓝 `scroll_ally_recalled`；验证 `scroll spar` 满血满蓝快照还原、每日首胜奖励、`PRISONER_NOT_REFORMED` 拦截与 `scroll release` 私交解禁豁免。
+29. **v0.7.5 物理隔离、状态锁与 `scroll_scene` 投影（T29）**：验证 `in_scroll` 下 `IN_SCROLL` / `NOT_IN_SCROLL` 作用域、`look` 与 `hud.room_name` 双文化切换、`context` 外界字段全空、`spotlight` `2+2` 4 卡上限与 LRU 切焦、以及 `projection: "minimal"` 省略队友/画卷 `voice`。
+30. **v0.7.5 `SAVE_VERSION_INCOMPATIBLE` 与跨城 Boss 声望（T30）**：验证 `loadSave()` 对非 `"0.7.5"` 旧档返回 `SAVE_VERSION_INCOMPATIBLE` 而 `save list` 正常列出；验证击败阶段 Boss 后原籍非囚徒可招 NPC `+12` 好感。
 
 # **9.2 v0.6.2+ 演进路线**
 
 * **v0.6.2**：`skills.json` 泛化（`tradition`、`scaling_attr`、数据驱动 `exert`/`perform`）、放宽 30 级武功上限、长安武林门派与剧情/功能 NPC 落地。
 * **v0.6.3**：天元城东西两区功能 NPC 填充、引入 `basic_magic` 与首批西方入门斗气/法术、魔武混搭构筑闭环。
-* **v0.6.4**：`travel` 官道随机遭遇、区域化 `guides.json`、Lv 15~40 蒙特卡洛数值校准与 `docs/` 同步；中长期支持单目录绿色编译分发与 SQLite 迁移。
-* **v0.7.1 / v0.7.2**：君王城（西方王都）与斯卡布罗（西境海港与终局遗迹）剧情、势力与 Boss 内容填充。
+* **v0.7.5**：善恶向性、12 位特色女伴与 22 位氛围 NPC 补全、三人随行小队（三姿态协同 + 四类生活特质）、山河百灵卷 / 回响魔典双区捕获与驱使、上下文防爆投影与 `SAVE_VERSION_INCOMPATIBLE` 存档门禁落地。
+* **后续规划**：`travel` 官道随机遭遇、区域化 `guides.json`、君王城（西方王都）与斯卡布罗（西境海港与终局遗迹）剧情/势力/Boss 内容填充、`docs/` 同步，以及单目录绿色编译分发与 SQLite 迁移。
 
 ## **相关附属文档**
 
+- **同伴结伴、善恶向性与山河百灵卷系统**：已拆分为独立文档 [Companions_and_Scroll.md](./Companions_and_Scroll.md)，详见 [GDD/README.md](./README.md)。
 - **核心数值公式与静态 Schema**：已拆分为独立文档 [Formulas_and_Schema.md](./Formulas_and_Schema.md)（原附录 A / B），详见 [GDD/README.md](./README.md)。
 - **版本变更记录**：统一维护于根目录 [`CHANGELOG.md`](../CHANGELOG.md)。
 - **仓库实时落地文件**：[`game_play/AGENTS.md`](../game_play/AGENTS.md)、[`game_play/game_master.md`](../game_play/game_master.md)、[`README.md`](../README.md)、[`README.en.md`](../README.en.md)、[`README.zh.md`](../README.zh.md)。
