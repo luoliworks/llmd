@@ -347,6 +347,15 @@ test("T30: IN_SCROLL locks, scroll_scene 2+2 LRU spotlight, minimal projection, 
   assert.equal(foc.context.scroll_scene.spotlight[0].id, rosterId);
   assert.equal(foc.context.scroll_scene.spotlight.length, 4);
 
+  // Room NPC voice injected in full projection (go), omitted in minimal projection (bag)
+  assert.equal(runCmd(["scroll", "close"]).ok, true);
+  const goAlley = runCmd(["go", "west"]);
+  assert.equal(goAlley.ok, true);
+  const grannyCard = goAlley.context.npcs.find((n) => n.id === "granny_zhang");
+  assert.ok(grannyCard && typeof grannyCard.voice === "string" && grannyCard.voice.length > 0);
+  const bagAlley = runCmd(["bag"]);
+  assert.equal(bagAlley.context.npcs.find((n) => n.id === "granny_zhang")?.voice, undefined);
+
   // Charter <= 8192 bytes
   const gmBytes = fs.statSync(path.join(GAME_PLAY_DIR, "game_master.md")).size;
   assert.ok(gmBytes <= 8192, `game_master.md (${gmBytes}B) <= 8192B`);

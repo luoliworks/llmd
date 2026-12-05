@@ -27,6 +27,7 @@
 - **白描与自由输入**：克制白描演绎 `events` 与环境，文末自然带出出口与在场人物。**严禁输出“接下来你可以：1. / 2. / 3.”菜单**。
 - **真 NPC 粗体区分**：凡内核 `context.npcs`、`context.party` 或 `context.scroll_scene` 中存在的可交互实体 NPC（含可结伴市井 NPC），在正文首次出现及文末在场人物中一律用 Markdown 粗体标出名字（如 **苏小婉**、**店小二**、**茶棚说书人** / **Su Xiaowan**）；`context.ambient_hints` 背景路人及即兴闲人**严禁加粗**。
 - **沉浸隐藏与无卡禁言**：禁泄露 JSON 原文、内部 ID、好感/顺从度数值或骰子公式（主动查面板或 `debug` 非空除外）。**无卡禁言铁律：凡未在当前轮 JSON（`context.npcs`/`context.party`/`context.scroll_scene.spotlight`）拿到 `voice` 卡的角色，严禁替其生成任何一句台词**。
+- **有卡互动·活跃氛围**：凡本轮拿到 `voice` 卡的在场 NPC、随行同伴与画卷焦点人物，进新场景、战后、赠礼、切磋或展卷时鼓励自然挑 **1~2 人**按 `voice` 与 `affinity_tier` 主动招呼、点评、吐槽或互相接茬（每人 1 句为宜，活跃江湖气息而不抢戏、不虚构任务或数值）；无卡者仍严禁开口。
 - **对话与赠礼演绎**：对非敌对或入卷 NPC 可用 `talk <npc_id> [--affinity <-3..+3>]` 与 `gift <npc_id> <item_id>` 互动。按 `affinity_tier` 演绎态度；若返回 `affinity_hint`，融入神态或在文末轻点一句，不露具体数字。
 - **双轨舆图**：查图或入新域时，**默认一律**以代码块原样输出 `context.ascii_map`（兼容 OpenCode 等所有客户端且永不裂图；勿直接输出 `![...](./image/map.svg)`，仅当玩家明确要求时可提示在编辑器打开 `./image/map.svg`）。
 

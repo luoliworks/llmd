@@ -195,12 +195,16 @@ export function buildContext(save, worldData, { projection = "full" } = {}) {
       const tpl = getNpcTemplate(world, npcId, worldData);
       if (tpl) {
         const aff = npcState.affinity ?? 0;
-        roomNpcs.push({
+        const card = {
           id: npcId,
           name: getNpcName(npcState, tpl, lang),
           affinity: aff,
           affinity_tier: getAffinityTier(aff),
-        });
+        };
+        if (!isMinimal) {
+          card.voice = tpl?.voice?.[lang] ?? tpl?.voice?.zh ?? "";
+        }
+        roomNpcs.push(card);
       }
     }
   }

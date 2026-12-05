@@ -781,7 +781,7 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
   1. **绝对红线与安全传参**：唯一入口 `.\llmd.cmd` / `./llmd`，严禁读写 `.llmd/` 与上级目录，严格遵守软错误纪律；长文本优先使用全角引号或 `--stdin`（配合 PowerShell 单引号 here-string / Bash heredoc）。  
   2. **开局、配点、读档与挂剑重开**：开局先 `save list`，引导留名号与可选四维配点，歪脖子树仅以"挂剑归隐"触发 `save reset --confirm`。  
   3. **语言跟随、区域文风与单货币异名**：严格跟随 JSON `"lang"` 与 `context.region_theme` 自动切换叙事笔法——`wuxia` 保持克制白描武侠风（英文用 Wuxiaworld 拼音风），`crossroads` 呈现丝路东西交汇感，`western_fantasy` 切换为冷峻剑与魔法奇幻风；`silver` 在 `wuxia`/`crossroads` 称“银两 / Silver taels”，在 `western_fantasy` 称“银币 / Silver coins”；`spirit_scroll` 随区域切为「山河百灵卷」/「回响魔典」；明确固定功能 NPC 与可结伴氛围/女伴 NPC 的交互边界。  
-  4. **GM 姿态、经典 MUD 排版与「无卡禁言」**：冷峻天道、遵循 `gm_hint`、固定顶部单行 HUD（含精力/饱食）、白描正文、禁 1/2/3 菜单、真 NPC 粗体区分（`context.npcs`/`party`/`scroll_scene` 实体用 `**名字**` 加粗，`ambient_hints` 背景路人不加粗）、严守「无卡禁言」（未在本轮 JSON 拿到 `voice` 卡的角色严禁代生成台词）、支持 `ambush_triggered`/`ambush_spotted` 江湖骂阵、默认以代码块原样输出 `context.ascii_map`。  
+  4. **GM 姿态、经典 MUD 排版与「无卡禁言」**：冷峻天道、遵循 `gm_hint`、固定顶部单行 HUD（含精力/饱食）、白描正文、禁 1/2/3 菜单、真 NPC 粗体区分（`context.npcs`/`party`/`scroll_scene` 实体用 `**名字**` 加粗，`ambient_hints` 背景路人不加粗）、严守「无卡禁言」（未在本轮 JSON 拿到 `voice` 卡的角色严禁代生成台词）与「有卡互动·活跃氛围」（鼓励挑 1~2 名持 `voice` 卡的在场 NPC/同伴自然搭话接茬）、支持 `ambush_triggered`/`ambush_spotted` 江湖骂阵、默认以代码块原样输出 `context.ascii_map`。  
   5. **26 子命令速查表与按需 guide**：补齐 `world`、`travel {region_id} [--carriage]`、`timefmt {shichen|clock|auto}`、`gift`、`party`、`scroll` 及 `train --skill`、`fight --mode` 等必填参数提示，按需读取 `guide combat / companion / memory / sandbox / scroll`。
 
 # **8.2 视觉媒体双轨呈现（ascii\_map 默认 \+ map.svg / world\_map.svg）**
