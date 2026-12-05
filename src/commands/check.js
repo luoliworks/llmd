@@ -75,6 +75,14 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
   const hasTarget = flags.target !== undefined;
   const hasTactic = flags.tactic !== undefined;
 
+  if (save.world.active_scroll && (hasTarget || hasTactic)) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Tactical checks (--target --tactic) are forbidden while inside the scroll.",
+      "Use 'scroll close' first, or run a narrative check without --target/--tactic."
+    );
+  }
+
   if (inCombat) {
     if (!hasTarget || !hasTactic) {
       throw new SoftError(

@@ -69,6 +69,13 @@ export function handleTravel({ args, flags, save, worldData, config, activeSlot 
       "Finish combat or use: fight <npc_id> --action flee"
     );
   }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot travel between cities while inside the scroll.",
+      "Use 'scroll close' first."
+    );
+  }
 
   const targetRegionId = args[0];
   if (!targetRegionId || !worldData.regionsById?.[targetRegionId]) {

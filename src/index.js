@@ -18,6 +18,7 @@ import { handleLang } from "./commands/lang.js";
 import { handleMemory } from "./commands/memory.js";
 import { handleParty } from "./commands/party.js";
 import { handleSave } from "./commands/save.js";
+import { handleScroll } from "./commands/scroll.js";
 import { handleTalk } from "./commands/talk.js";
 import { handleTimefmt, handleTravel, handleWorld } from "./commands/world.js";
 import { buildErrorEnvelope, buildSuccessEnvelope, writeEnvelope } from "./envelope.js";
@@ -225,6 +226,9 @@ export async function runCli(argv = process.argv.slice(2)) {
           break;
         case "party":
           env = handleParty(ctx);
+          break;
+        case "scroll":
+          env = handleScroll(ctx);
           break;
         case "enable":
           env = handleEnable(ctx);

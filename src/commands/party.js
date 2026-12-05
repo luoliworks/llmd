@@ -11,6 +11,7 @@ import {
   returnNpcToWorldOrGone,
 } from "../party.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { sanitizeSpotlight } from "../scroll.js";
 import { persistSave } from "../storage.js";
 
 const VALID_STANCES = new Set(["assist", "guard", "support"]);
@@ -171,6 +172,7 @@ export function handleParty({ args, flags, save, worldData, config, activeSlot }
     let destination;
     if (toReturn) {
       destination = returnNpcToWorldOrGone(npcId, npcState, npcTpl);
+      sanitizeSpotlight(world, worldData, lang);
     } else {
       npcState.membership = "scroll_guest";
       destination = "scroll_guest";

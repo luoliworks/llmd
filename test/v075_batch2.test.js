@@ -117,7 +117,7 @@ test("T25: Alignment recruit rules, 3-member party cap, overflow to guest, swap,
   const pHome = readSlotJson("t25", "player");
   pHome.room_id = "home";
   writeSlotJson("t25", "player", pHome);
-  const prac = runCmd(["train", "practice", "--skill", "basic_sword", "--shichen", "1"]);
+  const prac = runCmd(["train", "practice", "--skill", "basic_sword", "--shichen", "1", "--seed", "42"]);
   assert.equal(prac.ok, true);
   assert.equal(prac.data.potential_spent, 28);
 

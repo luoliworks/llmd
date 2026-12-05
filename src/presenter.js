@@ -4,7 +4,8 @@ import { calcMaxSkillLevel } from "./formulas.js";
 import { hasInvItem } from "./inventory.js";
 import { renderAsciiMap } from "./map.js";
 import { formatMemoryTime } from "./memories.js";
-import { getPartyMembers, hasPartyTrait } from "./party.js";
+import { getMembersByZone, getPartyMembers, hasPartyTrait } from "./party.js";
+import { sanitizeSpotlight } from "./scroll.js";
 import { formatVirtualTime } from "./time.js";
 
 export function getGmHint(lang = "zh") {
@@ -33,6 +34,10 @@ export function buildHud(save, worldData) {
   const regionName = region ? (region.name[lang] ?? region.name.zh) : regionId;
   const timeFormat = meta.time_format ?? "shichen";
   const regionTheme = region?.theme ?? "wuxia";
+  const inScroll = Boolean(world.active_scroll);
+  const scrollName = inScroll && worldData.itemsById?.spirit_scroll
+    ? getItemName(worldData.itemsById.spirit_scroll, lang, regionTheme)
+    : null;
 
   const npcsList = Object.values(world.npcs || {});
   const partyCount = npcsList.filter((n) => n.membership === "party").length;
@@ -45,7 +50,7 @@ export function buildHud(save, worldData) {
   return {
     player_name: player.name,
     region_name: regionName,
-    room_name: roomName,
+    room_name: scrollName ?? roomName,
     time: formatVirtualTime(world.time, lang, timeFormat, regionTheme),
     hp: `${player.stats.hp}/${player.stats.hp_max}`,
     neili: `${player.stats.neili}/${player.stats.neili_max}`,
@@ -102,7 +107,7 @@ export function buildTravelRoutesForRoom(roomId, save, worldData, lang) {
   });
 }
 
-export function buildContext(save, worldData) {
+export function buildContext(save, worldData, { projection = "full" } = {}) {
   const { meta, player, world } = save;
   const lang = meta.lang === "en" ? "en" : "zh";
   const room = worldData.roomsById[player.room_id];
@@ -110,6 +115,79 @@ export function buildContext(save, worldData) {
   const region = worldData.regionsById?.[regionId];
   const regionTheme = region?.theme ?? "wuxia";
   const timeFormat = meta.time_format ?? "shichen";
+  const isMinimal = projection === "minimal";
+
+  const formatCompactMemories = (npcId) => {
+    const rawMems = Array.isArray(save.memories?.[`npc:${npcId}`]) ? save.memories[`npc:${npcId}`] : [];
+    const pinned = rawMems.filter((m) => m.pinned);
+    const regular = rawMems.filter((m) => !m.pinned);
+    return [...pinned, ...(regular.length > 0 ? [regular[regular.length - 1]] : [])].map(
+      (item) => `[${formatMemoryTime(item, lang, timeFormat, regionTheme)}] ${item.text}`
+    );
+  };
+
+  if (world.active_scroll) {
+    sanitizeSpotlight(world, worldData, lang);
+    const spotlightIds = world.active_scroll.spotlight || [];
+    const spotlightSet = new Set(spotlightIds);
+
+    const spotlight = spotlightIds.map((npcId) => {
+      const npcState = world.npcs[npcId];
+      const tpl = getNpcTemplate(world, npcId, worldData);
+      const card = {
+        id: npcId,
+        name: getNpcName(npcState, tpl, lang),
+        zone: npcState.membership,
+        affinity: npcState.affinity ?? 0,
+        obedience: npcState.membership === "scroll_prison" ? (npcState.obedience ?? 30) : null,
+      };
+      if (!isMinimal) {
+        card.voice = tpl?.voice?.[lang] ?? tpl?.voice?.zh ?? "";
+        card.memories = formatCompactMemories(npcId);
+      }
+      return card;
+    });
+
+    const otherRoster = [];
+    for (const zone of ["party", "scroll_prison", "scroll_guest"]) {
+      for (const [npcId, npcState] of getMembersByZone(world, zone)) {
+        if (spotlightSet.has(npcId)) continue;
+        const tpl = getNpcTemplate(world, npcId, worldData);
+        otherRoster.push({
+          id: npcId,
+          name: getNpcName(npcState, tpl, lang),
+          zone,
+          affinity: npcState.affinity ?? 0,
+          obedience: zone === "scroll_prison" ? (npcState.obedience ?? 30) : null,
+        });
+      }
+    }
+
+    const playerMems = (save.memories?.player || []).map(
+      (item) => `[${formatMemoryTime(item, lang, timeFormat, regionTheme)}] ${item.text}`
+    );
+
+    return {
+      region_id: regionId,
+      region_theme: regionTheme,
+      room_id: player.room_id,
+      exits: [],
+      travel_routes: [],
+      npcs: [],
+      party: getPartyMembers(world).map(([id]) => id),
+      items: [],
+      ambient_hints: [],
+      active_combat: world.active_combat ?? null,
+      scroll_scene: {
+        spotlight,
+        other_roster: otherRoster,
+        scene_hook: world.active_scroll.scene_hook ?? "",
+      },
+      memories: isMinimal ? [] : playerMems,
+      image_ref: "./image/map.svg",
+      ascii_map: renderAsciiMap(worldData, player.explored_rooms, player.room_id, lang),
+    };
+  }
 
   const roomNpcs = [];
   for (const [npcId, npcState] of Object.entries(world.npcs || {})) {
@@ -154,13 +232,7 @@ export function buildContext(save, worldData) {
 
   const partyCards = getPartyMembers(world).map(([npcId, npcState]) => {
     const tpl = getNpcTemplate(world, npcId, worldData);
-    const rawMems = Array.isArray(save.memories?.[`npc:${npcId}`]) ? save.memories[`npc:${npcId}`] : [];
-    const pinned = rawMems.filter((m) => m.pinned);
-    const regular = rawMems.filter((m) => !m.pinned);
-    const compactMems = [...pinned, ...(regular.length > 0 ? [regular[regular.length - 1]] : [])].map(
-      (item) => `[${formatMemoryTime(item, lang, timeFormat, regionTheme)}] ${item.text}`
-    );
-    return {
+    const card = {
       id: npcId,
       name: getNpcName(npcState, tpl, lang),
       hp: npcState.hp,
@@ -169,9 +241,12 @@ export function buildContext(save, worldData) {
       neili_max: npcState.neili_max,
       trait: tpl?.trait ?? null,
       is_combat_ally: world.party?.combat_ally_id === npcId,
-      voice: tpl?.voice?.[lang] ?? tpl?.voice?.zh ?? "",
-      memories: compactMems,
     };
+    if (!isMinimal) {
+      card.voice = tpl?.voice?.[lang] ?? tpl?.voice?.zh ?? "";
+      card.memories = formatCompactMemories(npcId);
+    }
+    return card;
   });
 
   return {
@@ -185,7 +260,8 @@ export function buildContext(save, worldData) {
     items: roomItems,
     ambient_hints: room?.ambient_hints?.[lang] ?? room?.ambient_hints?.zh ?? [],
     active_combat: world.active_combat ?? null,
-    memories: collectRelevantMemories(save, roomNpcs, lang, timeFormat, regionTheme),
+    scroll_scene: null,
+    memories: isMinimal ? [] : collectRelevantMemories(save, roomNpcs, lang, timeFormat, regionTheme),
     image_ref: "./image/map.svg",
     ascii_map: renderAsciiMap(worldData, player.explored_rooms, player.room_id, lang),
   };

@@ -45,7 +45,7 @@ test("Static data templates: counts, bilingual anchors, symmetric exits, and cro
   assert.equal(world.npcs.length, 54);
   assert.equal(world.items.length, 22);
   assert.equal(world.quests.length, 9);
-  assert.deepEqual(Object.keys(world.guides).sort(), ["combat", "memory", "sandbox"]);
+  assert.deepEqual(Object.keys(world.guides).sort(), ["combat", "companion", "memory", "sandbox", "scroll"]);
 
   const opposite = { north: "south", south: "north", east: "west", west: "east" };
   for (const room of world.rooms) {
@@ -122,7 +122,7 @@ test("CLI entrypoints: llmd.cmd works from both root and game_play CWD, llmd has
 });
 
 test("Guide topics and soft error protocol (exit code 0)", () => {
-  for (const topic of ["combat", "sandbox", "memory"]) {
+  for (const topic of ["combat", "companion", "memory", "sandbox", "scroll"]) {
     const res = runCmd(["guide", topic]);
     assert.equal(res.status, 0);
     const json = JSON.parse(res.stdout.trim());

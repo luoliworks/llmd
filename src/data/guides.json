@@ -28,5 +28,25 @@
       "zh": "1. 写入格式：memory add --target <player|npc_id|room_id> [--pin] [--stdin] \"<一句话纪事>\"。单条中文不超过 30 字（英文不超过 20 词），只记关键因果，严禁流水账。\n2. 置顶与淘汰：每个实体最多保留 6 条普通纪事（FIFO 自动淘汰）与 2 条 --pin 置顶核心事实（免于淘汰，用于结仇、诺言、外号等；超限返回 PIN_LIMIT_EXCEEDED）。\n3. 自动记录与双历法：首次拜师各城导师、死斗战败抬回区域安全点（rescue_room）、以及击败区域 Boss（boss_defeated / demo_cleared）三类里程碑由内核自动写入。纪事保存 total_ke 并随当前存档 lang 与 timefmt（shichen/clock/auto）动态格式化时间。\n4. 安全传参：含引号或特殊符号时务必使用 --stdin 配合 PowerShell 单引号 here-string 或 Bash heredoc。",
       "en": "1. Writing Format: memory add --target <player|npc_id|room_id> [--pin] [--stdin] \"<concise note>\". Keep notes under 20 English words (or 30 Chinese chars); record key facts only, never verbose logs.\n2. Pinning & Eviction: Each entity retains up to 6 regular entries (FIFO evicted) plus 2 --pin core facts exempt from eviction (grudges, vows, epithets; exceeding returns PIN_LIMIT_EXCEEDED).\n3. Auto-Chronicles & Dual Calendar: First apprenticeship with regional mentors, defeat rescue to a region's rescue_room, and regional Boss victories (boss_defeated / demo_cleared) are recorded automatically by the kernel. Entries store total_ke and format dynamically per active lang and timefmt (shichen/clock/auto).\n4. Safe Input: Use --stdin with a PowerShell single-quoted here-string or Bash heredoc when notes contain quotes or special characters."
     }
+  },
+  "companion": {
+    "title": {
+      "zh": "同伴结伴与协同作战细则",
+      "en": "Companions & Party Synergy Guide"
+    },
+    "content": {
+      "zh": "1. 善恶与招募：alignment 范围 [-100,+100]（正道 >=25，邪派 <=-25）。基础好感门槛依目标有效等级分 50/65/80；同向 -10，正邪相悖 <30 级 +15、>=30 级拒招（ALIGNMENT_INCOMPATIBLE，私交解禁者豁免）。\n2. 赠礼（gift）：每日每 NPC 限 1 次好感（+2，偏好 +4；禁送外界敌对怪），对受伤伙伴/囚徒喂伤药可无限次仅回血。\n3. 编制与轮换：随行小队上限 3 人，满员新招直入画卷客居区（scroll_guest）；party dismiss 默认退入客居区，加 --return 送回原房（克隆/Boss 置 gone）。party swap <guest> [party] 调换队员。\n4. 三姿态协同：仅外界 kill 战斗的 attack/exert 由 1 名主战者参战（spar 强制 1v1）。assist（段末 0.65x 补刀，30% 波及）、guard（分摊 25% 伤）、support（敌命中 -10%、25% 挂 1 busy，10% 波及）。气血 <=20% 自动退场；可用 fight --action summon --target <id> 临阵换人。\n5. 四特质：guide（travel 消耗 -25%）、spar_partner（practice +15%）、check_assist（对应检定 +2）、field_care（kill 胜回 20% HP），同类不叠加。",
+      "en": "1. Alignment & Recruitment: Player alignment spans [-100,+100] (Righteous >=25, Evil <=-25). Base recruit affinity is 50/65/80 by NPC level; same alignment -10, opposite +15 (<30) or refused (>=30 unless personal_bond).\n2. Gifting (gift): +2 affinity (+4 favorite) once daily (forbidden on world hostiles); healing items always heal injured companions/prisoners.\n3. Party & Swap: Max 3 active party members; overflow recruits enter scroll_guest. 'party dismiss' moves to scroll_guest (add --return to send home or banish clones/Bosses). 'party swap <guest> [party]' rotates members.\n4. Combat Synergy: Outside kill attack/exert uses 1 active combat ally (spar is 1v1). assist (0.65x strike, 30% splash), guard (25% damage share), support (-10% enemy hit, 25% 1 busy, 10% splash). Allies retreat at <=20% HP; swap mid-fight with 'fight --action summon --target <id>'.\n5. Traits: guide (-25% travel cost), spar_partner (+15% practice), check_assist (+2 check), field_care (+20% HP after kill win); non-stacking."
+    }
+  },
+  "scroll": {
+    "title": {
+      "zh": "山河百灵卷 / 回响魔典细则",
+      "en": "Scroll of Myriad Spirits / Grimoire of Echoes Guide"
+    },
+    "content": {
+      "zh": "1. 一卷两区：禁制区容量 1 + floor(max_level/10)（1~6 格），关押强捉囚徒；客居区无上限。在西方城池（君王城/斯卡布罗）自动显化为「回响魔典」。\n2. 捕获与克隆：战中 kill 目标 HP < 30% 时可用 fight --action capture（失败挨抢攻 1 招）。战外用 scroll capture <id> 强捉良民（高过主角 max_level+12 返回 TARGET_TOO_STRONG 零副作用；出手扣向性、降目击者好感、正道队友可能震怒离队，达基础招募门槛必触发 -80 背刺）。可刷新杂兵捕获瞬间克隆为 <id>_1 并令原槽冷却刷新。\n3. 顺从与切磋：囚徒顺从度 obedience（0~100）<60 可能抗命取消姿态，<30 可能反噬收回。出战每段消耗内力 max(6, floor(eff/3))。卷内可用 scroll spar <id> 纯幻境满血 1v1 切磋驯服（胜 +15 顺从、-2 好感；败/逃 -5 顺从），战后血蓝全还原。\n4. 解禁与镜头：scroll release <id> [--to guest|party|world]（达基础好感门槛方可私交解禁，--to world 可低好感放逐）。卷内 spotlight 最多 4 张完整语音卡，严禁替无卡角色台词代言。",
+      "en": "1. Dual Zones: Containment holds 1 + floor(max_level/10) (1~6) prisoners; Guest Quarters are unlimited. Appears as 'Grimoire of Echoes' in western_fantasy regions.\n2. Capture & Clones: In kill combat below 30% HP, use 'fight --action capture' (failure provokes a counterattack). Outside combat, 'scroll capture <id>' abducts non-hostiles (levels > max_level+12 blocked with TARGET_TOO_STRONG at 0 cost; committing lowers alignment/witness affinity, may trigger furious departure of righteous allies, and triggers -80 betrayal if >= base recruit affinity). Repeatable mobs clone as <id>_1 while original slot respawns.\n3. Obedience & Illusion Spar: Prisoners with obedience <60 may disobey; <30 may backlash. Active prisoners drain max(6, floor(eff/3)) Neili per segment. Inside the scroll, 'scroll spar <id>' runs a full-HP 1v1 illusion duel (win +15 obedience, -2 affinity; loss/flee -5) restoring pre-spar stats.\n4. Release & Spotlight: 'scroll release <id> [--to guest|party|world]' reforms at base threshold or banishes with --to world. Spotlight caps at 4 voice cards; never speak for uncarded NPCs."
+    }
   }
 }

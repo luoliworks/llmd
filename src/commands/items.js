@@ -58,11 +58,25 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
 
   const itemTpl = worldData.itemsById[itemId];
   const inCombat = Boolean(save.world.active_combat);
+  if (save.world.active_combat?.combat_scene === "scroll_spar") {
+    throw new SoftError(
+      ERROR_CODES.IN_COMBAT,
+      `Cannot use '${itemId}' during an illusion scroll spar.`,
+      "Finish or flee the scroll spar first."
+    );
+  }
   if (inCombat && (!itemTpl?.usable_in_combat || flags.refill)) {
     throw new SoftError(
       ERROR_CODES.IN_COMBAT,
       `Cannot use '${itemId}' during combat.`,
       "Only combat-usable healing items (e.g. jinchuang_yao, yulu_wan) are allowed during combat."
+    );
+  }
+  if (flags.refill && save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot refill water_flask while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -259,7 +273,7 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     events,
     data,
     gmHint: maybeGmHint(player, config, { lang }),
@@ -272,6 +286,13 @@ export function handleTake({ args, save, worldData, config, activeSlot }) {
       ERROR_CODES.IN_COMBAT,
       "Cannot pick up items while in combat.",
       "Finish or flee combat first."
+    );
+  }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot pick up world items while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -365,6 +386,13 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
       ERROR_CODES.IN_COMBAT,
       "Cannot trade while in combat.",
       "Finish or flee combat first."
+    );
+  }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot trade with outside merchants while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -526,7 +554,7 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     events,
     data,
     gmHint: maybeGmHint(player, config, { lang }),

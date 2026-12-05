@@ -9,6 +9,7 @@ import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { findInvItem, removeInvItem } from "../inventory.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { touchSpotlight } from "../scroll.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
 
@@ -160,6 +161,17 @@ export function handleGift({ args, save, worldData, config, activeSlot }) {
       tier_label: tierLabel,
       hint: affinityHint,
     });
+  }
+
+  if (inScroll) {
+    const shift = touchSpotlight(world, npcId, worldData, lang);
+    if (shift.shifted) {
+      events.push({
+        type: EVENT_TYPES.SPOTLIGHT_SHIFTED,
+        focused_id: shift.focused_id,
+        evicted_id: shift.evicted_id,
+      });
+    }
   }
 
   const timeRes = advanceTime(world, player, 1, { inCombat: false, worldData });

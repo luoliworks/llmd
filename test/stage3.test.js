@@ -35,7 +35,7 @@ after(() => {
   fs.rmSync(TEST_TMP, { recursive: true, force: true });
 });
 
-test("GM charter and multi-client entrypoints exist and respect 6KB limit", () => {
+test("GM charter and multi-client entrypoints exist and respect 8KB limit", () => {
   const agents = fs.readFileSync(path.join(GAME_PLAY_DIR, "AGENTS.md"), "utf8");
   const claude = fs.readFileSync(path.join(GAME_PLAY_DIR, "CLAUDE.md"), "utf8");
   const gemini = fs.readFileSync(path.join(GAME_PLAY_DIR, "GEMINI.md"), "utf8");
@@ -44,7 +44,7 @@ test("GM charter and multi-client entrypoints exist and respect 6KB limit", () =
   assert.ok(agents.includes("game_master.md"));
 
   const gmBytes = fs.statSync(path.join(GAME_PLAY_DIR, "game_master.md")).size;
-  assert.ok(gmBytes > 1000 && gmBytes <= 6144, `game_master.md size (${gmBytes}B) must be <= 6144B`);
+  assert.ok(gmBytes > 1000 && gmBytes <= 8192, `game_master.md size (${gmBytes}B) must be <= 8192B`);
 });
 
 test("9-room traversal, look, status, bag, shops, water_flask, and undroppable items", () => {

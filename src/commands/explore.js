@@ -10,7 +10,9 @@ import {
 } from "../formulas.js";
 import { findInvItem, hasInvItem } from "../inventory.js";
 import { writeMapSvg } from "../map.js";
+import { getPartyMembers } from "../party.js";
 import { buildContext, buildHud, buildTravelRoutesForRoom, maybeGmHint } from "../presenter.js";
+import { calcPrisonCapacity, getPrisonCount, isEligibleInScroll } from "../scroll.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
 
@@ -92,8 +94,64 @@ export function handleLook({ args, save, worldData, activeSlot }) {
   const targetId = args[0];
 
   const regionTheme = worldData.regionsById?.[room.region_id]?.theme ?? "wuxia";
+  const inScroll = Boolean(save.world.active_scroll);
   let data;
-  if (!targetId || targetId === room.id) {
+  if (inScroll) {
+    if (!targetId) {
+      const scrollTpl = worldData.itemsById.spirit_scroll;
+      data = {
+        type: "scroll",
+        name: getItemName(scrollTpl, lang, regionTheme),
+        desc: scrollTpl?.desc?.[lang] ?? scrollTpl?.desc?.zh ?? "",
+        prison_used: getPrisonCount(save.world),
+        prison_cap: calcPrisonCapacity(save.player),
+        guest_count: Object.values(save.world.npcs || {}).filter((n) => n.membership === "scroll_guest").length,
+        party_count: getPartyMembers(save.world).length,
+      };
+    } else {
+      const npcState = save.world.npcs?.[targetId];
+      if (isEligibleInScroll(npcState)) {
+        const tpl = getNpcTemplate(save.world, targetId, worldData);
+        const aff = npcState.affinity ?? 0;
+        const tier = getAffinityTier(aff);
+        data = {
+          type: "npc",
+          id: targetId,
+          name: getNpcName(npcState, tpl, lang),
+          voice: tpl.voice[lang] ?? tpl.voice.zh,
+          membership: npcState.membership,
+          hp: npcState.hp,
+          hp_max: npcState.hp_max,
+          neili: npcState.neili,
+          neili_max: npcState.neili_max,
+          affinity: aff,
+          affinity_tier: tier,
+          affinity_tier_label: getAffinityTierLabel(tier, lang),
+          obedience: npcState.membership === "scroll_prison" ? (npcState.obedience ?? 30) : null,
+        };
+      } else {
+        const invItem = findInvItem(save.player, targetId);
+        if (invItem) {
+          const tpl = worldData.itemsById[targetId];
+          data = {
+            type: "item",
+            id: targetId,
+            name: tpl ? getItemName(tpl, lang, regionTheme) : targetId,
+            desc: tpl ? (tpl.desc[lang] ?? tpl.desc.zh) : "",
+            item_type: tpl?.type ?? "misc",
+            qty: invItem.qty,
+            charges: invItem?.charges ?? null,
+            undroppable: Boolean(tpl?.undroppable || invItem?.undroppable),
+          };
+        } else {
+          throw new SoftError(
+            ERROR_CODES.ENTITY_NOT_FOUND,
+            `Target '${targetId}' is not inside the scroll or your bag.`
+          );
+        }
+      }
+    }
+  } else if (!targetId || targetId === room.id) {
     data = serializeRoomData(room, save, worldData, lang);
   } else {
     const npcState = save.world.npcs?.[targetId];
@@ -160,6 +218,13 @@ export function handleGo({ args, save, worldData, config, activeSlot }) {
       ERROR_CODES.IN_COMBAT,
       "Cannot leave the room while in combat.",
       "Finish combat or use: fight <npc_id> --action flee"
+    );
+  }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot move across world rooms while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -320,7 +385,7 @@ export function handleBag({ save, worldData, activeSlot }) {
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     data: {
       silver: save.player.silver,
       equipped_weapon: save.player.equipped_weapon,

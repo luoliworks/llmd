@@ -15,6 +15,7 @@ import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { addInvItem, hasInvItem, removeInvItem } from "../inventory.js";
 import { addMemoryEntry } from "../memories.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { touchSpotlight } from "../scroll.js";
 import { persistSave } from "../storage.js";
 import { advanceTime, createEmptyTalkAffinityDaily, KE_PER_DAY } from "../time.js";
 
@@ -369,6 +370,17 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
       ...(teachRefused ? { teach_refused: true } : {}),
       boss_defeated_celebration: Boolean(save.world.flags?.boss_defeated),
     };
+  }
+
+  if (inScroll) {
+    const shift = touchSpotlight(save.world, npcId, worldData, lang);
+    if (shift.shifted) {
+      events.push({
+        type: EVENT_TYPES.SPOTLIGHT_SHIFTED,
+        focused_id: shift.focused_id,
+        evicted_id: shift.evicted_id,
+      });
+    }
   }
 
   const timeRes = advanceTime(save.world, save.player, 1, { inCombat: false, worldData });
