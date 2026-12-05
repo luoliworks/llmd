@@ -48,7 +48,9 @@
     "default_jiali": 0,
     "jiali_reserve_neili": 0,
     "merchant_items": [
-      "ration"
+      "ration",
+      "osmanthus_cake",
+      "roast_chicken"
     ],
     "affinity_perk": {
       "threshold": 10,
@@ -1586,7 +1588,9 @@
     "trait": "spar_partner",
     "fav_items": [
       "jinchuang_yao",
-      "ration"
+      "ration",
+      "osmanthus_cake",
+      "roast_chicken"
     ],
     "voice": {
       "zh": "初出茅庐的青衣小女侠；爽朗灵动、爱打抱不平，一见如故。",
@@ -1619,7 +1623,8 @@
     "trait": "field_care",
     "fav_items": [
       "jinchuang_yao",
-      "yulu_wan"
+      "yulu_wan",
+      "osmanthus_cake"
     ],
     "voice": {
       "zh": "游方采药小医女；温柔细心、轻声细语，见人受伤就碎碎念。",

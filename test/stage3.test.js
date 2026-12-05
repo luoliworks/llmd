@@ -136,6 +136,20 @@ test("9-room traversal, look, status, bag, shops, water_flask, and undroppable i
   assert.equal(drinkLow.ok, true);
   assert.equal(drinkLow.hud.food, 21);
   assert.equal(drinkLow.data.food_gained, 4);
+
+  // Inn catalog includes ration, osmanthus_cake, roast_chicken; buy & eat roast_chicken
+  const innList = runCmd(["trade", "list"]);
+  assert.equal(innList.ok, true);
+  assert.deepEqual(
+    innList.data.catalog.map((i) => i.id),
+    ["ration", "osmanthus_cake", "roast_chicken"]
+  );
+  const buyChicken = runCmd(["trade", "buy", "roast_chicken"]);
+  assert.equal(buyChicken.ok, true);
+  const eatChicken = runCmd(["use", "roast_chicken"]);
+  assert.equal(eatChicken.ok, true);
+  assert.equal(eatChicken.data.food_gained, 79);
+  assert.equal(eatChicken.hud.food, 100);
 });
 
 test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", () => {

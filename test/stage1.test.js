@@ -43,7 +43,7 @@ test("Static data templates: counts, bilingual anchors, symmetric exits, and cro
   assert.equal(world.rooms.length, 57);
   assert.equal(world.skills.length, 14);
   assert.equal(world.npcs.length, 54);
-  assert.equal(world.items.length, 22);
+  assert.equal(world.items.length, 24);
   assert.equal(world.quests.length, 9);
   assert.deepEqual(Object.keys(world.guides).sort(), ["combat", "companion", "memory", "sandbox", "scroll"]);
 

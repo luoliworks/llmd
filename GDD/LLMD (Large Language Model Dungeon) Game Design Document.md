@@ -84,7 +84,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 │       ├── rooms.json                  # 57 个房间拓扑、所属区域、坐标、能力矩阵、环境提示与氛围闲人提示
 │       ├── skills.json                 # 基本功、特殊武功、双语名称与招式参数
 │       ├── npcs.json                   # 54 名 NPC（15 核心功能 + 5 敌对/Boss + 22 氛围 + 12 女伴）模板与双语 voice
-│       ├── items.json                  # 13 类常规物品（含 spirit_scroll）与 9 件任务物件属性、价格与双语名称
+│       ├── items.json                  # 15 类常规物品（含 spirit_scroll）与 9 件任务物件属性、价格与双语名称
 │       ├── quests.json                 # 日常微任务模板、奖励与每日限次规则
 │       └── guides.json                 # guide {topic} 对应的规则细则文本（5 大主题）
 ├── test/                               # 自动化单元与验收测试套件
@@ -533,7 +533,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | NPC ID | 中英文名 | 房间 | 战斗权限与战力 | voice 口吻、商业/好感收益与关键交互 |
 | :--- | :--- | :--- | :--- | :--- |
 | `granny_zhang` | 张阿婆 / Granny Zhang | `alley` | 禁战（HP 50） | 慈祥唠叨、操心邻里；派发“寻回针线包”微任务；**好感 ≥10 时每日普通 `talk granny_zhang` 自动免费赠 1 份干粮**（触发 `affinity_perk`，与 `quest` 流程解耦）；通关后送别并提示城西官道已通。 |
-| `xiaoer` | 店小二 / Inn Waiter (*Xiao'er*) | `inn` | 禁战（HP 60） | 市井圆滑、眼观六路；**出售干粮**（含 50% 回收）；派发“客栈打水”微任务；**好感 ≥10 时普通 `talk xiaoer` 透露破庙弱点**（置 `temple_intel_known = true`，首次对 Boss 战术检定一次性享 DC -2）。 |
+| `xiaoer` | 店小二 / Inn Waiter (*Xiao'er*) | `inn` | 禁战（HP 60） | 市井圆滑、眼观六路；**出售干粮、桂花糕、烧鸡**（含 50% 回收）；派发“客栈打水”微任务；**好感 ≥10 时普通 `talk xiaoer` 透露破庙弱点**（置 `temple_intel_known = true`，首次对 Boss 战术检定一次性享 DC -2）。 |
 | `shopkeeper` | 药铺掌柜 / Apothecary Keeper | `pharmacy` | 禁战（HP 70） | 精明稳重、言辞讲究；**专卖金创药**（含 50% 回收）；派发“药铺送药”微任务；**好感 ≥10 买药享 8 折（4 两）**。 |
 | `master_lin` | 林教头 / Instructor Lin | `dojo` | 仅 `spar`（有效 25 级，HP 260，木剑 +4，加力 5） | 严厉沉稳、惜字如金；**出售精铁长剑**（含 50% 回收）；`talk` 免费传三套特殊武功 1 级；每日首次切磋指点（`+25 exp / +35 potential`）。 |
 | `thug` | 泼皮无赖 / Street Ruffian | `road` | `spar` / `kill`（有效 8 级，HP 90，空手） | 嚣张怯懦、见势不妙便求饶；仅 `kill` 击败（HP ≤10% 触发 `npc_beg_mercy` 当即结束战斗或击倒）得 `+40 exp / +50 potential / +5 银两`；离场满 2 时辰（16 刻）或次日刷新。 |
@@ -592,7 +592,7 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | 斯卡布罗 | `scar_lighthouse` | `scar_lamp_keeper` | 添油灯塔仆役 / Lighthouse Keeper | 说话慢悠悠，守着旋转魔法灯火讲起海雾最浓时的奇景。 / Unhurried and calm; tends the rotating arcane beacon and recalls sights seen in the thickest sea fog. |
 | 斯卡布罗 | `scar_ruins` | `scar_ruin_scholar` | 拓碑老学者 / Relic Scholar | 戴着单边镜临摹残破星图，喃喃自语这处海蚀遗迹绝非寻常建筑。 / Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework. |
 
-## **6.6 核心物品清单（13 类常规物品 + 9 件任务物件；银两为货币字段）**
+## **6.6 核心物品清单（15 类常规物品 + 9 件任务物件；银两为货币字段）**
 
 v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（星火法杖，+18 攻，40 银，法杖类）、`knight_greatsword`（骑士大剑，+28 攻，80 银，剑类）、`arcane_elixir`（星辉秘药，18 银，8 折 14 银，战中回 160 HP）、`spiced_tea`（西域香茶，6 银，+45 饱食/+55 精力）；任务物件 `guild_seal`、`alchemy_vial`、`fountain_jar`。v0.7.5 新增随身法宝 `spirit_scroll`（类型 `artifact`，`undroppable: true`，随 `region_theme` 动态显示为「山河百灵卷」/「回响魔典」）。
 
@@ -603,6 +603,8 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 | `jinchuang_yao` | 金创药 / *Jinchuang* Healing Powder | 消耗品 · 回春药铺 / 济世堂 | 5（8 折 4；卖 2） | 立即恢复 60 气血（战中可用，触发抢攻/busy 抵消）。 |
 | `yulu_wan` | 玉露丸 / Jade Dew Pill | 消耗品 · 济世堂 | 12（8 折 9；卖 6） | 立即恢复 120 气血（战中可用，触发抢攻/busy 抵消）。 |
 | `ration` | 干粮 / Travel Rations | 消耗品 · 悦来客栈 / 醉仙楼 | 2（卖 1） | 恢复 40 点饱食度与 20 点精力。 |
+| `osmanthus_cake` | 桂花糕 / Osmanthus Cake | 消耗品 · 悦来客栈 | 3（卖 1） | 恢复 30 点饱食度与 35 点精力。 |
+| `roast_chicken` | 烧鸡 / Roast Chicken | 消耗品 · 悦来客栈 | 5（卖 2） | 恢复 80 点饱食度与 30 点精力。 |
 | `hubing` | 芝麻胡饼 / Sesame Flatbread | 消耗品 · 醉仙楼 | 4（卖 2） | 恢复 65 点饱食度与 35 点精力。 |
 | `hemp_rope` | 麻绳 / Hemp Rope | 初始道具（不可掉落/出售） | - | 专用于破庙爬横梁、设绊马索等沙盒与智取 `check` 检定（与歪脖子树彻底解绑）。 |
 | `water_flask` | 水壶 / Water Flask | 初始道具（不可掉落/出售） | - | 盛水容量 3/3。`use water_flask` 每口恢复 **7 点饱食度（仅当当前饱食度 <21 时生效，最高把饱食度补至 21）+ 5 点精力**；在所有 `can_refill: true` 房间执行 `use water_flask --refill` 免费灌满。 |
