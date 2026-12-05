@@ -7,7 +7,7 @@ export const COMMANDS = Object.freeze({
     group: "save_lang",
     usage: "save <list|new|load|copy|delete|reset> [args]",
     description: "Manage save slots (list, create, load, snapshot copy, delete, reset).",
-    options: ["--name <name>", "--attrs <str,int,con,dex>", "--lang <zh|en>", "--stdin", "--confirm"],
+    options: ["--name <name>", "--gender <male|female>", "--attrs <str,int,con,dex>", "--lang <zh|en>", "--stdin", "--confirm"],
   },
   lang: {
     group: "save_lang",

@@ -157,6 +157,9 @@ export function loadSave(slotId, { worldData = null, config = null } = {}) {
     world: readJsonFile(path.join(dir, "world.json")),
     memories: readJsonFile(path.join(dir, "memories.json")),
   };
+  if (!save.player.gender) {
+    save.player.gender = "male";
+  }
   if (worldData?.npcs && save.world?.npcs) {
     for (const npc of worldData.npcs) {
       if (!save.world.npcs[npc.id]) {
@@ -181,6 +184,7 @@ export function persistSave(slotId, save, modules = ["meta", "player", "world", 
   save.meta.virtual_time = { ...save.world.time };
   save.meta.exp = save.player.exp;
   save.meta.player_name = save.player.name;
+  save.meta.player_gender = save.player.gender ?? "male";
 
   const set = new Set(modules);
   if (set.has("player")) writeJsonAtomic(path.join(dir, "player.json"), save.player);
@@ -204,8 +208,9 @@ export function backupSaveSlot(slotId) {
   return backupDir;
 }
 
-export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat = "shichen", worldData }) {
+export function createInitialSave({ slotId, playerName, gender = "male", attrs, lang, timeFormat = "shichen", worldData }) {
   const nowIso = new Date().toISOString();
+  const normalizedGender = gender === "female" ? "female" : "male";
   const initialTime = createInitialTime();
   const neiliMax = 30;
   const hpMax = calcHpMax(attrs.con, neiliMax);
@@ -218,6 +223,7 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
 
   const player = {
     name: playerName,
+    gender: normalizedGender,
     room_id: "home",
     alignment: 0,
     attrs: { ...attrs },
@@ -295,6 +301,7 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
     schema_version: CURRENT_SCHEMA_VERSION,
     slot_id: slotId,
     player_name: playerName,
+    player_gender: normalizedGender,
     lang,
     time_format: timeFormat,
     region_id: "pingan",

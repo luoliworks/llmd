@@ -234,5 +234,47 @@ test("T24: 0.7.5 init, spirit_scroll dual-theme, legacy bypass, functional NPCs,
   writeSlotJson("b2", "player", pCove);
   const lookCove = runCmd(["look"]);
   assert.equal(lookCove.ok, true);
-  assert.ok(lookCove.context.npcs.some((n) => n.id === "cassius"));
+  const cassiusCard = lookCove.context.npcs.find((n) => n.id === "cassius");
+  assert.ok(cassiusCard);
+  assert.equal(cassiusCard.gender, "male");
+
+  // 8. Player & NPC gender support (save new --gender, status, hud, save list, save reset, legacy fallback)
+  assert.equal(
+    runCmd(["save", "new", "g_bad", "--name", "错性", "--gender", "other"]).error.code,
+    "INVALID_ARGS"
+  );
+  const femNew = runCmd(["save", "new", "g_fem", "--name", "林若雪", "--gender", "female"]);
+  assert.equal(femNew.ok, true);
+  assert.equal(femNew.hud.player_gender, "female");
+  assert.equal(femNew.context.npcs.length, 0);
+
+  const stFem = runCmd(["status"]);
+  assert.equal(stFem.data.gender, "female");
+
+  const listFem = runCmd(["save", "list"]);
+  const femEntry = listFem.data.saves.find((s) => s.slot_id === "g_fem");
+  assert.equal(femEntry.player_gender, "female");
+
+  const rstFem = runCmd(["save", "reset", "--confirm"]);
+  assert.equal(rstFem.ok, true);
+  assert.equal(rstFem.hud.player_gender, "female");
+
+  // Missing gender in player.json falls back cleanly to "male"
+  const pFem = readSlotJson("g_fem", "player");
+  delete pFem.gender;
+  writeSlotJson("g_fem", "player", pFem);
+  assert.equal(runCmd(["status"]).data.gender, "male");
+
+  // Default save without --gender defaults to "male"
+  const defNew = runCmd(["save", "new", "g_def", "--name", "张无忌"]);
+  assert.equal(defNew.ok, true);
+  assert.equal(defNew.hud.player_gender, "male");
+
+  // Room look, look <npc_id>, and ordinary talk expose NPC gender
+  assert.equal(runCmd(["go", "west"]).context.npcs.find((n) => n.id === "granny_zhang")?.gender, "female");
+  assert.equal(runCmd(["look"]).data.npcs.find((n) => n.id === "granny_zhang")?.gender, "female");
+  runCmd(["go", "west"]); // dojo
+  assert.equal(runCmd(["go", "north"]).context.npcs.find((n) => n.id === "su_xiaowan")?.gender, "female");
+  assert.equal(runCmd(["look", "su_xiaowan"]).data.gender, "female");
+  assert.equal(runCmd(["talk", "su_xiaowan"]).data.gender, "female");
 });

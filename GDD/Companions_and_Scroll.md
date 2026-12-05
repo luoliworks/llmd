@@ -59,11 +59,11 @@
 
 ## **1.3 分级招募门槛、向性约束与私交豁免**
 
-* **显式权限字段**：`npcs.json` 为所有 54 名 NPC 显式配置布尔字段 `recruitable` 与 `capturable`：
+* **显式权限字段**：`npcs.json` 为所有 59 名 NPC 显式配置 `"gender": "male" | "female"` 与布尔字段 `recruitable`、`capturable`：
 
   * 15 名固定功能 NPC：`recruitable: false, capturable: false`。
   * 5 名敌对野怪/阶段 Boss：`recruitable: false, capturable: true`（外界调用 `party recruit` 一律返回 `NPC_NON_RECRUITABLE`；仅捕获后经画卷解禁方可入队/客居；同时配置 `trait: null` 与当地可购物的 `fav_items`）。
-  * 22 名氛围 NPC + 12 名女伴：`recruitable: true, capturable: true`。
+  * 39 名开放世界可结伴 NPC：`recruitable: true, capturable: true`（见 §5 统一名录）。
 
 * **基础招募好感门槛**（按目标真实 `effective_level` 分三档，**不设主角等级硬门槛**）：
 
@@ -171,7 +171,7 @@
 
 ## **3.3 捕获规则、双语杂兵克隆与江湖后果**
 
-* **捕获对象范围**：所有 `capturable: true` 的角色（22 名氛围 NPC、12 名女伴、野怪与三大阶段 Boss）。
+* **捕获对象范围**：所有 `capturable: true` 的角色（39 名开放世界可结伴 NPC、野怪与三大阶段 Boss）。
 
 * **可刷新杂兵的「捕获瞬间实例化克隆」（解决练级怪断档）**：
   * `thug`（泼皮无赖）、`ca_desert_raider`（沙盗斥候）等可刷新野怪在 `npcs.json` 中标记 `repeatable: true` 并配置双语绰号池 `nickname_pool: [{ "zh": "...", "en": "..." }, ...]`。
@@ -299,39 +299,70 @@
 
 ---
 
-# **5. 12 位跨五城特色女伴与原有 NPC 补全**
+# **5. 开放世界可结伴 NPC 统一名录（共 39 名 · 按五城排列）**
 
-## **5.1 原有 22 名氛围 NPC 武功补全原则**
+> 全库 39 名开放世界可结伴 NPC（不再按性别或旧版“氛围”标签拆表）均配置 `recruitable: true`、`capturable: true`、`"gender": "male" | "female"`、`alignment_tag`、`trait`（及 `assist_skills`）与 `fav_items`。其中 29 名武人、施法者与特色侠侣开放 `allowed_modes: ["spar"]`（允许大世界 1v1 切磋试招，无导师每日经验奖励），其余 10 名纯市井文职保留 `allowed_modes: []`。全库 NPC 模板的 `gender` 亦随 `context.npcs` / `party` / `look` / `talk` 透出；已有 `0.7.5` 存档在 `loadSave()` 时会自动补录新增模板 NPC。
 
-22 名市井氛围 NPC 均补齐符合人设与城池梯度的 `effective_level`、`hp_max`、`neili_max`、`weapon_atk`、`default_jiali`、`alignment_tag`、`initial_affinity`、`recruitable: true`、`capturable: true`、`trait`（及 `assist_skills`）与 `fav_items`（普通市井如说书人/晒草学徒为 `4 ~ 10` 级；兵士/佣兵/斥候为 `18 ~ 34` 级；隐世高手如长安暗巷老乞丐设为 `32` 级制造探索惊喜）。其中 12 名武人/施法者（`ca_drunkard`、`ca_west_sentry`、`ca_alley_beggar`、`ty_caravan_guide`、`ty_mercenary_boaster`、`ty_spark_novice`、`ty_west_scout`、`kc_gate_halberdier`、`kc_gossip_squire`、`kc_hooded_drinker`、`scar_old_sailor`、`scar_ruin_scholar`）开放 **`allowed_modes: ["spar"]`**（允许大世界 1v1 切磋试招，无导师每日经验奖励），其余 10 名纯市井文职保留 `allowed_modes: []`。全库所有 NPC 的 `fav_items` 均从现有可购常规物品（如 `ration`、`hubing`、`jinchuang_yao`、`yulu_wan`、`spiced_tea`、`arcane_elixir` 等）中选取，严禁引用未定义物品 ID。
+## **5.1 平安镇（2 名）**
 
-## **5.2 新增 12 位特色女性可结伴 NPC 清单（`src/data/npcs.json`）**
+| 房间 | NPC ID | 中英文名 | 性别 | 切磋 | 有效等级 / HP / 内力 / 攻 / 加力 | 初始好感 / 向性 | 被动特质 (`trait`) | 人设与口吻 (`voice`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `square` | `su_xiaowan` | 苏小婉 / Su Xiaowan | 女 | `spar` | 12 / 140 / 60 / +6 / 4 | `+45` / `righteous` | `spar_partner` | 初出茅庐的青衣小女侠；爽朗灵动、爱打抱不平，一见如故。 |
+| `well` | `shen_qinghe` | 沈清禾 / Shen Qinghe | 女 | `spar` | 8 / 110 / 40 / +4 / 2 | `+25` / `righteous` | `field_care` | 游方采药小医女；温柔细心、轻声细语，见人受伤就碎碎念。 |
 
-所有 12 名女伴外界统一配置 **`allowed_modes: ["spar"]`**（允许 1v1 切磋试招，无导师级每日经验奖励）、`recruitable: true`、`capturable: true`，并配备完整参战面板（`weapon_atk`、`neili_max`、`default_jiali`）：
+## **5.2 长安城（8 名）**
 
-| 城池 | 房间 | NPC ID | 中文名 / 英文名 | 人设与口吻 (`voice`) | 初始好感 / 向性 | 有效等级 / HP / 内力 / 攻 / 加力 | 被动特质 (`trait`) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 平安镇 | `square` | `su_xiaowan` | 苏小婉 / Su Xiaowan | 初出茅庐的青衣小女侠；爽朗灵动、爱打抱不平，一见如故。 | `+45` / `righteous` | 12 / 140 / 60 / +6 / 4 | `spar_partner` |
-| 平安镇 | `well` | `shen_qinghe` | 沈清禾 / Shen Qinghe | 游方采药小医女；温柔细心、轻声细语，见人受伤就碎碎念。 | `+25` / `righteous` | 8 / 110 / 40 / +4 / 2 | `field_care` |
-| 长安 | `ca_inn` | `liu_ruyan` | 柳如烟 / Liu Ruyan | 琵琶名伶兼暗器高手；温婉妩媚、话里藏针，极通市井消息。 | `+15` / `neutral` | 26 / 260 / 120 / +10 / 8 | `check_assist` (`int/dex`) |
-| 长安 | `ca_sword_hall` | `leng_yueshuang` | 冷月霜 / Leng Yueshuang | 孤傲独行女剑客；清冷话少、外冷内热，嘴嫌体正直。 | `-10` / `righteous` | 30 / 310 / 150 / +14 / 10 | `spar_partner` |
-| 长安 | `ca_well` | `yin_hongling` | 殷红绫 / Yin Hongling | 赤衣魔门小妖女；娇俏腹黑、爱看热闹拱火，对主角一见钟情。 | `+45` / `evil` | 28 / 280 / 140 / +12 / 9 | `check_assist` (`dex/int`) |
-| 天元城 | `ty_bazaar` | `ayiguli` | 阿依古丽 / Ayiguli | 西域明艳弯刀女镖师；豪爽泼辣、爱饮烈酒，熟知丝路风土。 | `+25` / `neutral` | 32 / 340 / 160 / +14 / 10 | `guide` |
-| 天元城 | `ty_alchemy` | `luo_xiaoli` | 洛小璃 / Luo Xiaoli | 呆萌炼金天才少女；元气脱线、常炸炉，随手能搓奇效药瓶。 | `+30` / `neutral` | 26 / 240 / 150 / +10 / 8 | `field_care` |
-| 君王城 | `kc_cathedral` | `cecilia` | 塞西莉亚 / Cecilia | 白银骑士团女圣骑；英姿飒爽、庄重正直，痛恨强捉良民。 | `+10` / `righteous` | 40 / 440 / 220 / +18 / 14 | `field_care` |
-| 君王城 | `kc_arcane_ward` | `vivian` | 薇薇安 / Vivian | 秘法高塔傲娇女法师；毒舌挑剔却痴迷东方内力学说。 | `-5` / `neutral` | 42 / 390 / 260 / +18 / 15 | `spar_partner` |
-| 君王城 | `kc_under_tavern` | `stella` | 丝黛拉 / Stella | 冷艳暗影女刺客；慵懒危险、把玩双匕，只认实力与筹码。 | `-15` / `evil` | 44 / 420 / 200 / +20 / 14 | `check_assist` (`dex/str`) |
-| 斯卡布罗 | `scar_inn` | `evelyn` | 伊芙琳 / Evelyn | 迷雾海魅惑女船长；飒爽不羁、亦正亦邪，对魔典兴致勃勃。 | `-10` / `evil` | 48 / 480 / 240 / +22 / 16 | `guide` |
-| 斯卡布罗 | `scar_lighthouse` | `serena` | 瑟琳娜 / Serena | 空灵迷雾魔女；神秘温柔、常念香草与星象箴言，宿命重逢（彩蛋）。 | `+50` / `neutral` | 52 / 500 / 300 / +24 / 18 | `spar_partner` |
+| 房间 | NPC ID | 中英文名 | 性别 | 切磋 | 有效等级 / HP / 内力 / 攻 / 加力 | 初始好感 / 向性 | 被动特质 (`trait`) | 人设与口吻 (`voice`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ca_square` | `ca_storyteller` | 茶棚说书人 / Teahouse Storyteller | 男 | 无 | 6 / 70 / 0 / +0 / 0 | `0` / `neutral` | `check_assist` (`int`) | 摇扇拍木、抑扬顿挫，专讲关中江湖与终南旧闻（只说书闲聊，不卖货）。 |
+| `ca_inn` | `ca_drunkard` | 醉仙楼酒客 / Boasting Drinker | 男 | `spar` | 12 / 130 / 20 / +4 / 2 | `0` / `neutral` | `field_care` | 满脸通红、大舌头吹牛，逢人便夸当年单挑山贼的威风。 |
+| `ca_inn` | `liu_ruyan` | 柳如烟 / Liu Ruyan | 女 | `spar` | 26 / 260 / 120 / +10 / 8 | `+15` / `neutral` | `check_assist` (`int/dex`) | 琵琶名伶兼暗器高手；温婉妩媚、话里藏针，极通市井消息。 |
+| `ca_sword_hall` | `leng_yueshuang` | 冷月霜 / Leng Yueshuang | 女 | `spar` | 30 / 310 / 150 / +14 / 10 | `-10` / `righteous` | `spar_partner` | 孤傲独行女剑客；清冷话少、外冷内热，嘴嫌体正直。 |
+| `ca_west_market` | `ca_hu_merchant` | 胡商驼夫 / Caravan Drover | 男 | 无 | 10 / 100 / 0 / +2 / 0 | `0` / `neutral` | `guide` | 汉话带着胡音、爽朗豪迈，爱聊西行天元城的沙尘与奇货（只闲聊路况，不卖货）。 |
+| `ca_west_gate` | `ca_west_sentry` | 西门老卒 / West Gate Veteran | 男 | `spar` | 20 / 200 / 60 / +8 / 4 | `0` / `righteous` | `guide` | 眯眼望向西边官道，提醒出城去天元城一定要备足干粮。 |
+| `ca_well` | `yin_hongling` | 殷红绫 / Yin Hongling | 女 | `spar` | 28 / 280 / 140 / +12 / 9 | `+45` / `evil` | `check_assist` (`dex/int`) | 赤衣魔门小妖女；娇俏腹黑、爱看热闹拱火，对主角一见钟情。 |
+| `ca_back_alley` | `ca_alley_beggar` | 暗巷老乞丐 / Alley Beggar | 男 | `spar` | 32 / 310 / 180 / +12 / 8 | `0` / `neutral` | `check_assist` (`int/dex`) | 缩在墙根晒太阳、眼神精明，偶尔吐露几句含糊的江湖暗语。 |
 
-## **5.3 西域与西境 5 位高阶特色男性可结伴 NPC 清单（`src/data/npcs.json`）**
+## **5.3 天元城（9 名）**
 
-与 12 名女伴一致，以下 5 名中后期男性同伴同样统一配置 **`allowed_modes: ["spar"]`**、`recruitable: true`、`capturable: true`（并通过 `loadSave()` 对已有 `0.7.5` 存档自动补录），填补天元城、君王城与斯卡布罗 `Lv36 ~ Lv54` 高阶男性战力与地标空房：
+| 房间 | NPC ID | 中英文名 | 性别 | 切磋 | 有效等级 / HP / 内力 / 攻 / 加力 | 初始好感 / 向性 | 被动特质 (`trait`) | 人设与口吻 (`voice`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ty_east_street` | `huo_liancheng` | 霍连城 / Huo Liancheng | 男 | `spar` | 36 / 370 / 180 / +15 / 12 | `+10` / `righteous` | `guide` | 镇守丝路多年的大漠断刀游侠；豪爽重义、嗓音洪亮，最熟西域险道与风沙规矩。 |
+| `ty_teahouse` | `ty_silk_broker` | 丝绸掮客 / Silk Broker | 男 | 无 | 8 / 80 / 0 / +0 / 0 | `0` / `neutral` | `check_assist` (`int`) | 精明客套、笑眯眯，边品茶边聊长安与君王城的货价差（只谈行情，不卖货）。 |
+| `ty_bazaar` | `ty_caravan_guide` | 丝路驼队向导 / Caravan Guide | 男 | `spar` | 16 / 160 / 40 / +6 / 3 | `0` / `neutral` | `guide` | 嗓音沙哑、见多识广，爱聊大漠风沙与东西方稀奇物产。 |
+| `ty_bazaar` | `ayiguli` | 阿依古丽 / Ayiguli | 女 | `spar` | 32 / 340 / 160 / +14 / 10 | `+25` / `neutral` | `guide` | 西域明艳弯刀女镖师；豪爽泼辣、爱饮烈酒，熟知丝路风土。 |
+| `ty_exchange` | `ty_abacus_clerk` | 钱庄算盘手 / Exchange Clerk | 男 | 无 | 5 / 65 / 0 / +0 / 0 | `0` / `neutral` | `check_assist` (`int`) | 噼里啪啦拨着算盘，解释各地银两银币在此如何通用折算。 |
+| `ty_tavern` | `ty_mercenary_boaster` | 吹牛佣兵 / Boastful Mercenary | 男 | `spar` | 22 / 220 / 70 / +10 / 5 | `0` / `neutral` | `spar_partner` | 拍着黑麦酒杯大笑，吹嘘自己在西边见过巨龙与火球术。 |
+| `ty_alchemy` | `luo_xiaoli` | 洛小璃 / Luo Xiaoli | 女 | `spar` | 26 / 240 / 150 / +10 / 8 | `+30` / `neutral` | `field_care` | 呆萌炼金天才少女；元气脱线、常炸炉，随手能搓奇效药瓶。 |
+| `ty_arcane_hall` | `ty_spark_novice` | 秘术见习生 / Arcane Novice | 女 | `spar` | 18 / 160 / 110 / +6 / 5 | `0` / `righteous` | `spar_partner` | 盯着漂浮烛火出神，兴奋地讨论东方的“内力”和“魔力”是否同源。 |
+| `ty_west_gate` | `ty_west_scout` | 西域斥候 / Frontier Scout | 男 | `spar` | 26 / 250 / 90 / +11 / 7 | `0` / `neutral` | `guide` | 披着风沙斗篷、干练警觉，提醒西去君王城路途遥远需备车马。 |
 
-| 城池 | 房间 | NPC ID | 中文名 / 英文名 | 人设与口吻 (`voice`) | 初始好感 / 向性 | 有效等级 / HP / 内力 / 攻 / 加力 | 被动特质 (`trait`) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 天元城 | `ty_east_street` | `huo_liancheng` | 霍连城 / Huo Liancheng | 镇守丝路多年的大漠断刀游侠；豪爽重义、嗓音洪亮，最熟西域险道与风沙规矩。 | `+10` / `righteous` | 36 / 370 / 180 / +15 / 12 | `guide` |
-| 君王城 | `kc_knight_hall` | `garand` | 加兰德 / Garand | 白银骑士团退役剑圣；白须如戟、沉稳如山，重诺守礼，最看重危难时的担当。 | `+5` / `righteous` | 44 / 480 / 220 / +20 / 15 | `field_care` |
-| 君王城 | `kc_mage_tower` | `aldric` | 奥德里奇 / Aldric | 秘法高塔首席星界术士；冷峻孤傲、言辞犀利，痴迷星界法则与异域功法源流。 | `-5` / `neutral` | 46 / 410 / 310 / +20 / 17 | `check_assist` (`int/dex`) |
-| 斯卡布罗 | `scar_rune_shop` | `soren` | 索伦 / Soren | 隐居西海的符文铸剑大师；粗豪爱酒、臂力惊人，谈起神兵锻造便眉飞色舞，只敬硬汉。 | `+15` / `neutral` | 48 / 490 / 240 / +22 / 16 | `check_assist` (`str/con`) |
-| 斯卡布罗 | `scar_cove` | `cassius` | 卡修斯 / Cassius | 独步迷雾海的传奇流亡剑豪；寡言危险、剑气森寒，不问正邪，唯独敬重能接下他三剑的强者。 | `-15` / `evil` | 54 / 530 / 300 / +25 / 19 | `spar_partner` |
+## **5.4 君王城（10 名）**
+
+| 房间 | NPC ID | 中英文名 | 性别 | 切磋 | 有效等级 / HP / 内力 / 攻 / 加力 | 初始好感 / 向性 | 被动特质 (`trait`) | 人设与口吻 (`voice`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `kc_east_gate` | `kc_gate_halberdier` | 狮心门戟兵 / Lionheart Halberdier | 男 | `spar` | 30 / 310 / 100 / +14 / 8 | `0` / `righteous` | `spar_partner` | 站姿笔挺、口吻威严，盘问一句来意后便提醒城内禁斗。 |
+| `kc_knight_hall` | `garand` | 加兰德 / Garand | 男 | `spar` | 44 / 480 / 220 / +20 / 15 | `+5` / `righteous` | `field_care` | 白银骑士团退役剑圣；白须如戟、沉稳如山，重诺守礼，最看重危难时的担当。 |
+| `kc_royal_square` | `kc_bard` | 广场吟游诗人 / Plaza Bard | 男 | 无 | 10 / 95 / 30 / +2 / 0 | `0` / `neutral` | `check_assist` (`int/dex`) | 拨弄鲁特琴、辞藻华丽，吟唱白银骑士荣耀与王都八卦。 |
+| `kc_cathedral` | `kc_quiet_pilgrim` | 祈祷朝圣者 / Quiet Pilgrim | 女 | 无 | 8 / 85 / 40 / +0 / 0 | `+5` / `righteous` | `field_care` | 语调轻柔虔诚，感叹圣光大教堂的彩绘玻璃能抚平旅途疲惫。 |
+| `kc_cathedral` | `cecilia` | 塞西莉亚 / Cecilia | 女 | `spar` | 40 / 440 / 220 / +18 / 14 | `+10` / `righteous` | `field_care` | 白银骑士团女圣骑；英姿飒爽、庄重正直，痛恨强捉良民。 |
+| `kc_inn` | `kc_gossip_squire` | 休假骑士侍从 / Off-Duty Squire | 男 | `spar` | 24 / 240 / 80 / +10 / 6 | `0` / `righteous` | `spar_partner` | 边啃烤肉边眉飞色舞，热衷八卦骑士团比武与秘法高塔怪事。 |
+| `kc_arcane_ward` | `vivian` | 薇薇安 / Vivian | 女 | `spar` | 42 / 390 / 260 / +18 / 15 | `-5` / `neutral` | `spar_partner` | 秘法高塔傲娇女法师；毒舌挑剔却痴迷东方内力学说。 |
+| `kc_mage_tower` | `aldric` | 奥德里奇 / Aldric | 男 | `spar` | 46 / 410 / 310 / +20 / 17 | `-5` / `neutral` | `check_assist` (`int/dex`) | 秘法高塔首席星界术士；冷峻孤傲、言辞犀利，痴迷星界法则与异域功法源流。 |
+| `kc_under_tavern` | `kc_hooded_drinker` | 兜帽酒客 / Hooded Drinker | 男 | `spar` | 28 / 260 / 100 / +12 / 8 | `-10` / `evil` | `check_assist` (`dex/str`) | 压低帽檐、声音沙哑，在阴影里低声聊着暗巷与黑市的风声。 |
+| `kc_under_tavern` | `stella` | 丝黛拉 / Stella | 女 | `spar` | 44 / 420 / 200 / +20 / 14 | `-15` / `evil` | `check_assist` (`dex/str`) | 冷艳暗影女刺客；慵懒危险、把玩双匕，只认实力与筹码。 |
+
+## **5.5 斯卡布罗（10 名）**
+
+| 房间 | NPC ID | 中英文名 | 性别 | 切磋 | 有效等级 / HP / 内力 / 攻 / 加力 | 初始好感 / 向性 | 被动特质 (`trait`) | 人设与口吻 (`voice`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `scar_rune_shop` | `soren` | 索伦 / Soren | 男 | `spar` | 48 / 490 / 240 / +22 / 16 | `+15` / `neutral` | `check_assist` (`str/con`) | 隐居西海的符文铸剑大师；粗豪爱酒、臂力惊人，谈起神兵锻造便眉飞色舞，只敬硬汉。 |
+| `scar_fair` | `scar_fair_bard` | 集市琴师 / Fairground Minstrel | 女 | 无 | 12 / 110 / 50 / +4 / 2 | `0` / `neutral` | `check_assist` (`int/dex`) | 语气温和带点谜语味，常哼唱关于香芹、鼠尾草、迷迭香与百里香的古谣。 |
+| `scar_herb_shop` | `scar_herb_sorter` | 晒草学徒 / Herb-Sorting Apprentice | 女 | 无 | 6 / 75 / 20 / +0 / 0 | `+5` / `righteous` | `field_care` | 满身清香、细声细气，如数家珍地介绍店里晒干的四种招牌香草（只闲聊，不卖货）。 |
+| `scar_inn` | `scar_old_sailor` | 老水手 / Old Sailor | 男 | `spar` | 22 / 230 / 60 / +9 / 5 | `0` / `neutral` | `guide` | 叼着烟斗、嗓门粗哑，逢人便吹嘘迷雾海的幽灵船与海怪。 |
+| `scar_inn` | `evelyn` | 伊芙琳 / Evelyn | 女 | `spar` | 48 / 480 / 240 / +22 / 16 | `-10` / `evil` | `guide` | 迷雾海魅惑女船长；飒爽不羁、亦正亦邪，对魔典兴致勃勃。 |
+| `scar_harbor` | `scar_fisherman` | 码头渔夫 / Harbor Fisherman | 男 | 无 | 10 / 110 / 0 / +3 / 0 | `0` / `neutral` | `field_care` | 朴实健谈，晒着渔网闲聊潮汐变化与海蚀遗迹传来的怪声。 |
+| `scar_lighthouse` | `scar_lamp_keeper` | 添油灯塔仆役 / Lighthouse Keeper | 男 | 无 | 14 / 130 / 50 / +4 / 2 | `0` / `neutral` | `check_assist` (`int`) | 说话慢悠悠，守着旋转魔法灯火讲起海雾最浓时的奇景。 |
+| `scar_lighthouse` | `serena` | 瑟琳娜 / Serena | 女 | `spar` | 52 / 500 / 300 / +24 / 18 | `+50` / `neutral` | `spar_partner` | 空灵迷雾魔女；神秘温柔、常念香草与星象箴言，宿命重逢（彩蛋）。 |
+| `scar_cove` | `cassius` | 卡修斯 / Cassius | 男 | `spar` | 54 / 530 / 300 / +25 / 19 | `-15` / `evil` | `spar_partner` | 独步迷雾海的传奇流亡剑豪；寡言危险、剑气森寒，不问正邪，唯独敬重能接下他三剑的强者。 |
+| `scar_ruins` | `scar_ruin_scholar` | 拓碑老学者 / Relic Scholar | 男 | `spar` | 20 / 170 / 120 / +6 / 4 | `0` / `neutral` | `check_assist` (`int`) | 戴着单边镜临摹残破星图，喃喃自语这处海蚀遗迹绝非寻常建筑。 |

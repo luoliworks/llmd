@@ -60,6 +60,7 @@ test("Static data templates: counts, bilingual anchors, symmetric exits, and cro
 
   for (const npc of world.npcs) {
     assert.ok(npc.name.zh && npc.name.en);
+    assert.ok(npc.gender === "male" || npc.gender === "female", `npc ${npc.id} gender`);
     assert.ok(world.roomsById[npc.room_id], `npc ${npc.id} room exists`);
     assert.equal(typeof npc.recruitable, "boolean", `npc ${npc.id} recruitable boolean`);
     assert.equal(typeof npc.capturable, "boolean", `npc ${npc.id} capturable boolean`);

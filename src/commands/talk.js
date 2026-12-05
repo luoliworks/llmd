@@ -342,6 +342,7 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
     data = {
       npc_id: npcId,
       npc_name: npcName,
+      gender: tpl.gender ?? "male",
       voice: tpl.voice[lang] ?? tpl.voice.zh,
       affinity: npcState.affinity,
       affinity_tier: tier,

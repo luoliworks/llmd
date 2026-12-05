@@ -31,6 +31,7 @@ function serializeRoomData(room, save, worldData, lang) {
         npcs.push({
           id: npcId,
           name: getNpcName(npcState, tpl, lang),
+          gender: tpl.gender ?? "male",
           affinity: aff,
           affinity_tier: getAffinityTier(aff),
           allowed_modes: tpl.allowed_modes,
@@ -122,6 +123,7 @@ export function handleLook({ args, save, worldData, activeSlot }) {
           type: "npc",
           id: targetId,
           name: getNpcName(npcState, tpl, lang),
+          gender: tpl?.gender ?? "male",
           voice: tpl.voice[lang] ?? tpl.voice.zh,
           membership: npcState.membership,
           hp: npcState.hp,
@@ -168,6 +170,7 @@ export function handleLook({ args, save, worldData, activeSlot }) {
         type: "npc",
         id: targetId,
         name: getNpcName(npcState, tpl, lang),
+        gender: tpl.gender ?? "male",
         voice: tpl.voice[lang] ?? tpl.voice.zh,
         allowed_modes: tpl.allowed_modes,
         hp: npcState.hp,
@@ -340,6 +343,7 @@ export function handleStatus({ save, worldData, activeSlot }) {
     context: buildContext(save, worldData),
     data: {
       name: player.name,
+      gender: player.gender ?? "male",
       alignment: player.alignment ?? 0,
       alignment_label: getAlignmentLabel(player.alignment ?? 0, lang),
       attrs: { ...player.attrs },

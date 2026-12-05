@@ -120,6 +120,7 @@
 // npcs.json 核心 Boss NPC 单项示例（含 v0.7.5 向性/捕获/偏好/Flag 字段）
 {
   "id": "bandit_boss",
+  "gender": "male",
   "name": { "zh": "独眼刀客", "en": "One-Eyed Saber Bandit" },
   "room_id": "temple",
   "allowed_modes": ["kill"],
@@ -148,6 +149,7 @@
 // npcs.json 可刷新杂兵克隆与氛围 NPC 示例（v0.7.5）
 {
   "id": "ca_storyteller",
+  "gender": "male",
   "role": "ambient",
   "name": { "zh": "茶棚说书人", "en": "Teahouse Storyteller" },
   "room_id": "ca_square",

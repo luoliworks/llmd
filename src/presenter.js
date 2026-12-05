@@ -50,6 +50,7 @@ export function buildHud(save, worldData) {
 
   return {
     player_name: player.name,
+    player_gender: player.gender ?? "male",
     region_name: regionName,
     room_name: scrollName ?? roomName,
     time: formatVirtualTime(world.time, lang, timeFormat, regionTheme),
@@ -138,6 +139,7 @@ export function buildContext(save, worldData, { projection = "full" } = {}) {
       const card = {
         id: npcId,
         name: getNpcName(npcState, tpl, lang),
+        gender: tpl?.gender ?? "male",
         zone: npcState.membership,
         affinity: npcState.affinity ?? 0,
         obedience: npcState.membership === "scroll_prison" ? (npcState.obedience ?? 30) : null,
@@ -157,6 +159,7 @@ export function buildContext(save, worldData, { projection = "full" } = {}) {
         otherRoster.push({
           id: npcId,
           name: getNpcName(npcState, tpl, lang),
+          gender: tpl?.gender ?? "male",
           zone,
           affinity: npcState.affinity ?? 0,
           obedience: zone === "scroll_prison" ? (npcState.obedience ?? 30) : null,
@@ -199,6 +202,7 @@ export function buildContext(save, worldData, { projection = "full" } = {}) {
         const card = {
           id: npcId,
           name: getNpcName(npcState, tpl, lang),
+          gender: tpl.gender ?? "male",
           affinity: aff,
           affinity_tier: getAffinityTier(aff),
         };
@@ -247,6 +251,7 @@ export function buildContext(save, worldData, { projection = "full" } = {}) {
     const card = {
       id: npcId,
       name: getNpcName(npcState, tpl, lang),
+      gender: tpl?.gender ?? "male",
       hp: npcState.hp,
       hp_max: npcState.hp_max,
       neili: npcState.neili,

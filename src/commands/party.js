@@ -21,6 +21,7 @@ function formatRosterEntry(id, state, world, worldData, lang) {
   return {
     id,
     name: getNpcName(state, tpl, lang),
+    gender: tpl?.gender ?? "male",
     membership: state.membership ?? "world_room",
     hp: state.hp,
     hp_max: state.hp_max,

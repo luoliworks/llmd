@@ -31,7 +31,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "female"
   },
   {
     "id": "xiaoer",
@@ -69,7 +70,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "shopkeeper",
@@ -104,7 +106,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "master_lin",
@@ -145,7 +148,8 @@
     "initial_affinity": 0,
     "alignment_tag": "righteous",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "thug",
@@ -207,7 +211,8 @@
         "zh": "醉眼恶少",
         "en": "Bleary-Eyed Punk"
       }
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "bandit_boss",
@@ -262,7 +267,8 @@
     "fav_items": [
       "ration",
       "iron_sword"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ca_storyteller",
@@ -297,7 +303,8 @@
     "fav_items": [
       "hubing",
       "spiced_tea"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ca_drunkard",
@@ -331,7 +338,8 @@
     "fav_items": [
       "hubing",
       "ration"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ca_hu_merchant",
@@ -363,7 +371,8 @@
     "fav_items": [
       "spiced_tea",
       "hubing"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ca_west_sentry",
@@ -397,7 +406,8 @@
     "fav_items": [
       "ration",
       "jinchuang_yao"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ca_alley_beggar",
@@ -435,7 +445,8 @@
     "fav_items": [
       "hubing",
       "yulu_wan"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ty_silk_broker",
@@ -469,7 +480,8 @@
     ],
     "fav_items": [
       "spiced_tea"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ty_caravan_guide",
@@ -503,7 +515,8 @@
     "fav_items": [
       "spiced_tea",
       "ration"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ty_abacus_clerk",
@@ -538,7 +551,8 @@
     "fav_items": [
       "spiced_tea",
       "hubing"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ty_mercenary_boaster",
@@ -572,7 +586,8 @@
     "fav_items": [
       "knight_greatsword",
       "hubing"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ty_spark_novice",
@@ -606,7 +621,8 @@
     "fav_items": [
       "oak_staff",
       "arcane_elixir"
-    ]
+    ],
+    "gender": "female"
   },
   {
     "id": "ty_west_scout",
@@ -640,7 +656,8 @@
     "fav_items": [
       "spiced_tea",
       "yulu_wan"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "kc_gate_halberdier",
@@ -674,7 +691,8 @@
     "fav_items": [
       "ration",
       "yulu_wan"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "kc_bard",
@@ -709,7 +727,8 @@
     ],
     "fav_items": [
       "spiced_tea"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "kc_quiet_pilgrim",
@@ -741,7 +760,8 @@
     "fav_items": [
       "ration",
       "jinchuang_yao"
-    ]
+    ],
+    "gender": "female"
   },
   {
     "id": "kc_gossip_squire",
@@ -775,7 +795,8 @@
     "fav_items": [
       "knight_greatsword",
       "yulu_wan"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "kc_hooded_drinker",
@@ -812,7 +833,8 @@
     "fav_items": [
       "hubing",
       "arcane_elixir"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "scar_fair_bard",
@@ -846,7 +868,8 @@
     ],
     "fav_items": [
       "spiced_tea"
-    ]
+    ],
+    "gender": "female"
   },
   {
     "id": "scar_herb_sorter",
@@ -878,7 +901,8 @@
     "fav_items": [
       "yulu_wan",
       "jinchuang_yao"
-    ]
+    ],
+    "gender": "female"
   },
   {
     "id": "scar_old_sailor",
@@ -912,7 +936,8 @@
     "fav_items": [
       "ration",
       "hubing"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "scar_fisherman",
@@ -943,7 +968,8 @@
     "trait": "field_care",
     "fav_items": [
       "ration"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "scar_lamp_keeper",
@@ -978,7 +1004,8 @@
     "fav_items": [
       "spiced_tea",
       "jinchuang_yao"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "scar_ruin_scholar",
@@ -1015,7 +1042,8 @@
     "fav_items": [
       "arcane_elixir",
       "spiced_tea"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ca_master_qiu",
@@ -1055,7 +1083,8 @@
     "initial_affinity": 0,
     "alignment_tag": "righteous",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ca_escort_chief",
@@ -1089,7 +1118,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ca_innkeeper",
@@ -1127,7 +1157,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ca_apothecary",
@@ -1163,7 +1194,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ca_blacksmith",
@@ -1194,7 +1226,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ca_desert_raider",
@@ -1256,7 +1289,8 @@
         "zh": "风尘响马",
         "en": "Dust-Cloaked Marauder"
       }
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ca_outlaw_boss",
@@ -1311,7 +1345,8 @@
     "fav_items": [
       "hubing",
       "steel_sword"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "ty_tea_host",
@@ -1343,7 +1378,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ty_guild_elder",
@@ -1377,7 +1413,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ty_archmage_lin",
@@ -1415,7 +1452,8 @@
     "initial_affinity": 0,
     "alignment_tag": "righteous",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "female"
   },
   {
     "id": "ty_merc_captain",
@@ -1457,7 +1495,8 @@
     "initial_affinity": 0,
     "alignment_tag": "righteous",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ty_alchemist",
@@ -1493,7 +1532,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "male"
   },
   {
     "id": "ty_tavern_keeper",
@@ -1531,7 +1571,8 @@
     "initial_affinity": 0,
     "alignment_tag": "neutral",
     "trait": null,
-    "fav_items": []
+    "fav_items": [],
+    "gender": "female"
   },
   {
     "id": "ty_sand_warlord",
@@ -1586,7 +1627,8 @@
     "fav_items": [
       "spiced_tea",
       "knight_greatsword"
-    ]
+    ],
+    "gender": "male"
   },
   {
     "id": "su_xiaowan",
@@ -1621,7 +1663,8 @@
       "en": "A spirited young swordswoman in green; lively, forthright, and an instant friend."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "shen_qinghe",
@@ -1655,7 +1698,8 @@
       "en": "A gentle wandering herbalist; soft-spoken, attentive, and frets over every scratch."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "liu_ruyan",
@@ -1692,7 +1736,8 @@
       "en": "A famed pipa courtesan and hidden-weapon adept; graceful, razor-sharp, and plugged into every rumor."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "leng_yueshuang",
@@ -1725,7 +1770,8 @@
       "en": "An aloof lone swordswoman; terse and frosty on the surface, fiercely loyal beneath."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "yin_hongling",
@@ -1762,7 +1808,8 @@
       "en": "A playful crimson-clad demoness; wickedly teasing, loves stirring trouble, and smitten at first sight."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "ayiguli",
@@ -1795,7 +1842,8 @@
       "en": "A fiery Western Regions scimitar escort; bold, hard-drinking, and master of Silk Road trails."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "luo_xiaoli",
@@ -1828,7 +1876,8 @@
       "en": "An upbeat, scatterbrained alchemy prodigy; blows up cauldrons yet brews miracle vials on a whim."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "cecilia",
@@ -1861,7 +1910,8 @@
       "en": "A noble paladin of the Silver Knights; dignified, upright, and abhors abducting the innocent."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "vivian",
@@ -1894,7 +1944,8 @@
       "en": "A sharp-tongued, prideful spire mage secretly obsessed with eastern Neili theory."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "stella",
@@ -1931,7 +1982,8 @@
       "en": "A languid, lethal shadow assassin twirling twin daggers; respects only strength and coin."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "evelyn",
@@ -1964,7 +2016,8 @@
       "en": "A dashing, roguish Mist Sea captain; untamed and deeply intrigued by the Grimoire."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "serena",
@@ -1997,7 +2050,8 @@
       "en": "An ethereal witch of the sea mist; gentle, prophetic, and bound by a fated reunion."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "female"
   },
   {
     "id": "huo_liancheng",
@@ -2031,7 +2085,8 @@
       "en": "A veteran desert saber wanderer guarding the Silk Road for years; hearty, honorable, and versed in every western trail."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "male"
   },
   {
     "id": "garand",
@@ -2064,7 +2119,8 @@
       "en": "A retired blademaster of the Silver Knights; gray-bearded, steadfast as stone, bound by oaths and quick to shield allies."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "male"
   },
   {
     "id": "aldric",
@@ -2101,7 +2157,8 @@
       "en": "Chief Astral Arcanist of the Mage Tower; aloof, razor-tongued, and obsessed with planar laws and eastern inner-art origins."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "male"
   },
   {
     "id": "soren",
@@ -2138,7 +2195,8 @@
       "en": "A reclusive runic master bladesmith of the western sea; boisterous, iron-armed, passionate about great blades, and respects grit."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "male"
   },
   {
     "id": "cassius",
@@ -2171,6 +2229,7 @@
       "en": "A legendary exiled blademaster of the Mist Sea; terse, lethal, indifferent to morals, respecting only those who can withstand his blade."
     },
     "rewards": null,
-    "respawn_shichen": null
+    "respawn_shichen": null,
+    "gender": "male"
   }
 ]

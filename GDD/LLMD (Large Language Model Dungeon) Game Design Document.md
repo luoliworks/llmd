@@ -525,7 +525,9 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | `crusader_blade` | 十字斩剑术 | Cross-Slash Blade | 特殊剑法（西方） | `basic_sword` | 60 | 罗兰教官传授；需装备剑；18 级解锁 `perform cross_slash`（32 内力，1.95x + 1 `busy`）。 |
 | `windstep_dodge` | 疾风步 | Zephyr Step | 特殊轻功（西方） | `basic_dodge` | 60 | 罗兰教官传授；西方迅捷身法，上限 60 级。 |
 
-## **6.5 NPC 清单（共 59 名：平安镇 6 名 + 长安 7 名 + 天元城 7 名功能/战斗 + 22 名氛围 NPC + 12 名特色女伴 + 5 名西域/西境高阶男伴）**
+## **6.5 NPC 清单（共 59 名：20 名固定功能与敌对/Boss NPC + 39 名开放世界可结伴人物）**
+
+> 全库 59 名 NPC 均显式配置 `"gender": "male" | "female"`（女 19 名、男 40 名）；主角建档亦支持可选 `--gender <male|female>`（默认 `"male"`）。以下 6.5.1 ~ 6.5.3 仅列出 **20 名固定功能与敌对/Boss NPC**；全部 **39 名开放世界可结伴人物**（不再按性别或旧版“氛围”标签拆表）统一收拢在 [Companions_and_Scroll.md](./Companions_and_Scroll.md) §5 按五城顺序维护。
 
 ### **6.5.1 平安镇核心 NPC（6 名）**
 
@@ -562,34 +564,9 @@ v0.6.1 将单城新手村扩展为**“大世界 + 区域内网格”两层地�
 | `ty_tavern_keeper` | 黑麦老板娘 / Rye Tavern Matron | `ty_tavern` | 禁战（HP 60） | 出售胡饼、西域香茶；好感 ≥10 透露西域关门 Boss 弱点（`tianyuan_intel_known = true`，首次战术检定 DC -2）。 |
 | `ty_sand_warlord` | 大漠魔剑客卡里姆 / Desert Spellblade Karim | `ty_west_gate` | 仅 `kill`（有效 40，HP 480，内力 240，武器 +20，加力 16，留蓝 40） | 天元城阶段 Boss：重斩 1.5x / 回气 +75 HP；击败得 `+320 exp / +260 potential / +180 银两`，置 `tianyuan_crisis_cleared = true` 并永久退场。 |
 
-### **6.5.4 四座新城核心氛围 NPC（22 名 · `src/data/npcs.json`）**
+### **6.5.4 开放世界可结伴人物（共 39 名 · 见 `Companions_and_Scroll.md` §5）**
 
-统一模板约定：`"role": "ambient"`、`allowed_modes` 为 12 名武人/施法者 `["spar"]`、10 名纯市井文职 `[]`（执行 `fight` 返回 `NON_COMBAT_NPC`）、`merchant_items: []`（无商店、无任务）、`recruitable: true`、`capturable: true`、`respawn_shichen: null`，并按人设与城池梯度配置 `effective_level`、`hp_max`、`neili_max`、`weapon_atk`、`default_jiali`、`alignment_tag`、`initial_affinity`、`trait`（及 `assist_skills`）与 `fav_items`（12 名跨五城女伴清单详见 [Companions_and_Scroll.md](./Companions_and_Scroll.md) §5）。
-
-| 城池 | 所在房间 | NPC ID | 中英文名 | `voice`（中 / 英） |
-| :--- | :--- | :--- | :--- | :--- |
-| 长安 | `ca_square` | `ca_storyteller` | 茶棚说书人 / Teahouse Storyteller | 摇扇拍木、抑扬顿挫，专讲关中江湖与终南旧闻（只说书闲聊，不卖货）。 / Rhythmic and theatrical; fans himself while spinning tales of Guanzhong Jianghu and Zhongnan legends (chat only, no wares). |
-| 长安 | `ca_inn` | `ca_drunkard` | 醉仙楼酒客 / Boasting Drinker | 满脸通红、大舌头吹牛，逢人便夸当年单挑山贼的威风。 / Flushed and slurring; boasts loudly to anyone nearby about single-handedly routing mountain bandits. |
-| 长安 | `ca_west_market` | `ca_hu_merchant` | 胡商驼夫 / Caravan Drover | 汉话带着胡音、爽朗豪迈，爱聊西行天元城的沙尘与奇货（只闲聊路况，不卖货）。 / Hearty with a Western accent; loves chatting about desert winds and curios on the road to Tianyuan (chat only, does not trade). |
-| 长安 | `ca_west_gate` | `ca_west_sentry` | 西门老卒 / West Gate Veteran | 眯眼望向西边官道，提醒出城去天元城一定要备足干粮。 / Squints down the western post road; reminds travelers heading to Tianyuan to pack plenty of rations. |
-| 长安 | `ca_back_alley` | `ca_alley_beggar` | 暗巷老乞丐 / Alley Beggar | 缩在墙根晒太阳、眼神精明，偶尔吐露几句含糊的江湖暗语。 / Slouched in a sunny corner with sharp eyes; mutters cryptic Jianghu slang now and then. |
-| 天元城 | `ty_teahouse` | `ty_silk_broker` | 丝绸掮客 / Silk Broker | 精明客套、笑眯眯，边品茶边聊长安与君王城的货价差（只谈行情，不卖货）。 / Shrewd and polite; sips tea while comparing silk prices between Chang'an and King's City (chat only, no trade). |
-| 天元城 | `ty_bazaar` | `ty_caravan_guide` | 丝路驼队向导 / Caravan Guide | 嗓音沙哑、见多识广，爱聊大漠风沙与东西方稀奇物产。 / Raspy-voiced and well-traveled; shares tales of desert storms and East-West rarities. |
-| 天元城 | `ty_exchange` | `ty_abacus_clerk` | 钱庄算盘手 / Exchange Clerk | 噼里啪啦拨着算盘，解释各地银两银币在此如何通用折算。 / Clacks an abacus briskly; explains how eastern taels and western silver coins exchange seamlessly here. |
-| 天元城 | `ty_tavern` | `ty_mercenary_boaster` | 吹牛佣兵 / Boastful Mercenary | 拍着黑麦酒杯大笑，吹嘘自己在西边见过巨龙与火球术。 / Slams his ale mug laughing, bragging about seeing dragons and fireballs out west. |
-| 天元城 | `ty_arcane_hall` | `ty_spark_novice` | 秘术见习生 / Arcane Novice | 盯着漂浮烛火出神，兴奋地讨论东方的“内力”和“魔力”是否同源。 / Stares at floating candles, excitedly debating whether eastern Neili and western Mana share one root. |
-| 天元城 | `ty_west_gate` | `ty_west_scout` | 西域斥候 / Frontier Scout | 披着风沙斗篷、干练警觉，提醒西去君王城路途遥远需备车马。 / Cloaked against the sand and alert; warns that King's City lies far west and favors a carriage. |
-| 君王城 | `kc_east_gate` | `kc_gate_halberdier` | 狮心门戟兵 / Lionheart Halberdier | 站姿笔挺、口吻威严，盘问一句来意后便提醒城内禁斗。 / Ramrod-straight and stern; challenges newcomers briefly before warning against brawling inside the walls. |
-| 君王城 | `kc_royal_square` | `kc_bard` | 广场吟游诗人 / Plaza Bard | 拨弄鲁特琴、辞藻华丽，吟唱白银骑士荣耀与王都八卦。 / Plucks a lute with florid verse, singing of Silver Knight glory and royal gossip. |
-| 君王城 | `kc_cathedral` | `kc_quiet_pilgrim` | 祈祷朝圣者 / Quiet Pilgrim | 语调轻柔虔诚，感叹圣光大教堂的彩绘玻璃能抚平旅途疲惫。 / Soft-spoken and devout; remarks how the stained glass soothes a traveler's weariness. |
-| 君王城 | `kc_inn` | `kc_gossip_squire` | 休假骑士侍从 / Off-Duty Squire | 边啃烤肉边眉飞色舞，热衷八卦骑士团比武与秘法高塔怪事。 / Chewing roast meat excitedly; loves gossiping about knightly tourneys and oddities at the Arcane Spire. |
-| 君王城 | `kc_under_tavern` | `kc_hooded_drinker` | 兜帽酒客 / Hooded Drinker | 压低帽檐、声音沙哑，在阴影里低声聊着暗巷与黑市的风声。 / Hood pulled low, raspy voice; murmurs rumors of dark alleys and black-market whispers. |
-| 斯卡布罗 | `scar_fair` | `scar_fair_bard` | 集市琴师 / Fairground Minstrel | 语气温和带点谜语味，常哼唱关于香芹、鼠尾草、迷迭香与百里香的古谣。 / Gentle and riddling; hums old ballads of parsley, sage, rosemary, and thyme. |
-| 斯卡布罗 | `scar_herb_shop` | `scar_herb_sorter` | 晒草学徒 / Herb-Sorting Apprentice | 满身清香、细声细气，如数家珍地介绍店里晒干的四种招牌香草（只闲聊，不卖货）。 / Fragrant and soft-spoken; proudly describes the shop's four signature dried herbs (chat only, does not sell). |
-| 斯卡布罗 | `scar_inn` | `scar_old_sailor` | 老水手 / Old Sailor | 叼着烟斗、嗓门粗哑，逢人便吹嘘迷雾海的幽灵船与海怪。 / Pipe clenched in teeth, gruff voice; spins tall tales of ghost ships and sea monsters in the mist. |
-| 斯卡布罗 | `scar_harbor` | `scar_fisherman` | 码头渔夫 / Harbor Fisherman | 朴实健谈，晒着渔网闲聊潮汐变化与海蚀遗迹传来的怪声。 / Plainspoken and chatty; mends nets while talking of shifting tides and strange echoes from the ruins. |
-| 斯卡布罗 | `scar_lighthouse` | `scar_lamp_keeper` | 添油灯塔仆役 / Lighthouse Keeper | 说话慢悠悠，守着旋转魔法灯火讲起海雾最浓时的奇景。 / Unhurried and calm; tends the rotating arcane beacon and recalls sights seen in the thickest sea fog. |
-| 斯卡布罗 | `scar_ruins` | `scar_ruin_scholar` | 拓碑老学者 / Relic Scholar | 戴着单边镜临摹残破星图，喃喃自语这处海蚀遗迹绝非寻常建筑。 / Peers through a monocle copying shattered star charts, muttering that these ruins are no ordinary stonework. |
+除上述 20 名固定功能与敌对/Boss NPC 外，其余 **39 名开放世界人物**（平安镇 2 名 + 长安城 8 名 + 天元城 9 名 + 君王城 10 名 + 斯卡布罗 10 名）均配置 `recruitable: true`、`capturable: true` 与完整 `gender` / `alignment_tag` / `trait` / `fav_items` 面板，其中 29 名武人、施法者与特色侠侣开放 `allowed_modes: ["spar"]`，10 名纯市井文职保持 `allowed_modes: []`。完整五城名录统一维护于 [Companions_and_Scroll.md](./Companions_and_Scroll.md) §5。
 
 ## **6.6 核心物品清单（15 类常规物品 + 9 件任务物件；银两为货币字段）**
 

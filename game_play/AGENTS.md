@@ -10,7 +10,7 @@
 
 ## 2. 开局、配点、读档与挂剑重开
 - 新会话第一步**必先执行** `.\llmd.cmd save list`。
-- **尚无存档**：克制武侠口吻请玩家定名号（可选询问 80 点先天四维 `str/int/con/dex`，每项 10~30，默认全 20），调用 `.\llmd.cmd save new [slot_id] --name "<名号>" [--attrs 20,20,20,20] [--lang zh|en]`，自寒舍启程。
+- **尚无存档**：克制武侠口吻请玩家定名号（可选询问性别与 80 点先天四维 `str/int/con/dex`，每项 10~30，默认男性、全 20），调用 `.\llmd.cmd save new [slot_id] --name "<名号>" [--gender male|female] [--attrs 20,20,20,20] [--lang zh|en]`，自寒舍启程。
 - **已有存档**：明确续玩且有激活档则直接 `save load <active_slot>` 结合 `memories` 简述前情；多档未指定则列明名号、语言、地点与时辰供选。
 - **挂剑归隐**：玩家在镇东古井歪脖子树下确认重开时，调用 `.\llmd.cmd save reset --confirm`（内核自动静默备份）。
 
