@@ -12,6 +12,7 @@ import { findInvItem, hasInvItem } from "../inventory.js";
 import { writeMapSvg } from "../map.js";
 import { getPartyMembers } from "../party.js";
 import { buildContext, buildHud, buildTravelRoutesForRoom, maybeGmHint } from "../presenter.js";
+import { getNpcQuestHints } from "../quests.js";
 import { calcPrisonCapacity, getPrisonCount, isEligibleInScroll } from "../scroll.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
@@ -26,6 +27,7 @@ function serializeRoomData(room, save, worldData, lang) {
       const tpl = getNpcTemplate(save.world, npcId, worldData);
       if (tpl) {
         const aff = npcState.affinity ?? 0;
+        const qHints = getNpcQuestHints(save, npcId, worldData, lang, { includeDesc: false });
         npcs.push({
           id: npcId,
           name: getNpcName(npcState, tpl, lang),
@@ -33,6 +35,8 @@ function serializeRoomData(room, save, worldData, lang) {
           affinity_tier: getAffinityTier(aff),
           allowed_modes: tpl.allowed_modes,
           merchant_items: tpl.merchant_items,
+          ...(qHints.available_quests.length > 0 ? { available_quests: qHints.available_quests } : {}),
+          ...(qHints.completable_quests.length > 0 ? { completable_quests: qHints.completable_quests } : {}),
         });
       }
     }
@@ -159,6 +163,7 @@ export function handleLook({ args, save, worldData, activeSlot }) {
       const tpl = getNpcTemplate(save.world, targetId, worldData);
       const aff = npcState.affinity ?? 0;
       const tier = getAffinityTier(aff);
+      const qHints = getNpcQuestHints(save, targetId, worldData, lang, { includeDesc: true });
       data = {
         type: "npc",
         id: targetId,
@@ -173,6 +178,8 @@ export function handleLook({ args, save, worldData, activeSlot }) {
         affinity_tier: tier,
         affinity_tier_label: getAffinityTierLabel(tier, lang),
         merchant_items: tpl.merchant_items,
+        ...(qHints.available_quests.length > 0 ? { available_quests: qHints.available_quests } : {}),
+        ...(qHints.completable_quests.length > 0 ? { completable_quests: qHints.completable_quests } : {}),
       };
     } else {
       const onGround = (save.world.ground_items?.[room.id] || []).includes(targetId);

@@ -5,6 +5,7 @@ import { hasInvItem } from "./inventory.js";
 import { renderAsciiMap } from "./map.js";
 import { formatMemoryTime } from "./memories.js";
 import { getMembersByZone, getPartyMembers, hasPartyTrait } from "./party.js";
+import { getNpcQuestHints } from "./quests.js";
 import { sanitizeSpotlight } from "./scroll.js";
 import { formatVirtualTime } from "./time.js";
 
@@ -203,6 +204,13 @@ export function buildContext(save, worldData, { projection = "full" } = {}) {
         };
         if (!isMinimal) {
           card.voice = tpl?.voice?.[lang] ?? tpl?.voice?.zh ?? "";
+          const qHints = getNpcQuestHints(save, npcId, worldData, lang, { includeDesc: false });
+          if (qHints.available_quests.length > 0) {
+            card.available_quests = qHints.available_quests;
+          }
+          if (qHints.completable_quests.length > 0) {
+            card.completable_quests = qHints.completable_quests;
+          }
         }
         roomNpcs.push(card);
       }

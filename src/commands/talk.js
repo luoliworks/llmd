@@ -18,25 +18,7 @@ import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { touchSpotlight } from "../scroll.js";
 import { persistSave } from "../storage.js";
 import { advanceTime, createEmptyTalkAffinityDaily, KE_PER_DAY } from "../time.js";
-
-function findCompletableQuestsAtNpc(save, npcId, worldData) {
-  const active = save.world.quests?.active || [];
-  const matches = [];
-  for (const q of active) {
-    const tpl = worldData.questsById[q.id];
-    if (!tpl) continue;
-    if (tpl.type === "deliver_item" && npcId === q.recipient && hasInvItem(save.player, tpl.item_id)) {
-      matches.push({ active: q, tpl });
-    } else if (
-      (tpl.type === "find_item" || tpl.type === "fetch_action") &&
-      npcId === tpl.giver &&
-      hasInvItem(save.player, tpl.item_id)
-    ) {
-      matches.push({ active: q, tpl });
-    }
-  }
-  return matches;
-}
+import { findCompletableQuestsAtNpc, getNpcQuestHints } from "../quests.js";
 
 function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
   const events = [];
@@ -356,6 +338,7 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
     }
 
     const tier = getAffinityTier(npcState.affinity);
+    const qHints = getNpcQuestHints(save, npcId, worldData, lang, { includeDesc: true });
     data = {
       npc_id: npcId,
       npc_name: npcName,
@@ -368,6 +351,8 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
       affinity_hint: affinityHint,
       learned_skills: learnedSkills,
       ...(teachRefused ? { teach_refused: true } : {}),
+      ...(qHints.available_quests.length > 0 ? { available_quests: qHints.available_quests } : {}),
+      ...(qHints.completable_quests.length > 0 ? { completable_quests: qHints.completable_quests } : {}),
       boss_defeated_celebration: Boolean(save.world.flags?.boss_defeated),
     };
   }
