@@ -18,3 +18,15 @@ export const IMAGE_DIR = process.env.LLMD_IMAGE_DIR
   : path.join(GAME_PLAY_DIR, "image");
 export const MAP_SVG_PATH = path.join(IMAGE_DIR, "map.svg");
 export const WORLD_MAP_SVG_PATH = path.join(IMAGE_DIR, "world_map.svg");
+
+export function resolveLogDir(env = process.env) {
+  if (env.LLMD_LOG_DIR) {
+    return path.resolve(env.LLMD_LOG_DIR);
+  }
+  if (env.LLMD_LLMD_DIR) {
+    return path.join(path.resolve(env.LLMD_LLMD_DIR), "log");
+  }
+  return path.join(ROOT_DIR, "log");
+}
+
+export const LOG_DIR = resolveLogDir();

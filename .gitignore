@@ -162,3 +162,7 @@ game_play/.llmd/backups/
 game_play/.llmd/active.json
 game_play/image/map.svg
 
+# LLMD CLI command execution logs
+log/*
+!log/.gitkeep
+
