@@ -6,7 +6,7 @@
 - **Windows**：`game_play/llmd.cmd`（`@chcp 65001 >nul` + `@node "%~dp0..\src\index.js" %*`），统一以 `.\llmd.cmd` 调用。
 - **macOS / Linux**：`game_play/llmd`（LF 换行，`exec node "$(dirname "$0")/../src/index.js" "$@"`），统一以 `./llmd` 调用。
 - **UTF-8 安全通道**：含自由文本命令支持 `--stdin`，Windows 配合 PowerShell 单引号 here-string，macOS/Linux 配合 Bash heredoc。
-- **自包含目录与宪章预算**：所有运行时状态收敛于 `game_play/.llmd/`（`config.json`、`active.json`、`saves/`、`backups/`）；动态舆图输出于 `game_play/image/map.svg` 与 `game_play/image/world_map.svg`；`game_play/game_master.md` 控制在 `8KB / 8192 字节` 以内（覆盖 26 指令与 5 份指南）。
+- **自包含目录与宪章预算**：所有运行时状态收敛于 `game_play/.llmd/`（`config.json`、`active.json`、`saves/`、`backups/`）；动态舆图输出于 `game_play/image/map.svg` 与 `game_play/image/world_map.svg`；`game_play/AGENTS.md`（由 `CLAUDE.md` / `GEMINI.md` 通过 `@./AGENTS.md` 导入桥接）控制在 `8KB / 8192 字节` 以内（覆盖 26 指令与 5 份指南）。
 
 ## 2. 存档模块化 Schema（`game_play/.llmd/`）
 - `active.json`：`{"active_slot": "<slot_id>|null"}`。

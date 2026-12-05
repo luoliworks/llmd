@@ -40,10 +40,11 @@ after(() => {
 });
 
 test("Case 1: Sandbox isolation, multi-entry files, 80-pt attrs, path traversal, auto slot ID, cold save list", () => {
-  for (const f of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "game_master.md"]) {
+  for (const f of ["AGENTS.md", "CLAUDE.md", "GEMINI.md"]) {
     assert.ok(fs.existsSync(path.join(GAME_PLAY_DIR, f)), `${f} exists in game_play/`);
   }
-  const gmText = fs.readFileSync(path.join(GAME_PLAY_DIR, "game_master.md"), "utf8");
+  assert.equal(fs.existsSync(path.join(GAME_PLAY_DIR, "game_master.md")), false);
+  const gmText = fs.readFileSync(path.join(GAME_PLAY_DIR, "AGENTS.md"), "utf8");
   assert.ok(gmText.includes("严禁输出"));
 
   const cold = runCmd(["save", "list"]);

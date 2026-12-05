@@ -11,5 +11,5 @@
 
 ## 仓库关联文件
 - **精简工程速查（`docs/`）**：[GDD.md](../docs/GDD.md) · [TECH_SPEC.md](../docs/TECH_SPEC.md) · [CONTENT.md](../docs/CONTENT.md)
-- **GM 宪章与多端入口**：[game_master.md](../game_play/game_master.md) · [AGENTS.md](../game_play/AGENTS.md)
+- **GM 宪章与多端入口**：[AGENTS.md](../game_play/AGENTS.md)（含 [CLAUDE.md](../game_play/CLAUDE.md) / [GEMINI.md](../game_play/GEMINI.md) `@./AGENTS.md` 导入桥接）
 - **版本变更记录**：[CHANGELOG.md](../CHANGELOG.md)

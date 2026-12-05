@@ -57,7 +57,7 @@ LLMD（Large Language Model Dungeon）是一款单机武侠文字 RPG，旨在�
   * **macOS / Linux（Bash / Zsh）**：统一调用 `./llmd`（赋予 `chmod +x`），脚本内部使用 `exec node "$(dirname "$0")/../src/index.js" "$@"`。  
 * **中文编码与特殊字符安全通道**：  
   * 内核统一以 UTF-8 编码读写 stdin / stdout。  
-  * 为防止 `cmd.exe` 解析英文双引号 `"` 或 `% & | ^ !` 导致参数截断，凡含自由文本的命令（`memory add`、`save new` 等）均支持 `--stdin` 开关（从标准输入直接读取 UTF-8 文本）；同时在 `game_master.md` 中引导 GM 优先使用中文全角引号""并避免在 CLI 参数中使用上述特殊符号。  
+  * 为防止 `cmd.exe` 解析英文双引号 `"` 或 `% & | ^ !` 导致参数截断，凡含自由文本的命令（`memory add`、`save new` 等）均支持 `--stdin` 开关（从标准输入直接读取 UTF-8 文本）；同时在 `game_play/AGENTS.md` 中引导 GM 优先使用中文全角引号""并避免在 CLI 参数中使用上述特殊符号。  
   * **安全传参实操**：使用 `--stdin` 时，Windows 须配合 PowerShell 单引号 here-string（`@'...'@ | .\llmd.cmd ... --stdin`），macOS/Linux 配合 Bash heredoc，避免使用 `cmd.exe` 的 `echo` 管道（`echo` 在进入管道前仍会触发特殊符号解析）。
 
 ```
@@ -89,10 +89,9 @@ LLMD/                                   # 项目根目录（开发工作区，�
 │       └── guides.json                 # guide {topic} 对应的规则细则文本（5 大主题）
 ├── test/                               # 自动化单元与验收测试套件
 └── game_play/                          # 游玩工作区（AI Agent 游玩时唯一允许打开的目录）
-    ├── AGENTS.md                       # 通用 Coding Agent 自动加载入口
-    ├── CLAUDE.md                       # Claude Code 自动加载入口（与 AGENTS.md 同内容）
-    ├── GEMINI.md                       # Gemini 客户端自动加载入口（与 AGENTS.md 同内容）
-    ├── game_master.md                  # 核心 GM 宪章（单文件双语适配，控制在 8KB / 8192 字节以内）
+    ├── AGENTS.md                       # 核心 GM 宪章与通用 Coding Agent 自动加载入口（单文件双语适配，控制在 8KB / 8192 字节以内）
+    ├── CLAUDE.md                       # Claude Code 自动加载桥接入口（@./AGENTS.md 导入）
+    ├── GEMINI.md                       # Gemini 客户端自动加载桥接入口（@./AGENTS.md 导入）
     ├── llmd.cmd                        # Windows 平台唯一合法 CLI 入口（PowerShell/cmd 均用 .\llmd.cmd）
     ├── llmd                            # macOS/Linux 平台唯一合法 CLI 可执行入口（./llmd）
     ├── image/                          # 视觉媒体目录
@@ -113,7 +112,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 
 # **2.2 全局配置文件 game\_play/.llmd/config.json 规范**
 
-配置文件位于 `game_play/.llmd/config.json`，供人类玩家或开发者灵活控制默认语言及"严谨规则模式 / 自由沙盒模式"（`game_master.md` 严禁 AI Agent 直接读取或修改 `.llmd/` 下任何文件）：
+配置文件位于 `game_play/.llmd/config.json`，供人类玩家或开发者灵活控制默认语言及"严谨规则模式 / 自由沙盒模式"（`game_play/AGENTS.md` 严禁 AI Agent 直接读取或修改 `.llmd/` 下任何文件）：
 
 ```
 {
@@ -150,7 +149,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 
 # **2.3 防剧透与防越权机制（分阶段解耦 \+ 软错误协议）**
 
-* **分阶段解耦策略**：Demo 阶段保持明文 `src/` 结构便于快速迭代，依靠工作区边界、`game_master.md` 红线约束与自解释 CLI 防止越权；后续分发版可直接将 `src/`（连同 `src/data/`）编译打包为独立可执行文件放入 `game_play/`，实现彻底防剧透与单目录绿色便携。  
+* **分阶段解耦策略**：Demo 阶段保持明文 `src/` 结构便于快速迭代，依靠工作区边界、`game_play/AGENTS.md` 红线约束与自解释 CLI 防止越权；后续分发版可直接将 `src/`（连同 `src/data/`）编译打包为独立可执行文件放入 `game_play/`，实现彻底防剧透与单目录绿色便携。  
 * **软错误协议（Soft Error Protocol）**：所有游戏内合法拒绝与参数错误（见第 7.3 节完整错误码枚举表），**一律返回退出码 0**，并在 JSON 中返回 `ok: false`、清晰的 `error.code`、`error.reason` 与 `error.usage_hint`，彻底压制 Coding Agent 见报错就查源码"修 Bug"的条件反射。仅未捕获的系统级异常返回非零退出码。
 
 # **3\. 数据持久化与多存档管理规格**
@@ -186,7 +185,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 
 # **3.4 新游戏冷启动与续玩交互流程**
 
-1. **开局探查**：新会话启动后，兼容客户端自动读取 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` 并加载 `game_master.md`（其余客户端由兜底口令触发），AI 第一步固定执行 `.\llmd.cmd save list`。  
+1. **开局探查**：新会话启动后，兼容客户端自动加载 `game_play/AGENTS.md`（或经 `CLAUDE.md` / `GEMINI.md` 通过 `@./AGENTS.md` 内联导入，其余客户端由兜底口令触发），AI 第一步固定执行 `.\llmd.cmd save list`。  
 2. **尚无存档**：若玩家用英文开场，AI 直接以英文沟通并建档附加 `--lang en`。AI 以克制武侠口吻请玩家定下名号（并可选询问是否自定义臂力/悟性/根骨/身法 80 点天赋，未提则默认均衡 20），调用 `.\llmd.cmd save new [slot_id] --name "<名号>" [--attrs ...] [--lang zh/en]`，自寒舍展开序幕。  
 3. **已有存档**：  
    * 若玩家明确续玩且 `active_slot` 有效，直接调用 `.\llmd.cmd save load {active_slot}`，依据返回的 `lang`、`hud`、`context` 与自动注入的 `memories` 简述前情并立即续玩。  
@@ -291,7 +290,7 @@ LLMD/                                   # 项目根目录（开发工作区，�
 | **动态舆图**（`map.svg` \+ `ascii_map`） | **内核按语言重绘** | `map.svg` 与 `context.ascii_map` 均按当前 `lang` 实时生成；SVG 支持英文长名自动加宽或双行折行排版。 |
 | **战报、事件与软记忆** | **LLM 跨语言直译** | 内核不维护双语长文本剧情库；结构化事件与 `memories.json` 由 AI Agent 按当前 `lang` 直接演绎。 |
 | **通信信封与历法** | **显式传递 lang** | JSON 顶层固定返回 `"lang"`（`"zh"` / `"en"`），同步输出对应语言的 `hud.room_name` 与含刻位的 `hud.time`。 |
-| **GM 宪章**（`game_master.md`） | **单份宪章适配** | 单份宪章严格跟随 JSON `"lang"`，内置双语 HUD 范例与 Wuxiaworld 译风锚定表。 |
+| **GM 宪章**（`game_play/AGENTS.md`） | **单份宪章适配** | 单份宪章严格跟随 JSON `"lang"`，内置双语 HUD 范例与 Wuxiaworld 译风锚定表。 |
 
 # **5.2 存档级语言隔离与局内无缝切换**
 
@@ -776,8 +775,7 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 
 # **8.1 多客户端入口与模块化 GM 宪章**
 
-* **多客户端自动加载入口（game\_play/AGENTS.md、CLAUDE.md、GEMINI.md）**：放置三份内容完全一致的 3 行入口文件，覆盖主流 Coding Agent 自动加载约定，要求开局必读 `game_master.md` 且严禁窥探脚本源码、`.llmd/` 与 `../`。  
-* **核心宪章（game\_play/game\_master.md，控制在 8KB / 8192 字节以内）**：采用清晰 5 大板块结构：  
+* **多客户端自动加载与核心宪章（`game_play/AGENTS.md`，控制在 8KB / 8192 字节以内；`CLAUDE.md` / `GEMINI.md` 为 2 行 `@./AGENTS.md` 导入桥接）**：将完整 GM 宪章直接收敛于 `game_play/AGENTS.md` 作为唯一真源（避免长对话 `/compact` 压缩丢规则），`CLAUDE.md` 与 `GEMINI.md` 通过 `@./AGENTS.md` 原生内联导入；采用清晰 5 大板块结构：  
   1. **绝对红线与安全传参**：唯一入口 `.\llmd.cmd` / `./llmd`，严禁读写 `.llmd/` 与上级目录，严格遵守软错误纪律；长文本优先使用全角引号或 `--stdin`（配合 PowerShell 单引号 here-string / Bash heredoc）。  
   2. **开局、配点、读档与挂剑重开**：开局先 `save list`，引导留名号与可选四维配点，歪脖子树仅以"挂剑归隐"触发 `save reset --confirm`。  
   3. **语言跟随、区域文风与单货币异名**：严格跟随 JSON `"lang"` 与 `context.region_theme` 自动切换叙事笔法——`wuxia` 保持克制白描武侠风（英文用 Wuxiaworld 拼音风），`crossroads` 呈现丝路东西交汇感，`western_fantasy` 切换为冷峻剑与魔法奇幻风；`silver` 在 `wuxia`/`crossroads` 称“银两 / Silver taels”，在 `western_fantasy` 称“银币 / Silver coins”；`spirit_scroll` 随区域切为「山河百灵卷」/「回响魔典」；明确固定功能 NPC 与可结伴氛围/女伴 NPC 的交互边界。  
@@ -787,13 +785,13 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 # **8.2 视觉媒体双轨呈现（ascii\_map 默认 \+ map.svg / world\_map.svg）**
 
 * 每次移动、城际旅行、开档、读档、重置或切语，内核采用**数据驱动渲染器**按当前 `region_id` 过滤房间并从 `exits` 推导连线，同步刷新局部 `game_play/image/map.svg` 与世界 `game_play/image/world_map.svg`（`world` 指令仅刷新 `world_map.svg` 而不覆盖 `map.svg`；删去当前激活档时同步清理两张 SVG）。  
-* **默认展示策略**：`game_master.md` 默认一律以代码块原样输出 `context.ascii_map`（中文不超过 72 列确保 80 列终端零折行；英文按区域网格稳定输出对应行数：平安镇 5 行、四座大城 9 行），确保在所有 CLI 客户端稳定显示；仅当玩家明确要求查看矢量图时，可提示在编辑器中打开 `./image/map.svg` 或 `./image/world_map.svg`。
+* **默认展示策略**：`game_play/AGENTS.md` 默认一律以代码块原样输出 `context.ascii_map`（中文不超过 72 列确保 80 列终端零折行；英文按区域网格稳定输出对应行数：平安镇 5 行、四座大城 9 行），确保在所有 CLI 客户端稳定显示；仅当玩家明确要求查看矢量图时，可提示在编辑器中打开 `./image/map.svg` 或 `./image/world_map.svg`。
 
 # **9\. 验收清单与后续演进方向**
 
 # **9.1 核心验收用例（T1～T30，共 30 条）**
 
-1. **沙箱隔离、多入口加载与四维配点验收**：在工作区仅打开 `game_play/`，验证自动加载 `game_master.md` 且写入 `.llmd/` 无沙箱越权拦截；`save new` 测试自定义 80 点四维、路径穿越字符拦截（返回 `INVALID_ARGS`）与省略 `slot_id` 自动生成，验证冷启动 `save list` 的 `data` 载荷与 `hud: null`，验证新版 HUD（30 两、精力/饱食）且无 1/2/3 菜单。  
+1. **沙箱隔离、多入口加载与四维配点验收**：在工作区仅打开 `game_play/`，验证自动加载 `AGENTS.md`（及 `CLAUDE.md` / `GEMINI.md` `@./AGENTS.md` 桥接）且写入 `.llmd/` 无沙箱越权拦截；`save new` 测试自定义 80 点四维、路径穿越字符拦截（返回 `INVALID_ARGS`）与省略 `slot_id` 自动生成，验证冷启动 `save list` 的 `data` 载荷与 `hud: null`，验证新版 HUD（30 两、精力/饱食）且无 1/2/3 菜单。  
 2. **Windows PowerShell 编码与特殊字符安全通道验收**：在 Windows PowerShell 7（及配置 UTF-8 的 5.1）下以 `.\llmd.cmd` 运行，通过单引号 here-string 管道测试含中文与英文引号/特殊字符的 `memory add --stdin` 与 `--name`，确认无乱码、无截断且 JSON 合法。  
 3. **10 房能力矩阵、双轨舆图与水壶/商店分工验收**：遍历 10 房验证 `map.svg` 与 5 行带连线 `ascii_map` 同步更新；验证武馆买剑、客栈买干粮、药铺专卖金创药及 50% 回收；验证 `use water_flask`（饱食 ≥21 时仅回 \+5 精力不涨饱食）与 `--refill` 灌满，且麻绳/水壶不可售。  
 4. **日常微任务并发、跨日与好感收益闭环验收**：验证同时接取多条不同微任务（同 ID 限 1 项）、跨日保留任务物、交付时计次（针线包 1 次/日、送药 3 次/日、打水 3 次/日）与同 NPC 优先交付冲突消歧；刷好感 ≥10 验证药铺 8 折、普通 `talk` 触发张阿婆赠粮与店小二破庙弱点一次性 DC \-2。  
@@ -837,5 +835,5 @@ v0.6.3 新增天元城 4 类常规物品与 3 件任务物件：`oak_staff`（�
 - **同伴结伴、善恶向性与山河百灵卷系统**：已拆分为独立文档 [Companions_and_Scroll.md](./Companions_and_Scroll.md)，详见 [GDD/README.md](./README.md)。
 - **核心数值公式与静态 Schema**：已拆分为独立文档 [Formulas_and_Schema.md](./Formulas_and_Schema.md)（原附录 A / B），详见 [GDD/README.md](./README.md)。
 - **版本变更记录**：统一维护于根目录 [`CHANGELOG.md`](../CHANGELOG.md)。
-- **仓库实时落地文件**：[`game_play/AGENTS.md`](../game_play/AGENTS.md)、[`game_play/game_master.md`](../game_play/game_master.md)、[`README.md`](../README.md)、[`README.en.md`](../README.en.md)、[`README.zh.md`](../README.zh.md)。
+- **仓库实时落地文件**：[`game_play/AGENTS.md`](../game_play/AGENTS.md)、[`game_play/CLAUDE.md`](../game_play/CLAUDE.md)、[`game_play/GEMINI.md`](../game_play/GEMINI.md)、[`README.md`](../README.md)、[`README.en.md`](../README.en.md)、[`README.zh.md`](../README.zh.md)。
 

@@ -357,6 +357,6 @@ test("T30: IN_SCROLL locks, scroll_scene 2+2 LRU spotlight, minimal projection, 
   assert.equal(bagAlley.context.npcs.find((n) => n.id === "granny_zhang")?.voice, undefined);
 
   // Charter <= 8192 bytes
-  const gmBytes = fs.statSync(path.join(GAME_PLAY_DIR, "game_master.md")).size;
-  assert.ok(gmBytes <= 8192, `game_master.md (${gmBytes}B) <= 8192B`);
+  const gmBytes = fs.statSync(path.join(GAME_PLAY_DIR, "AGENTS.md")).size;
+  assert.ok(gmBytes <= 8192, `AGENTS.md (${gmBytes}B) <= 8192B`);
 });
