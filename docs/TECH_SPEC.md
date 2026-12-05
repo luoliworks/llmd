@@ -39,7 +39,7 @@
   "debug": null
 }
 ```
-无激活存档时 `hud` 与 `context` 为 `null`，`lang` 回退为 `config.default_language`。`world` 命令在 `data.regions` 中仅返回已发现及相邻迷雾区域，并在 `data.world_ascii_map` / `data.world_image_ref` 提供防剧透世界概览。`in_scroll` 模式下挂载 `context.scroll_scene`（`spotlight` <= 4、`other_roster`、`scene_hook`），`bag`/`jiali`/`enable`/`train`/`use`/`rest` 等纯数值指令采用 `projection: "minimal"` 省略队友与画卷 `voice`/记忆。
+无激活存档时 `hud` 与 `context` 为 `null`，`lang` 回退为 `config.default_language`。`world` 命令在 `data.regions` 中仅返回已发现及相邻迷雾区域，并在 `data.world_ascii_map` / `data.world_image_ref` 提供防剧透世界概览。`in_scroll` 模式下挂载 `context.scroll_scene`（`spotlight` <= 4、`other_roster`、`scene_hook`），`bag`/`jiali`/`enable`/`train`/`use`/`rest` 等纯数值指令采用 `projection: "minimal"` 省略在场 NPC、队友与画卷 `voice`/记忆。
 
 - **打水/取泉类任务与上下文提示（`fetch_action`：`fetch_water` / `ca_draw_spring` / `ty_brew_tea`）**：
   - `talk <npc> quest` 接取时，`data.quest` 与 `quest_accepted` 事件均附带 `name`、`item_id`、`desc` 及 `action_hint: "take <item_id>"`。
