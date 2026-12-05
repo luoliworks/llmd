@@ -10,9 +10,9 @@ import { formatVirtualTime } from "./time.js";
 
 export function getGmHint(lang = "zh") {
   if (lang === "en") {
-    return "Keep the single-line top HUD, never output 1/2/3 choice menus, and never leak internal IDs or dice formulas.";
+    return "Keep the single-line top HUD, bold real interactive NPC names (**Name**) while never bolding ambient_hints crowd, never output 1/2/3 choice menus, and never leak internal IDs or dice formulas.";
   }
-  return "保持顶部单行 HUD，严禁输出 1/2/3 选项菜单，严禁泄露内部 ID 与骰子明细。";
+  return "保持顶部单行 HUD，可交互实体 NPC 名字用粗体（**名字**）标出、背景路人绝不加粗，严禁输出 1/2/3 选项菜单，严禁泄露内部 ID 与骰子明细。";
 }
 
 export function maybeGmHint(player, config, { force = false, lang = "zh" } = {}) {
