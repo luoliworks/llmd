@@ -23,7 +23,7 @@
 1. Open `LLMD/game_play/` as your workspace in your AI Coding Agent.
 2. **Clients supporting `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`**: Send **Start game** (or **开始游戏**). The Agent loads the charter automatically and guides you into the Jianghu.
 3. **Fallback prompt**: If your client does not auto-load entry files, start with:
-   > Please read `game_master.md` first and start the game.
+   > Please read `AGENTS.md` first and start the game.
 
 ### 3. Smooth Play: Auto-Approve `llmd` in Your Agent Allowlist (Recommended)
 To avoid approval popups on every turn, allowlist only the game CLI prefix in your Agent client:
@@ -76,8 +76,8 @@ LLMD/
 │   └── CONTENT.md
 ├── src/                              # Kernel source code & read-only templates (src/data/)
 └── game_play/                        # Play workspace (the only folder opened by the Agent)
-    ├── AGENTS.md / CLAUDE.md / GEMINI.md
-    ├── game_master.md                # Core GM charter
+    ├── AGENTS.md                     # Core GM charter (single source of truth)
+    ├── CLAUDE.md / GEMINI.md         # @./AGENTS.md import bridges
     ├── llmd.cmd / llmd               # Cross-platform CLI entrypoints
     ├── image/                        # Dynamic map.svg
     └── .llmd/                        # Self-contained config, saves/, and automatic backups

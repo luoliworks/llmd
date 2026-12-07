@@ -1,14 +1,16 @@
 import { handlePlayerDefeatedRescued, resolveNpcStrike } from "../combat.js";
+import { getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { calcEffectiveLevel } from "../formulas.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { hasCheckAssistBonus } from "../party.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
 
 const DIFF_DC = Object.freeze({ easy: 10, normal: 14, hard: 18 });
 const VALID_TACTICS = new Set(["ambush", "impaired", "unbalanced"]);
-const SLOT_ATTR = Object.freeze({ force: "con", sword: "str", dodge: "dex" });
+const SLOT_ATTR = Object.freeze({ force: "con", sword: "str", dodge: "dex", magic: "int" });
 const PURE_ATTRS = new Set(["str", "int", "con", "dex"]);
 
 function resolveSkillCheck(player, skillArg, worldData) {
@@ -16,7 +18,7 @@ function resolveSkillCheck(player, skillArg, worldData) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       "Missing --skill for 'check'.",
-      "Use: check --skill <str|int|con|dex|force|sword|dodge|skill_id> --diff <easy|normal|hard>"
+      "Use: check --skill <str|int|con|dex|force|sword|dodge|magic|skill_id> --diff <easy|normal|hard>"
     );
   }
   if (PURE_ATTRS.has(skillArg)) {
@@ -24,18 +26,19 @@ function resolveSkillCheck(player, skillArg, worldData) {
     return {
       mod: Math.floor((val - 10) / 2),
       physical: skillArg !== "int",
+      attr: skillArg,
     };
   }
   if (SLOT_ATTR[skillArg]) {
     const attr = SLOT_ATTR[skillArg];
     const mod = Math.floor((player.attrs[attr] - 10) / 2) + Math.floor(calcEffectiveLevel(player, skillArg) / 5);
-    return { mod, physical: true };
+    return { mod, physical: true, attr };
   }
   const tpl = worldData.skillsById[skillArg];
   if (tpl) {
-    const attr = tpl.attr ?? SLOT_ATTR[tpl.slot] ?? "dex";
+    const attr = tpl.scaling_attr ?? tpl.attr ?? SLOT_ATTR[tpl.slot] ?? "dex";
     const mod = Math.floor((player.attrs[attr] - 10) / 2) + Math.floor(calcEffectiveLevel(player, tpl.slot) / 5);
-    return { mod, physical: true };
+    return { mod, physical: true, attr };
   }
   throw new SoftError(
     ERROR_CODES.INVALID_ARGS,
@@ -72,6 +75,14 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
   const hasTarget = flags.target !== undefined;
   const hasTactic = flags.tactic !== undefined;
 
+  if (save.world.active_scroll && (hasTarget || hasTactic)) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Tactical checks (--target --tactic) are forbidden while inside the scroll.",
+      "Use 'scroll close' first, or run a narrative check without --target/--tactic."
+    );
+  }
+
   if (inCombat) {
     if (!hasTarget || !hasTactic) {
       throw new SoftError(
@@ -103,7 +114,9 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
     );
   }
 
-  const { mod, physical } = resolveSkillCheck(player, flags.skill, worldData);
+  const { mod: baseMod, physical, attr } = resolveSkillCheck(player, flags.skill, worldData);
+  const assistBonus = hasCheckAssistBonus(save.world, flags.skill, attr, worldData) ? 2 : 0;
+  const mod = baseMod + assistBonus;
   if (physical && player.stats.jingli <= 0) {
     throw new SoftError(
       ERROR_CODES.INSUFFICIENT_RESOURCE,
@@ -145,8 +158,8 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
       );
     }
     targetNpc = save.world.npcs?.[flags.target];
-    targetTpl = worldData.npcsById[flags.target];
-    if (!targetNpc || !targetTpl || !targetNpc.alive || targetNpc.room_id !== player.room_id) {
+    targetTpl = getNpcTemplate(save.world, flags.target, worldData);
+    if (!isNpcInWorldRoom(targetNpc, player.room_id) || !targetTpl) {
       throw new SoftError(
         ERROR_CODES.ENTITY_NOT_FOUND,
         `Target '${flags.target}' is not present here.`,
@@ -293,8 +306,9 @@ export function handleCheck({ flags, save, worldData, config, rng, activeSlot })
       target: flags.target ?? null,
       tactic,
       intel_bonus_applied: intelApplied,
+      assist_bonus: assistBonus,
     },
     gmHint: maybeGmHint(player, config, { lang }),
-    debug: config.debug_mode ? { check: { roll, mod, total, dc } } : null,
+    debug: config.debug_mode ? { check: { roll, mod, total, dc, assist_bonus: assistBonus } } : null,
   });
 }

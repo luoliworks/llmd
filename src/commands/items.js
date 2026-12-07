@@ -3,6 +3,7 @@ import {
   AFFINITY_RESENTFUL_THRESHOLD,
   getAffinityTier,
 } from "../affinity.js";
+import { getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import {
   grantMasterLinDailySpar,
   handlePlayerDefeatedRescued,
@@ -19,8 +20,8 @@ import { advanceTime } from "../time.js";
 function findRoomMerchant(save, worldData) {
   const roomId = save.player.room_id;
   for (const [npcId, npcState] of Object.entries(save.world.npcs || {})) {
-    if (npcState.alive && npcState.room_id === roomId) {
-      const tpl = worldData.npcsById[npcId];
+    if (isNpcInWorldRoom(npcState, roomId)) {
+      const tpl = getNpcTemplate(save.world, npcId, worldData);
       if (tpl && Array.isArray(tpl.merchant_items) && tpl.merchant_items.length > 0) {
         return { npcId, npcState, tpl };
       }
@@ -57,11 +58,25 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
 
   const itemTpl = worldData.itemsById[itemId];
   const inCombat = Boolean(save.world.active_combat);
+  if (save.world.active_combat?.combat_scene === "scroll_spar") {
+    throw new SoftError(
+      ERROR_CODES.IN_COMBAT,
+      `Cannot use '${itemId}' during an illusion scroll spar.`,
+      "Finish or flee the scroll spar first."
+    );
+  }
   if (inCombat && (!itemTpl?.usable_in_combat || flags.refill)) {
     throw new SoftError(
       ERROR_CODES.IN_COMBAT,
       `Cannot use '${itemId}' during combat.`,
       "Only combat-usable healing items (e.g. jinchuang_yao, yulu_wan) are allowed during combat."
+    );
+  }
+  if (flags.refill && save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot refill water_flask while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -89,7 +104,15 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
       );
     }
     invItem.charges = 3;
-    const events = [];
+    if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
+    );
+  }
+
+  const events = [];
     const timeRes = advanceTime(save.world, player, 1, { inCombat: false, worldData });
     events.push(...timeRes.events);
     player.turn_count = (player.turn_count ?? 0) + 1;
@@ -120,6 +143,14 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
       ERROR_CODES.ENTITY_NOT_FOUND,
       `Item '${itemId}' is not in your bag.`,
       "Run: bag"
+    );
+  }
+
+  if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
     );
   }
 
@@ -242,7 +273,7 @@ export function handleUse({ args, flags, save, worldData, config, rng, activeSlo
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     events,
     data,
     gmHint: maybeGmHint(player, config, { lang }),
@@ -257,6 +288,13 @@ export function handleTake({ args, save, worldData, config, activeSlot }) {
       "Finish or flee combat first."
     );
   }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot pick up world items while inside the scroll.",
+      "Use 'scroll close' first."
+    );
+  }
 
   const itemId = args[0];
   if (!itemId) {
@@ -269,6 +307,14 @@ export function handleTake({ args, save, worldData, config, activeSlot }) {
 
   const lang = save.meta.lang === "en" ? "en" : "zh";
   const player = save.player;
+  if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
+    );
+  }
+
   const events = [];
 
   const fetchQuestTpl = worldData.quests.find((q) => q.type === "fetch_action" && q.item_id === itemId);
@@ -340,6 +386,13 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
       ERROR_CODES.IN_COMBAT,
       "Cannot trade while in combat.",
       "Finish or flee combat first."
+    );
+  }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot trade with outside merchants while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -421,6 +474,14 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
     );
   }
 
+  if (itemId === "spirit_scroll") {
+    throw new SoftError(
+      ERROR_CODES.INVALID_ARGS,
+      "The Spirit Scroll cannot be used directly with 'use'.",
+      "Use: scroll open"
+    );
+  }
+
   const events = [];
   let data;
 
@@ -493,7 +554,7 @@ export function handleTrade({ args, save, worldData, config, activeSlot }) {
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     events,
     data,
     gmHint: maybeGmHint(player, config, { lang }),

@@ -35,16 +35,17 @@ after(() => {
   fs.rmSync(TEST_TMP, { recursive: true, force: true });
 });
 
-test("GM charter and multi-client entrypoints exist and respect 6KB limit", () => {
+test("GM charter and multi-client entrypoints exist and respect 8KB limit", () => {
   const agents = fs.readFileSync(path.join(GAME_PLAY_DIR, "AGENTS.md"), "utf8");
   const claude = fs.readFileSync(path.join(GAME_PLAY_DIR, "CLAUDE.md"), "utf8");
   const gemini = fs.readFileSync(path.join(GAME_PLAY_DIR, "GEMINI.md"), "utf8");
-  assert.equal(agents, claude);
-  assert.equal(agents, gemini);
-  assert.ok(agents.includes("game_master.md"));
+  assert.equal(claude, gemini);
+  assert.ok(claude.includes("@./AGENTS.md"));
+  assert.ok(agents.includes("严禁输出"));
+  assert.equal(fs.existsSync(path.join(GAME_PLAY_DIR, "game_master.md")), false);
 
-  const gmBytes = fs.statSync(path.join(GAME_PLAY_DIR, "game_master.md")).size;
-  assert.ok(gmBytes > 1000 && gmBytes <= 6144, `game_master.md size (${gmBytes}B) must be <= 6144B`);
+  const gmBytes = fs.statSync(path.join(GAME_PLAY_DIR, "AGENTS.md")).size;
+  assert.ok(gmBytes > 1000 && gmBytes <= 8192, `AGENTS.md size (${gmBytes}B) must be <= 8192B`);
 });
 
 test("9-room traversal, look, status, bag, shops, water_flask, and undroppable items", () => {
@@ -136,6 +137,20 @@ test("9-room traversal, look, status, bag, shops, water_flask, and undroppable i
   assert.equal(drinkLow.ok, true);
   assert.equal(drinkLow.hud.food, 21);
   assert.equal(drinkLow.data.food_gained, 4);
+
+  // Inn catalog includes ration, osmanthus_cake, roast_chicken; buy & eat roast_chicken
+  const innList = runCmd(["trade", "list"]);
+  assert.equal(innList.ok, true);
+  assert.deepEqual(
+    innList.data.catalog.map((i) => i.id),
+    ["ration", "osmanthus_cake", "roast_chicken"]
+  );
+  const buyChicken = runCmd(["trade", "buy", "roast_chicken"]);
+  assert.equal(buyChicken.ok, true);
+  const eatChicken = runCmd(["use", "roast_chicken"]);
+  assert.equal(eatChicken.ok, true);
+  assert.equal(eatChicken.data.food_gained, 79);
+  assert.equal(eatChicken.hud.food, 100);
 });
 
 test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", () => {
@@ -199,9 +214,26 @@ test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", ()
   // Go to alley
   runCmd(["go", "south"]); // square
   runCmd(["go", "south"]); // dojo
-  runCmd(["go", "east"]); // alley
+  const goAlley = runCmd(["go", "east"]); // alley
+
+  // Before accepting find_sewing_kit: full context, look, and ordinary talk expose available_quests; minimal omits it
+  const grannyCtxCard = goAlley.context.npcs.find((n) => n.id === "granny_zhang");
+  assert.ok(grannyCtxCard?.available_quests?.some((q) => q.id === "find_sewing_kit"));
+  if (herbRecipient === "granny_zhang") {
+    assert.ok(grannyCtxCard.completable_quests?.some((q) => q.id === "deliver_herbs"));
+  } else {
+    assert.equal(grannyCtxCard.completable_quests, undefined);
+  }
+
+  const lookGranny = runCmd(["look", "granny_zhang"]);
+  assert.ok(lookGranny.data.available_quests?.some((q) => q.id === "find_sewing_kit" && q.desc));
+  const talkGrannyPre = runCmd(["talk", "granny_zhang"]);
+  assert.ok(talkGrannyPre.data.available_quests?.some((q) => q.id === "find_sewing_kit" && q.desc));
+  const bagAlley = runCmd(["bag"]);
+  assert.equal(bagAlley.context.npcs.find((n) => n.id === "granny_zhang")?.available_quests, undefined);
 
   if (herbRecipient === "granny_zhang") {
+    assert.ok(lookGranny.data.completable_quests?.some((q) => q.id === "deliver_herbs"));
     // Priority turn-in: talk granny_zhang quest turns in deliver_herbs BEFORE accepting find_sewing_kit
     const turnHerb = runCmd(["talk", "granny_zhang", "quest"]);
     assert.equal(turnHerb.ok, true);
@@ -209,6 +241,8 @@ test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", ()
     assert.equal(turnHerb.data.quest_id, "deliver_herbs");
   } else {
     runCmd(["go", "west"]); // dojo
+    const lookLin = runCmd(["look", "master_lin"]);
+    assert.ok(lookLin.data.completable_quests?.some((q) => q.id === "deliver_herbs"));
     const turnHerb = runCmd(["talk", "master_lin", "quest"]);
     assert.equal(turnHerb.ok, true);
     assert.equal(turnHerb.data.quest_id, "deliver_herbs");
@@ -218,6 +252,8 @@ test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", ()
   const accSew = runCmd(["talk", "granny_zhang", "quest"]);
   assert.equal(accSew.ok, true);
   assert.equal(accSew.data.quest_action, "accepted");
+  assert.equal(accSew.context.npcs.find((n) => n.id === "granny_zhang")?.available_quests, undefined);
+  assert.equal(accSew.context.npcs.find((n) => n.id === "granny_zhang")?.completable_quests, undefined);
   const spawnRoom = accSew.data.quest.spawn_room;
   assert.ok(["square", "well", "inn"].includes(spawnRoom));
 
@@ -236,9 +272,18 @@ test("3 micro-quests concurrent, priority turn-in, and affinity >= 10 perks", ()
   sAlley.world.npcs.shopkeeper.affinity = 10;
   persistSave("t3_play", sAlley, ["player", "world"]);
 
+  const lookAlleyReady = runCmd(["look"]);
+  assert.ok(
+    lookAlleyReady.context.npcs
+      .find((n) => n.id === "granny_zhang")
+      ?.completable_quests?.some((q) => q.id === "find_sewing_kit")
+  );
+
   const turnSew = runCmd(["talk", "granny_zhang", "quest"]);
   assert.equal(turnSew.ok, true);
   assert.equal(turnSew.data.quest_id, "find_sewing_kit");
+  assert.equal(turnSew.context.npcs.find((n) => n.id === "granny_zhang")?.available_quests, undefined);
+  assert.equal(turnSew.context.npcs.find((n) => n.id === "granny_zhang")?.completable_quests, undefined);
 
   // Ordinary talk granny_zhang -> daily ration gift
   const grannyGift = runCmd(["talk", "granny_zhang"]);

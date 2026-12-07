@@ -66,39 +66,28 @@ test.beforeEach(() => {
   fs.rmSync(TEST_IMAGE_DIR, { recursive: true, force: true });
 });
 
-test("T12: 0.5.1->0.6.1 save migration, boss_defeated lock, and 5-city travel", () => {
-  assert.equal(runCmd(["save", "new", "t12", "--name", "行者"]).ok, true);
+test("T12: Legacy 0.6.3 save rejection/bypass, boss_defeated lock, and 5-city travel", () => {
+  assert.equal(runCmd(["save", "new", "t12_old", "--name", "旧档行者"]).ok, true);
 
-  // Downgrade save to 0.5.1 shape (remove region_id, time_format, explored_regions, and ambient NPCs)
-  const meta = readSlotJson("t12", "meta");
-  meta.schema_version = "0.5.1";
-  delete meta.region_id;
-  delete meta.time_format;
-  writeSlotJson("t12", "meta", meta);
+  // Downgrade save to 0.6.3
+  const meta = readSlotJson("t12_old", "meta");
+  meta.schema_version = "0.6.3";
+  writeSlotJson("t12_old", "meta", meta);
 
-  const player = readSlotJson("t12", "player");
-  delete player.explored_regions;
-  writeSlotJson("t12", "player", player);
-
-  const world = readSlotJson("t12", "world");
-  for (const id of Object.keys(world.npcs)) {
-    if (/^(ca|ty|kc|scar)_/.test(id)) delete world.npcs[id];
-  }
-  writeSlotJson("t12", "world", world);
-
-  // save list tolerates legacy meta and triggers migration
+  // save list bypasses loadSave() and marks compatible: false
   const listRes = runCmd(["save", "list"]);
   assert.equal(listRes.ok, true);
-  assert.equal(listRes.data.saves[0].region_id, "pingan");
+  assert.equal(listRes.data.saves[0].compatible, false);
+  assert.equal(listRes.data.saves[0].schema_version, "0.6.3");
 
-  const migratedMeta = readSlotJson("t12", "meta");
-  const migratedPlayer = readSlotJson("t12", "player");
-  const migratedWorld = readSlotJson("t12", "world");
-  assert.equal(migratedMeta.schema_version, "0.6.3");
-  assert.equal(migratedMeta.region_id, "pingan");
-  assert.equal(migratedMeta.time_format, "shichen");
-  assert.deepEqual(migratedPlayer.explored_regions, ["pingan"]);
-  assert.equal(Object.keys(migratedWorld.npcs).length, loadWorldData().npcs.length);
+  // load / copy / reset reject legacy save with SAVE_VERSION_INCOMPATIBLE
+  assert.equal(runCmd(["save", "load", "t12_old"]).error.code, "SAVE_VERSION_INCOMPATIBLE");
+  assert.equal(runCmd(["save", "copy", "t12_old", "t12_copy"]).error.code, "SAVE_VERSION_INCOMPATIBLE");
+  assert.equal(runCmd(["save", "reset", "--confirm"]).error.code, "SAVE_VERSION_INCOMPATIBLE");
+
+  // save delete and save new still work even while active.json points to legacy save
+  assert.equal(runCmd(["save", "delete", "t12_old", "--confirm"]).ok, true);
+  assert.equal(runCmd(["save", "new", "t12", "--name", "行者"]).ok, true);
 
   // Move to road via west_street; try go west at road (hints travel changan), try travel changan before boss_defeated
   assert.equal(runCmd(["go", "west"]).ok, true); // alley
@@ -216,9 +205,12 @@ test("T13: World fog-of-war anti-spoiler, dual SVG lifecycle, 56-room symmetry, 
   assert.equal(fs.existsSync(path.join(TEST_IMAGE_DIR, "map.svg")), true);
   assert.equal(fs.existsSync(path.join(TEST_IMAGE_DIR, "world_map.svg")), true);
 
-  // Ambient NPCs: 22 new, all support look/talk and reject fight with NON_COMBAT_NPC
+  // Ambient NPCs: 22 total (10 civilian allowed_modes: [], 12 martial/caster allowed_modes: ["spar"])
   const ambientNpcs = worldData.npcs.filter((n) => n.role === "ambient");
   assert.equal(ambientNpcs.length, 22);
+  assert.equal(ambientNpcs.filter((n) => n.allowed_modes.length === 0).length, 10);
+  assert.equal(ambientNpcs.filter((n) => n.allowed_modes.length === 1 && n.allowed_modes[0] === "spar").length, 12);
+
   const p = readSlotJson("t13", "player");
   p.room_id = "ca_square";
   writeSlotJson("t13", "player", p);
@@ -227,6 +219,23 @@ test("T13: World fog-of-war anti-spoiler, dual SVG lifecycle, 56-room symmetry, 
   const fightAmb = runCmd(["fight", "ca_storyteller"]);
   assert.equal(fightAmb.ok, false);
   assert.equal(fightAmb.error.code, "NON_COMBAT_NPC");
+
+  // Martial/caster ambient NPC supports spar and rejects kill
+  const pSpar = readSlotJson("t13", "player");
+  pSpar.room_id = "ca_west_gate";
+  writeSlotJson("t13", "player", pSpar);
+  const killSentry = runCmd(["fight", "ca_west_sentry", "--mode", "kill"]);
+  assert.equal(killSentry.ok, false);
+  assert.equal(killSentry.error.code, "COMBAT_MODE_FORBIDDEN");
+  const sparSentry = runCmd(["fight", "ca_west_sentry", "--mode", "spar", "--seed", "7"]);
+  assert.equal(sparSentry.ok, true);
+  let inCombat = Boolean(sparSentry.context.active_combat);
+  for (let i = 0; i < 10 && inCombat; i += 1) {
+    const fleeRes = runCmd(["fight", "ca_west_sentry", "--action", "flee", "--seed", String(20 + i)]);
+    assert.equal(fleeRes.ok, true);
+    inCombat = Boolean(fleeRes.context.active_combat);
+  }
+  assert.equal(inCombat, false);
 
   // Delete active save cleans up both SVGs
   assert.equal(runCmd(["save", "delete", "t13", "--confirm"]).ok, true);

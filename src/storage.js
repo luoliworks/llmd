@@ -1,10 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getNpcTemplate } from "./data.js";
 import { ACTIVE_PATH, BACKUPS_DIR, LLMD_DIR, SAVES_DIR } from "./paths.js";
 import { ERROR_CODES, SoftError } from "./errors.js";
 import { calcHpMax, calcJingliMax } from "./formulas.js";
 import { createEmptySandboxUsage, createEmptyTalkAffinityDaily, createInitialTime, KE_PER_DAY } from "./time.js";
 
+export const CURRENT_SCHEMA_VERSION = "0.7.5";
 const SLOT_ID_REGEX = /^[a-zA-Z0-9_-]{1,32}$/;
 
 export function writeJsonAtomic(filePath, data) {
@@ -95,103 +97,41 @@ export function validateSlotId(rawSlotId, { allowAutoGenerate = false } = {}) {
   );
 }
 
-function createNpcState(npc) {
+function createNpcState(npc, worldData = null) {
   return {
+    template_id: npc.id,
+    custom_name: null,
+    origin_room_id: npc.room_id,
+    origin_region_id: worldData?.roomsById?.[npc.room_id]?.region_id ?? "pingan",
+    membership: "world_room",
     room_id: npc.room_id,
     hp: npc.hp_max,
     hp_max: npc.hp_max,
     neili: npc.neili_max,
     neili_max: npc.neili_max,
     alive: true,
-    affinity: 0,
+    affinity: npc.initial_affinity ?? 0,
+    obedience: null,
+    personal_bond: false,
     respawn_at_ke: null,
     alerted: false,
     daily_spar_done: false,
     daily_gift_done: false,
+    daily_player_gift_done: false,
+    daily_capture_locked: false,
     tactical_debuff: null,
   };
 }
 
-/**
- * Idempotently migrate a loaded save (e.g., 0.5.1 -> 0.6.1) and populate any missing template NPCs.
- */
-export function migrateSaveIfNeeded(slotId, save, { worldData = null, config = null } = {}) {
-  let metaDirty = false;
-  let playerDirty = false;
-  let worldDirty = false;
-
-  const derivedRegionId =
-    (worldData?.roomsById?.[save.player?.room_id]?.region_id) ??
-    save.meta?.region_id ??
-    "pingan";
-
-  if (save.meta.region_id !== derivedRegionId) {
-    save.meta.region_id = derivedRegionId;
-    metaDirty = true;
+export function readSaveMeta(slotId) {
+  if (!saveExists(slotId)) {
+    return null;
   }
-  if (!save.meta.time_format) {
-    save.meta.time_format = config?.default_time_format ?? "shichen";
-    metaDirty = true;
-  }
-  if (!Array.isArray(save.player.explored_regions) || save.player.explored_regions.length === 0) {
-    save.player.explored_regions = [derivedRegionId];
-    playerDirty = true;
-  } else if (!save.player.explored_regions.includes(derivedRegionId)) {
-    save.player.explored_regions.push(derivedRegionId);
-    playerDirty = true;
-  }
-
-  if (worldData?.npcs) {
-    if (!save.world.npcs) save.world.npcs = {};
-    for (const npc of worldData.npcs) {
-      if (!save.world.npcs[npc.id]) {
-        save.world.npcs[npc.id] = createNpcState(npc);
-        worldDirty = true;
-      }
-    }
-  }
-
-  if (save.player?.enabled && save.player.enabled.magic === undefined) {
-    save.player.enabled.magic = null;
-    playerDirty = true;
-  }
-
-  if (save.meta.schema_version !== "0.6.3") {
-    save.meta.schema_version = "0.6.3";
-    metaDirty = true;
-  }
-
-  if (!save.world.flags) save.world.flags = {};
-  for (const flagKey of [
-    "boss_defeated",
-    "temple_intel_known",
-    "temple_intel_used",
-    "changan_intel_known",
-    "changan_intel_used",
-    "changan_crisis_cleared",
-    "tianyuan_intel_known",
-    "tianyuan_intel_used",
-    "tianyuan_crisis_cleared",
-  ]) {
-    if (save.world.flags[flagKey] === undefined) {
-      save.world.flags[flagKey] = false;
-      worldDirty = true;
-    }
-  }
-
-  if (!save.world.talk_affinity_daily) {
-    const dayIndex = Math.floor((save.world.time?.total_ke ?? 0) / KE_PER_DAY);
-    save.world.talk_affinity_daily = createEmptyTalkAffinityDaily(dayIndex);
-    worldDirty = true;
-  }
-
-  if (metaDirty || playerDirty || worldDirty) {
-    const modules = ["meta"];
-    if (playerDirty) modules.push("player");
-    if (worldDirty) modules.push("world");
-    persistSave(slotId, save, modules, worldData);
-  }
-  return save;
+  const meta = readJsonFile(path.join(slotDir(slotId), "meta.json"));
+  return {
+    meta,
+    compatible: meta?.schema_version === CURRENT_SCHEMA_VERSION,
+  };
 }
 
 export function loadSave(slotId, { worldData = null, config = null } = {}) {
@@ -203,13 +143,31 @@ export function loadSave(slotId, { worldData = null, config = null } = {}) {
     );
   }
   const dir = slotDir(slotId);
+  const meta = readJsonFile(path.join(dir, "meta.json"));
+  if (meta?.schema_version !== CURRENT_SCHEMA_VERSION) {
+    throw new SoftError(
+      ERROR_CODES.SAVE_VERSION_INCOMPATIBLE,
+      `Save slot '${slotId}' uses incompatible schema version '${meta?.schema_version ?? "unknown"}' (requires ${CURRENT_SCHEMA_VERSION}).`,
+      "Create a new save with: save new [slot_id] --name \"<name>\" or delete the old slot with: save delete <slot_id> --confirm"
+    );
+  }
   const save = {
-    meta: readJsonFile(path.join(dir, "meta.json")),
+    meta,
     player: readJsonFile(path.join(dir, "player.json")),
     world: readJsonFile(path.join(dir, "world.json")),
     memories: readJsonFile(path.join(dir, "memories.json")),
   };
-  return migrateSaveIfNeeded(slotId, save, { worldData, config });
+  if (!save.player.gender) {
+    save.player.gender = "male";
+  }
+  if (worldData?.npcs && save.world?.npcs) {
+    for (const npc of worldData.npcs) {
+      if (!save.world.npcs[npc.id]) {
+        save.world.npcs[npc.id] = createNpcState(npc, worldData);
+      }
+    }
+  }
+  return save;
 }
 
 export function persistSave(slotId, save, modules = ["meta", "player", "world", "memories"], worldData = null) {
@@ -226,6 +184,7 @@ export function persistSave(slotId, save, modules = ["meta", "player", "world", 
   save.meta.virtual_time = { ...save.world.time };
   save.meta.exp = save.player.exp;
   save.meta.player_name = save.player.name;
+  save.meta.player_gender = save.player.gender ?? "male";
 
   const set = new Set(modules);
   if (set.has("player")) writeJsonAtomic(path.join(dir, "player.json"), save.player);
@@ -249,8 +208,9 @@ export function backupSaveSlot(slotId) {
   return backupDir;
 }
 
-export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat = "shichen", worldData }) {
+export function createInitialSave({ slotId, playerName, gender = "male", attrs, lang, timeFormat = "shichen", worldData }) {
   const nowIso = new Date().toISOString();
+  const normalizedGender = gender === "female" ? "female" : "male";
   const initialTime = createInitialTime();
   const neiliMax = 30;
   const hpMax = calcHpMax(attrs.con, neiliMax);
@@ -258,12 +218,14 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
 
   const npcs = {};
   for (const npc of worldData.npcs) {
-    npcs[npc.id] = createNpcState(npc);
+    npcs[npc.id] = createNpcState(npc, worldData);
   }
 
   const player = {
     name: playerName,
+    gender: normalizedGender,
     room_id: "home",
+    alignment: 0,
     attrs: { ...attrs },
     stats: {
       hp: hpMax,
@@ -294,6 +256,7 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
       { id: "ration", qty: 2 },
       { id: "hemp_rope", qty: 1, undroppable: true },
       { id: "water_flask", qty: 1, charges: 3, undroppable: true },
+      { id: "spirit_scroll", qty: 1, undroppable: true },
     ],
     explored_rooms: ["home"],
     explored_regions: ["pingan"],
@@ -304,6 +267,16 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
     time: initialTime,
     npcs,
     active_combat: null,
+    active_scroll: null,
+    party: {
+      combat_ally_id: null,
+      stance: "assist",
+    },
+    scroll: {
+      daily_spar_reward_done: false,
+      daily_alignment_templates: [],
+      clone_seq: {},
+    },
     quests: {
       active: [],
       quests_daily_usage: {},
@@ -325,9 +298,10 @@ export function createInitialSave({ slotId, playerName, attrs, lang, timeFormat 
   };
 
   const meta = {
-    schema_version: "0.6.3",
+    schema_version: CURRENT_SCHEMA_VERSION,
     slot_id: slotId,
     player_name: playerName,
+    player_gender: normalizedGender,
     lang,
     time_format: timeFormat,
     region_id: "pingan",

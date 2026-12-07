@@ -93,6 +93,7 @@ export function handleEventEffect({ flags, save, worldData, config, activeSlot }
 
   let affNpc = null;
   let affDelta = 0;
+  let affEntry = null;
   if (flags.affinity !== undefined) {
     const parts = String(flags.affinity).split(":");
     if (parts.length !== 2) {
@@ -103,11 +104,23 @@ export function handleEventEffect({ flags, save, worldData, config, activeSlot }
     if (!save.world.npcs?.[affNpc]) {
       throw new SoftError(ERROR_CODES.ENTITY_NOT_FOUND, `Unknown NPC '${affNpc}'.`);
     }
-    const prevUsed = usage.affinity_by_npc?.[affNpc] ?? 0;
-    if (prevUsed + Math.abs(affDelta) > caps.max_affinity_change) {
+    const rawEntry = usage.affinity_by_npc?.[affNpc];
+    affEntry =
+      rawEntry && typeof rawEntry === "object"
+        ? { gain: rawEntry.gain ?? 0, loss: rawEntry.loss ?? 0 }
+        : { gain: 0, loss: 0 };
+    const maxGain = caps.max_affinity_gain ?? 8;
+    const maxLoss = caps.max_affinity_loss ?? 15;
+    if (affDelta > 0 && affEntry.gain + affDelta > maxGain) {
       throw new SoftError(
         ERROR_CODES.SANDBOX_CAP_EXCEEDED,
-        `Daily affinity change cap (${caps.max_affinity_change}) exceeded for '${affNpc}'.`
+        `Daily affinity gain cap (${maxGain}) exceeded for '${affNpc}'.`
+      );
+    }
+    if (affDelta < 0 && affEntry.loss + Math.abs(affDelta) > maxLoss) {
+      throw new SoftError(
+        ERROR_CODES.SANDBOX_CAP_EXCEEDED,
+        `Daily affinity loss cap (${maxLoss}) exceeded for '${affNpc}'.`
       );
     }
   }
@@ -149,7 +162,12 @@ export function handleEventEffect({ flags, save, worldData, config, activeSlot }
   if (affNpc && affDelta !== 0) {
     const res = adjustNpcAffinity(save.world.npcs[affNpc], affDelta);
     if (!usage.affinity_by_npc) usage.affinity_by_npc = {};
-    usage.affinity_by_npc[affNpc] = (usage.affinity_by_npc[affNpc] ?? 0) + Math.abs(res.appliedDelta);
+    if (res.appliedDelta > 0) {
+      affEntry.gain += res.appliedDelta;
+    } else if (res.appliedDelta < 0) {
+      affEntry.loss += Math.abs(res.appliedDelta);
+    }
+    usage.affinity_by_npc[affNpc] = affEntry;
   }
   if (flagKey) {
     save.world.flags[flagKey] = flagVal;

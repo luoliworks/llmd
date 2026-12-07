@@ -1,5 +1,6 @@
 import {
   adjustNpcAffinity,
+  adjustPlayerAlignment,
   AFFINITY_RESENTFUL_THRESHOLD,
   getAffinityDeltaHint,
   getAffinityTier,
@@ -8,32 +9,16 @@ import {
   TALK_AFFINITY_MIN_DELTA,
   TALK_DAILY_AFFINITY_CAP,
 } from "../affinity.js";
+import { getNpcName, getNpcTemplate, isNpcInWorldRoom } from "../data.js";
 import { buildSuccessEnvelope } from "../envelope.js";
 import { ERROR_CODES, EVENT_TYPES, SoftError } from "../errors.js";
 import { addInvItem, hasInvItem, removeInvItem } from "../inventory.js";
 import { addMemoryEntry } from "../memories.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { touchSpotlight } from "../scroll.js";
 import { persistSave } from "../storage.js";
 import { advanceTime, createEmptyTalkAffinityDaily, KE_PER_DAY } from "../time.js";
-
-function findCompletableQuestsAtNpc(save, npcId, worldData) {
-  const active = save.world.quests?.active || [];
-  const matches = [];
-  for (const q of active) {
-    const tpl = worldData.questsById[q.id];
-    if (!tpl) continue;
-    if (tpl.type === "deliver_item" && npcId === q.recipient && hasInvItem(save.player, tpl.item_id)) {
-      matches.push({ active: q, tpl });
-    } else if (
-      (tpl.type === "find_item" || tpl.type === "fetch_action") &&
-      npcId === tpl.giver &&
-      hasInvItem(save.player, tpl.item_id)
-    ) {
-      matches.push({ active: q, tpl });
-    }
-  }
-  return matches;
-}
+import { findCompletableQuestsAtNpc, getNpcQuestHints } from "../quests.js";
 
 function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
   const events = [];
@@ -62,6 +47,7 @@ function handleQuestTalk({ save, npcId, questFilter, worldData, rng, lang }) {
     save.player.exp += tpl.rewards.exp;
     save.player.potential += tpl.rewards.potential;
     save.player.silver += tpl.rewards.silver;
+    adjustPlayerAlignment(save.player, 2);
 
     if (save.world.npcs[tpl.giver]) {
       adjustNpcAffinity(save.world.npcs[tpl.giver], 2);
@@ -207,8 +193,14 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
   }
 
   const npcState = save.world.npcs?.[npcId];
-  const tpl = worldData.npcsById[npcId];
-  if (!npcState || !tpl || !npcState.alive || npcState.room_id !== save.player.room_id) {
+  const tpl = getNpcTemplate(save.world, npcId, worldData);
+  const membership = npcState?.membership ?? "world_room";
+  const inScroll = Boolean(save.world.active_scroll);
+  const validOutside = isNpcInWorldRoom(npcState, save.player.room_id) || membership === "party";
+  const validInScroll =
+    Boolean(npcState) &&
+    (membership === "party" || membership === "scroll_prison" || membership === "scroll_guest");
+  if (!npcState || !tpl || !(inScroll ? validInScroll : validOutside)) {
     throw new SoftError(
       ERROR_CODES.ENTITY_NOT_FOUND,
       `NPC '${npcId}' is not present here.`,
@@ -217,13 +209,20 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
   }
 
   const lang = save.meta.lang === "en" ? "en" : "zh";
-  const npcName = tpl.name[lang] ?? tpl.name.zh;
+  const npcName = getNpcName(npcState, tpl, lang);
   const events = [];
   let affinityDeltaApplied = 0;
   let affinityCapped = false;
   let affinityHint = null;
 
   if (flags?.affinity !== undefined) {
+    if (membership === "world_room" && Array.isArray(tpl.allowed_modes) && tpl.allowed_modes.includes("kill")) {
+      throw new SoftError(
+        ERROR_CODES.COMBAT_MODE_FORBIDDEN,
+        `Cannot adjust affinity via talk for hostile NPC '${npcName}' in the world.`,
+        "Capture them into the scroll first if you wish to talk."
+      );
+    }
     const requestedDelta = parseTalkAffinityDelta(flags.affinity);
     const dayIndex = Math.floor((save.world.time?.total_ke ?? 0) / KE_PER_DAY);
     if (!save.world.talk_affinity_daily || save.world.talk_affinity_daily.day_index !== dayIndex) {
@@ -339,9 +338,11 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
     }
 
     const tier = getAffinityTier(npcState.affinity);
+    const qHints = getNpcQuestHints(save, npcId, worldData, lang, { includeDesc: true });
     data = {
       npc_id: npcId,
       npc_name: npcName,
+      gender: tpl.gender ?? "male",
       voice: tpl.voice[lang] ?? tpl.voice.zh,
       affinity: npcState.affinity,
       affinity_tier: tier,
@@ -351,8 +352,21 @@ export function handleTalk({ args, flags, save, worldData, config, rng, activeSl
       affinity_hint: affinityHint,
       learned_skills: learnedSkills,
       ...(teachRefused ? { teach_refused: true } : {}),
+      ...(qHints.available_quests.length > 0 ? { available_quests: qHints.available_quests } : {}),
+      ...(qHints.completable_quests.length > 0 ? { completable_quests: qHints.completable_quests } : {}),
       boss_defeated_celebration: Boolean(save.world.flags?.boss_defeated),
     };
+  }
+
+  if (inScroll) {
+    const shift = touchSpotlight(save.world, npcId, worldData, lang);
+    if (shift.shifted) {
+      events.push({
+        type: EVENT_TYPES.SPOTLIGHT_SHIFTED,
+        focused_id: shift.focused_id,
+        evicted_id: shift.evicted_id,
+      });
+    }
   }
 
   const timeRes = advanceTime(save.world, save.player, 1, { inCombat: false, worldData });

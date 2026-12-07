@@ -53,7 +53,12 @@ export function normalizeEntityKey(target) {
 /**
  * Add a chronicle entry to memories.json with pin limit and FIFO eviction for unpinned items.
  */
-export function addMemoryEntry(save, entityKey, text, { pin = false, config, lang = "zh" } = {}) {
+export function addMemoryEntry(
+  save,
+  entityKey,
+  text,
+  { pin = false, config, lang = "zh", onPinFull = "error" } = {}
+) {
   if (!save.memories) save.memories = { player: [] };
   const key = normalizeEntityKey(entityKey);
   if (!Array.isArray(save.memories[key])) {
@@ -65,13 +70,22 @@ export function addMemoryEntry(save, entityKey, text, { pin = false, config, lan
   const maxRegular = config?.memory_limit_per_entity ?? 6;
 
   if (pin) {
-    const pinnedCount = list.filter((m) => m.pinned).length;
+    let pinnedCount = list.filter((m) => m.pinned).length;
     if (pinnedCount >= maxPinned) {
-      throw new SoftError(
-        ERROR_CODES.PIN_LIMIT_EXCEEDED,
-        `Entity '${key}' already has ${pinnedCount}/${maxPinned} pinned memories.`,
-        "Remove --pin or use a different entity."
-      );
+      if (onPinFull === "demote_oldest") {
+        while (pinnedCount >= maxPinned) {
+          const oldestPinned = list.find((m) => m.pinned);
+          if (!oldestPinned) break;
+          oldestPinned.pinned = false;
+          pinnedCount -= 1;
+        }
+      } else {
+        throw new SoftError(
+          ERROR_CODES.PIN_LIMIT_EXCEEDED,
+          `Entity '${key}' already has ${pinnedCount}/${maxPinned} pinned memories.`,
+          "Remove --pin or use a different entity."
+        );
+      }
     }
   }
 

@@ -101,3 +101,49 @@ export function adjustNpcAffinity(npcState, delta) {
     appliedDelta: after - before,
   };
 }
+
+export const ALIGNMENT_MIN = -100;
+export const ALIGNMENT_MAX = 100;
+
+export function clampAlignment(val) {
+  const n = Math.round(Number(val) || 0);
+  return Math.max(ALIGNMENT_MIN, Math.min(ALIGNMENT_MAX, n));
+}
+
+export function getAlignmentTier(val = 0) {
+  const n = Number(val) || 0;
+  if (n >= 25) return "righteous";
+  if (n <= -25) return "evil";
+  return "neutral";
+}
+
+const ALIGNMENT_LABELS = Object.freeze({
+  zh: { righteous: "正道", neutral: "中立", evil: "邪派" },
+  en: { righteous: "Righteous", neutral: "Neutral", evil: "Evil" },
+});
+
+export function getAlignmentLabel(val = 0, lang = "zh") {
+  const tier = getAlignmentTier(val);
+  const table = lang === "en" ? ALIGNMENT_LABELS.en : ALIGNMENT_LABELS.zh;
+  return table[tier] ?? table.neutral;
+}
+
+export function adjustPlayerAlignment(player, delta) {
+  const before = clampAlignment(player?.alignment ?? 0);
+  const after = clampAlignment(before + (Number(delta) || 0));
+  if (player) {
+    player.alignment = after;
+  }
+  return {
+    before,
+    after,
+    appliedDelta: after - before,
+  };
+}
+
+export function getBaseRecruitThreshold(effectiveLevel = 0) {
+  const lvl = Number(effectiveLevel) || 0;
+  if (lvl <= 15) return 50;
+  if (lvl <= 35) return 65;
+  return 80;
+}

@@ -2,10 +2,14 @@
 
 This repository contains both the **LLMD game engine** (`src/`, `docs/`, `test/`) and the **play workspace** (`game_play/`). Because some clients (such as OpenCode) anchor the working directory at the `.git` root even when opening `game_play/`, follow this mode routing rule:
 
+## Language Rule (语言规则)
+- **Development Mode (开发模式)**: Always reply in the exact language of the user's message — natural Chinese for Chinese messages, English for English messages (keep only code identifiers, CLI commands, and file paths verbatim; never mix Chinese and English prose).
+- **Play Mode (游玩模式)**: Strictly follow `game_play/AGENTS.md` and the save's top-level JSON `"lang"` field (or the user's language before a save is loaded); never leak raw English engine `detail`/`reason` strings into Chinese narration.
+
 ## 1. Play Mode (游玩模式)
 When the user says **`开始游戏`**, **`开始新游戏`**, **`继续游戏`**, **`start game`**, **`start new game`**, **`continue game`**, or asks to play LLMD:
 
-1. **Read & Obey the GM Charter**: Immediately read `game_play/game_master.md` and follow every rule in it strictly.
+1. **Read & Obey the GM Charter**: Immediately read `game_play/AGENTS.md` and follow every rule in it strictly. If a long session undergoes context compaction (`/compact`), re-read `game_play/AGENTS.md` before continuing.
 2. **Play Inside `game_play/`**:
    - Windows: run `.\game_play\llmd.cmd ...` (or `cd game_play` and run `.\llmd.cmd ...`).
    - macOS / Linux: run `./game_play/llmd ...` (or `cd game_play` and run `./llmd ...`).

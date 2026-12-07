@@ -23,7 +23,7 @@
 1. 在你的 AI Coding Agent 客户端中打开工作区：`LLMD/game_play/`。
 2. **自动加载客户端**（支持 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` 规范）：直接发送 **"开始游戏"**（或 **`Start game`**），Agent 会自动加载规则并引导你建号踏入江湖。
 3. **手动兜底方式**：若所用客户端未自动进入 GM 状态，首句发送：
-   > 请先阅读 `game_master.md` 并开始游戏
+   > 请先阅读 `AGENTS.md` 并开始游戏
 
 ### 3. 免授权打断：将 `llmd` 加入自动批准白名单（推荐）
 多数 Coding Agent 每次执行终端命令默认弹窗审批。为获得流畅的跑团沉浸感，建议在客户端设置中将当前工作区的命令前缀加入自动批准白名单：
@@ -76,8 +76,8 @@ LLMD/
 │   └── CONTENT.md
 ├── src/                              # 确定性内核源码与只读世界模板（src/data/）
 └── game_play/                        # 游玩工作区（唯一允许 Agent 打开的目录）
-    ├── AGENTS.md / CLAUDE.md / GEMINI.md
-    ├── game_master.md                # 核心 GM 宪章
+    ├── AGENTS.md                     # 核心 GM 宪章（唯一真源）
+    ├── CLAUDE.md / GEMINI.md         # @./AGENTS.md 导入桥接入口
     ├── llmd.cmd / llmd               # 跨平台 CLI 入口
     ├── image/                        # 动态 map.svg
     └── .llmd/                        # 自包含配置、多存档与自动备份（saves/ & backups/）

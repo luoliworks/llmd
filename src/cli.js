@@ -1,13 +1,13 @@
 import { ERROR_CODES, SoftError } from "./errors.js";
 
-const BOOLEAN_FLAGS = new Set(["help", "h", "stdin", "pin", "confirm", "refill", "carriage"]);
+const BOOLEAN_FLAGS = new Set(["help", "h", "stdin", "pin", "confirm", "refill", "carriage", "return"]);
 
 export const COMMANDS = Object.freeze({
   save: {
     group: "save_lang",
     usage: "save <list|new|load|copy|delete|reset> [args]",
     description: "Manage save slots (list, create, load, snapshot copy, delete, reset).",
-    options: ["--name <name>", "--attrs <str,int,con,dex>", "--lang <zh|en>", "--stdin", "--confirm"],
+    options: ["--name <name>", "--gender <male|female>", "--attrs <str,int,con,dex>", "--lang <zh|en>", "--stdin", "--confirm"],
   },
   lang: {
     group: "save_lang",
@@ -110,6 +110,24 @@ export const COMMANDS = Object.freeze({
     usage: "talk <npc_id> [quest [quest_id]] [--affinity <-3..+3>]",
     description: "Converse with an NPC, adjust conversational affinity, learn arts, trigger perks, or accept/turn in quests.",
     options: ["--affinity <-3..+3>"],
+  },
+  gift: {
+    group: "interaction_combat",
+    usage: "gift <npc_id> <item_id>",
+    description: "Give a consumable or item to an NPC or companion to raise affinity/obedience or heal injuries.",
+    options: [],
+  },
+  party: {
+    group: "interaction_combat",
+    usage: "party <list|recruit|dismiss|swap|set-combat|stance> [args]",
+    description: "Manage your 3-member companion party, guest transfers, combat ally, and synergy stance.",
+    options: ["--return"],
+  },
+  scroll: {
+    group: "interaction_combat",
+    usage: "scroll <open|close|focus|capture|spar|release> [args]",
+    description: "Enter/exit the Scroll of Myriad Spirits, capture NPCs, tame prisoners, or release bonds.",
+    options: ["--focus <npc_id>", "--to <guest|party|world>"],
   },
   fight: {
     group: "interaction_combat",

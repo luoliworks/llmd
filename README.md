@@ -25,10 +25,10 @@ Open **ONLY** the `LLMD/game_play/` subfolder as your workspace in your AI Codin
 ### Step 3: Start Playing / 发送开局口令
 - **Auto-load clients** (OpenCode, Claude Code, Codex, Gemini, etc.): Simply send **`Start game`** or **`开始游戏`**.  
   **支持自动加载的客户端**：直接发送 **`Start game`** 或 **`开始游戏`**。
-- **Fallback prompt** (if your client does not auto-load `game_master.md`):  
+- **Fallback prompt** (if your client does not auto-load `AGENTS.md`):  
   **手动兜底口令**（若客户端未自动进入 GM 状态）：
-  > Please read `game_master.md` first and start the game.  
-  > 请先阅读 `game_master.md` 并开始游戏
+  > Please read `AGENTS.md` first and start the game.  
+  > 请先阅读 `AGENTS.md` 并开始游戏
 
 > 💡 **Smooth Play Tip / 免弹窗沉浸推荐**: Add only this single command prefix to your Agent's **auto-approve allowlist** (never grant unrestricted shell access): / 在 Agent 设置中仅将以下单条命令前缀加入**自动批准白名单**（不要放行通用 Shell）：  
 > - Windows: `.\llmd.cmd`  

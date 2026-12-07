@@ -8,6 +8,7 @@ import {
   calcPracticeCost,
 } from "../formulas.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { hasPartyTrait } from "../party.js";
 import { persistSave } from "../storage.js";
 import { advanceTime } from "../time.js";
 
@@ -68,7 +69,7 @@ export function handleEnable({ args, save, worldData, config, activeSlot }) {
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     data: {
       slot,
       enabled: player.enabled[slot],
@@ -109,7 +110,7 @@ export function handleJiali({ args, save, worldData, config, activeSlot }) {
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     data: {
       jiali: val,
       max_jiali: effForce,
@@ -124,6 +125,13 @@ export function handleRest({ save, worldData, config, activeSlot }) {
       ERROR_CODES.IN_COMBAT,
       "Cannot rest while in combat.",
       "Finish or flee combat first."
+    );
+  }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot rest in world inns/spots while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -156,6 +164,12 @@ export function handleRest({ save, worldData, config, activeSlot }) {
     player.stats.neili = player.stats.neili_max;
     player.stats.jingli = player.stats.jingli_max;
     player.stats.food = 100;
+    for (const npcState of Object.values(save.world.npcs || {})) {
+      if (npcState.membership === "party" || npcState.membership === "scroll_guest") {
+        npcState.hp = npcState.hp_max;
+        npcState.neili = npcState.neili_max;
+      }
+    }
     data = { rest_type: "inn", cost: room.rest_cost, shichen: 2 };
   } else {
     if (player.stats.food < 10) {
@@ -171,6 +185,12 @@ export function handleRest({ save, worldData, config, activeSlot }) {
     player.stats.hp = Math.min(player.stats.hp_max, player.stats.hp + healAmt);
     const timeRes = advanceTime(save.world, player, 16, { inCombat: false, worldData });
     events.push(...timeRes.events);
+    for (const npcState of Object.values(save.world.npcs || {})) {
+      if (npcState.membership === "party" || npcState.membership === "scroll_guest") {
+        npcState.hp = Math.min(npcState.hp_max, npcState.hp + Math.floor(npcState.hp_max * 0.3));
+        npcState.neili = Math.min(npcState.neili_max, npcState.neili + Math.floor(npcState.neili_max * 0.3));
+      }
+    }
 
     data = {
       rest_type: "free_nap",
@@ -188,7 +208,7 @@ export function handleRest({ save, worldData, config, activeSlot }) {
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     events,
     data,
     gmHint: maybeGmHint(player, config, { lang }),
@@ -201,6 +221,13 @@ export function handleExert({ args, save, worldData, config, activeSlot }) {
       ERROR_CODES.IN_COMBAT,
       "Use 'fight <npc_id> --action exert' to circulate Qi during combat.",
       "Run: fight <npc_id> --action exert"
+    );
+  }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot use outside 'exert' while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -262,6 +289,13 @@ export function handleTrain({ args, flags, save, worldData, config, rng, activeS
       ERROR_CODES.IN_COMBAT,
       "Cannot cultivate or practice while in combat.",
       "Finish or flee combat first."
+    );
+  }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot cultivate or practice while inside the scroll.",
+      "Use 'scroll close' first."
     );
   }
 
@@ -451,7 +485,10 @@ export function handleTrain({ args, flags, save, worldData, config, rng, activeS
       );
     }
 
-    const ratePerShichen = 15 + Math.floor(player.attrs.int / 2);
+    const baseRatePerShichen = 15 + Math.floor(player.attrs.int / 2);
+    const ratePerShichen = hasPartyTrait(save.world, "spar_partner", worldData)
+      ? Math.floor(baseRatePerShichen * 1.15)
+      : baseRatePerShichen;
     let totalPotentialSpent = 0;
     let levelsGained = 0;
 
@@ -559,7 +596,7 @@ export function handleTrain({ args, flags, save, worldData, config, rng, activeS
     activeSlot,
     lang,
     hud: buildHud(save, worldData),
-    context: buildContext(save, worldData),
+    context: buildContext(save, worldData, { projection: "minimal" }),
     events,
     data,
     gmHint: maybeGmHint(player, config, { lang }),

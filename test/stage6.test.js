@@ -166,12 +166,17 @@ test("event-effect: FEATURE_DISABLED, cumulative abs caps, per-NPC affinity cap,
   assert.equal(hpCap.ok, false);
   assert.equal(hpCap.error.code, "SANDBOX_CAP_EXCEEDED");
 
-  // Per-NPC affinity cap (max_affinity_change = 15): xiaoer +15 ok, granny_zhang +10 ok, xiaoer +1 rejected
-  assert.equal(runCmd(["event-effect", "--affinity", "xiaoer:15"]).ok, true);
-  assert.equal(runCmd(["event-effect", "--affinity", "granny_zhang:10"]).ok, true);
-  const affCap = runCmd(["event-effect", "--affinity", "xiaoer:1"]);
-  assert.equal(affCap.ok, false);
-  assert.equal(affCap.error.code, "SANDBOX_CAP_EXCEEDED");
+  // Per-NPC asymmetric affinity cap (max_affinity_gain = 8, max_affinity_loss = 15)
+  assert.equal(runCmd(["event-effect", "--affinity", "xiaoer:8"]).ok, true);
+  assert.equal(runCmd(["event-effect", "--affinity", "granny_zhang:8"]).ok, true);
+  const affGainCap = runCmd(["event-effect", "--affinity", "xiaoer:1"]);
+  assert.equal(affGainCap.ok, false);
+  assert.equal(affGainCap.error.code, "SANDBOX_CAP_EXCEEDED");
+
+  assert.equal(runCmd(["event-effect", "--affinity", "xiaoer:-15"]).ok, true);
+  const affLossCap = runCmd(["event-effect", "--affinity", "xiaoer:-1"]);
+  assert.equal(affLossCap.ok, false);
+  assert.equal(affLossCap.error.code, "SANDBOX_CAP_EXCEEDED");
 });
 
 test("memory add: --pin limit, FIFO eviction preserving pinned, and --stdin UTF-8", () => {

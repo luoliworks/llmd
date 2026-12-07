@@ -6,10 +6,12 @@ import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import {
   backupSaveSlot,
   createInitialSave,
+  CURRENT_SCHEMA_VERSION,
   listSaveSlotIds,
   loadSave,
   persistSave,
   readActiveSlot,
+  readSaveMeta,
   saveExists,
   slotDir,
   validateSlotId,
@@ -51,33 +53,46 @@ function parseAttrs(rawAttrs) {
 function getActiveSaveIfPresent({ worldData = null, config = null } = {}) {
   const activeSlot = readActiveSlot();
   if (!activeSlot || !saveExists(activeSlot)) {
-    return { activeSlot: null, save: null };
+    return { activeSlot: null, save: null, incompatible: false };
   }
-  return { activeSlot, save: loadSave(activeSlot, { worldData, config }) };
+  const metaInfo = readSaveMeta(activeSlot);
+  if (!metaInfo?.compatible) {
+    return {
+      activeSlot,
+      save: null,
+      incompatible: true,
+      schemaVersion: metaInfo?.meta?.schema_version ?? "unknown",
+    };
+  }
+  return { activeSlot, save: loadSave(activeSlot, { worldData, config }), incompatible: false };
 }
 
 function handleSaveList({ config, worldData }) {
   const { activeSlot, save } = getActiveSaveIfPresent({ worldData, config });
   const ids = listSaveSlotIds();
   const saves = ids.map((id) => {
-    const s = loadSave(id, { worldData, config });
-    const slotLang = s.meta.lang === "en" ? "en" : "zh";
-    const room = worldData.roomsById[s.meta.room_id];
-    const regionId = room?.region_id ?? s.meta.region_id ?? "pingan";
+    const metaInfo = readSaveMeta(id);
+    const m = metaInfo?.meta ?? {};
+    const slotLang = m.lang === "en" ? "en" : "zh";
+    const room = worldData.roomsById[m.room_id];
+    const regionId = room?.region_id ?? m.region_id ?? "pingan";
     const region = worldData.regionsById?.[regionId];
-    const timeFormat = s.meta.time_format ?? config.default_time_format ?? "shichen";
+    const timeFormat = m.time_format ?? config.default_time_format ?? "shichen";
     const regionTheme = region?.theme ?? "wuxia";
     return {
-      slot_id: s.meta.slot_id,
-      player_name: s.meta.player_name,
+      slot_id: m.slot_id ?? id,
+      player_name: m.player_name ?? "",
+      player_gender: m.player_gender ?? "male",
+      schema_version: m.schema_version ?? "unknown",
+      compatible: Boolean(metaInfo?.compatible),
       lang: slotLang,
       region_id: regionId,
       region_name: region ? (region.name[slotLang] ?? region.name.zh) : regionId,
-      room_id: s.meta.room_id,
-      room_name: room ? (room.name[slotLang] ?? room.name.zh) : s.meta.room_id,
-      time: formatVirtualTime(s.meta.virtual_time, slotLang, timeFormat, regionTheme),
-      exp: s.meta.exp,
-      updated_at: s.meta.updated_at,
+      room_id: m.room_id ?? "home",
+      room_name: room ? (room.name[slotLang] ?? room.name.zh) : (m.room_id ?? "home"),
+      time: formatVirtualTime(m.virtual_time, slotLang, timeFormat, regionTheme),
+      exp: m.exp ?? 0,
+      updated_at: m.updated_at ?? null,
       is_active: id === activeSlot,
     };
   });
@@ -95,6 +110,21 @@ function handleSaveList({ config, worldData }) {
   });
 }
 
+function parseGender(raw) {
+  if (raw === undefined || raw === null || raw === "") {
+    return "male";
+  }
+  const normalized = String(raw).trim().toLowerCase();
+  if (normalized === "male" || normalized === "female") {
+    return normalized;
+  }
+  throw new SoftError(
+    ERROR_CODES.INVALID_ARGS,
+    `Invalid --gender value '${raw}'.`,
+    "Use --gender male or --gender female."
+  );
+}
+
 function handleSaveNew({ args, flags, config, worldData }) {
   const rawName = flags.stdin ? flags._stdinText : flags.name;
   const playerName = typeof rawName === "string" ? rawName.trim() : "";
@@ -102,7 +132,7 @@ function handleSaveNew({ args, flags, config, worldData }) {
     throw new SoftError(
       ERROR_CODES.INVALID_ARGS,
       "Player name is required (--name \"<name>\" or --stdin).",
-      "Run: save new [slot_id] --name \"<name>\" [--attrs 20,20,20,20] [--lang zh|en]"
+      "Run: save new [slot_id] --name \"<name>\" [--gender male|female] [--attrs 20,20,20,20] [--lang zh|en]"
     );
   }
 
@@ -124,9 +154,10 @@ function handleSaveNew({ args, flags, config, worldData }) {
     );
   }
 
+  const gender = parseGender(flags.gender);
   const attrs = parseAttrs(flags.attrs);
   const timeFormat = config.default_time_format ?? "shichen";
-  const save = createInitialSave({ slotId, playerName, attrs, lang, timeFormat, worldData });
+  const save = createInitialSave({ slotId, playerName, gender, attrs, lang, timeFormat, worldData });
   persistSave(slotId, save, ["meta", "player", "world", "memories"], worldData);
   writeActiveSlot(slotId);
   writeMapSvg(worldData, save.player.explored_rooms, save.player.room_id, lang);
@@ -219,7 +250,10 @@ function handleSaveDelete({ args, flags, config, worldData }) {
     removeWorldMapSvg();
     activeSlot = null;
   } else if (activeSlot && saveExists(activeSlot)) {
-    activeSave = loadSave(activeSlot, { worldData, config });
+    const activeMeta = readSaveMeta(activeSlot);
+    if (activeMeta?.compatible) {
+      activeSave = loadSave(activeSlot, { worldData, config });
+    }
   } else {
     activeSlot = null;
   }
@@ -235,7 +269,14 @@ function handleSaveDelete({ args, flags, config, worldData }) {
 }
 
 function handleSaveReset({ flags, config, worldData }) {
-  const { activeSlot, save } = getActiveSaveIfPresent({ worldData, config });
+  const { activeSlot, save, incompatible, schemaVersion } = getActiveSaveIfPresent({ worldData, config });
+  if (incompatible) {
+    throw new SoftError(
+      ERROR_CODES.SAVE_VERSION_INCOMPATIBLE,
+      `Active save slot '${activeSlot}' uses incompatible schema version '${schemaVersion}' (requires ${CURRENT_SCHEMA_VERSION}).`,
+      "Delete the old slot with: save delete <slot_id> --confirm and create a new save."
+    );
+  }
   if (!activeSlot || !save) {
     throw new SoftError(
       ERROR_CODES.NO_ACTIVE_SAVE,
@@ -256,6 +297,7 @@ function handleSaveReset({ flags, config, worldData }) {
   const resetSave = createInitialSave({
     slotId: activeSlot,
     playerName: save.player.name,
+    gender: save.player.gender ?? "male",
     attrs: save.player.attrs,
     lang,
     timeFormat: config.default_time_format ?? "shichen",

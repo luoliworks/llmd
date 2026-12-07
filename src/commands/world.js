@@ -7,6 +7,7 @@ import {
   writeWorldMapSvg,
 } from "../map.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
+import { hasPartyTrait } from "../party.js";
 import { persistSave } from "../storage.js";
 import { advanceTime, KE_PER_SHICHEN, VALID_TIME_FORMATS } from "../time.js";
 
@@ -68,6 +69,13 @@ export function handleTravel({ args, flags, save, worldData, config, activeSlot 
       "Finish combat or use: fight <npc_id> --action flee"
     );
   }
+  if (save.world.active_scroll) {
+    throw new SoftError(
+      ERROR_CODES.IN_SCROLL,
+      "Cannot travel between cities while inside the scroll.",
+      "Use 'scroll close' first."
+    );
+  }
 
   const targetRegionId = args[0];
   if (!targetRegionId || !worldData.regionsById?.[targetRegionId]) {
@@ -120,8 +128,11 @@ export function handleTravel({ args, flags, save, worldData, config, activeSlot 
   const shichenCost = useCarriage
     ? Math.floor(route.travel_shichen / 2)
     : route.travel_shichen;
-  const foodCost = useCarriage ? Math.floor(route.food_cost / 2) : route.food_cost;
-  const jingliCost = useCarriage ? Math.floor(route.jingli_cost / 2) : route.jingli_cost;
+  const hasGuide = hasPartyTrait(save.world, "guide", worldData);
+  const rawFood = useCarriage ? Math.floor(route.food_cost / 2) : route.food_cost;
+  const rawJingli = useCarriage ? Math.floor(route.jingli_cost / 2) : route.jingli_cost;
+  const foodCost = hasGuide ? Math.floor(rawFood * 0.75) : rawFood;
+  const jingliCost = hasGuide ? Math.floor(rawJingli * 0.75) : rawJingli;
   const silverCost = useCarriage ? route.carriage_silver : 0;
 
   if (silverCost > 0) {

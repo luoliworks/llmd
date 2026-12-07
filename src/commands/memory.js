@@ -4,18 +4,18 @@ import { addMemoryEntry } from "../memories.js";
 import { buildContext, buildHud, maybeGmHint } from "../presenter.js";
 import { persistSave } from "../storage.js";
 
-function resolveTargetEntityKey(rawTarget, worldData) {
+function resolveTargetEntityKey(rawTarget, worldData, save) {
   if (!rawTarget) return null;
   if (rawTarget === "player") return "player";
   if (rawTarget.startsWith("npc:")) {
     const id = rawTarget.slice(4);
-    return worldData.npcsById[id] ? rawTarget : null;
+    return (worldData.npcsById[id] || save?.world?.npcs?.[id]) ? rawTarget : null;
   }
   if (rawTarget.startsWith("room:")) {
     const id = rawTarget.slice(5);
     return worldData.roomsById[id] ? rawTarget : null;
   }
-  if (worldData.npcsById[rawTarget]) return `npc:${rawTarget}`;
+  if (worldData.npcsById[rawTarget] || save?.world?.npcs?.[rawTarget]) return `npc:${rawTarget}`;
   if (worldData.roomsById[rawTarget]) return `room:${rawTarget}`;
   return null;
 }
@@ -30,7 +30,7 @@ export function handleMemory({ args, flags, save, worldData, config, activeSlot 
     );
   }
 
-  const entityKey = resolveTargetEntityKey(flags.target, worldData);
+  const entityKey = resolveTargetEntityKey(flags.target, worldData, save);
   if (!entityKey) {
     throw new SoftError(
       ERROR_CODES.ENTITY_NOT_FOUND,
