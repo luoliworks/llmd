@@ -169,3 +169,6 @@ game_play/image/map.svg
 log/*
 !log/.gitkeep
 
+# LLMD tmp
+tmp/*
+!tmp/.gitkeep
